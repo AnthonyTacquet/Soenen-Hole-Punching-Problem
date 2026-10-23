@@ -1,0 +1,129 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[dutch]{babel}
+\usepackage{csquotes}
+\usepackage{fancyhdr}
+\usepackage[version=4]{mhchem}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{diagbox}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{balance}
+\usepackage{xcolor}
+\usepackage{svg}
+\usepackage{float}
+\usepackage[normalem]{ulem}
+\usepackage{acronym}
+\usepackage{glossaries}
+\usepackage{placeins}
+\usepackage{stfloats}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url} 
+\usepackage{xurl}
+\usepackage[
+backend=biber,
+style=ieee,
+doi=false,
+isbn=false,
+url=false,
+eprint=false,
+giveninits=true,
+maxnames=3
+]{biblatex}
+\usepackage{enumitem}
+\usepackage{circuitikz}
+\usepackage[
+top=2.4cm, 
+bottom=2.4cm, 
+left=1.5cm, 
+right=1.5cm
+]{geometry}
+
+\makeglossaries
+
+\addbibresource{./sources.bib}
+
+\linespread{1.2}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{10pt}
+
+% --- Page style ---
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{\textbf{Soenen Hole Punching Problem}}
+\fancyfoot[L]{AJ 26–27}
+\fancyfoot[C]{Milo Regnard, Anthony Tacquet}
+\fancyfoot[R]{\thepage}
+\setlength{\headheight}{15pt}
+
+
+\title{Soenen Hole Punching Problem}
+\author{Milo Regnard, Anthony Tacquet (MEIinf)}
+\date{October 2027}
+
+
+
+\begin{document}
+	% --- Title page (no headers/footers) ---
+	\begin{titlepage}
+		\maketitle
+		
+		\begin{center}
+			\includegraphics[width=3cm]{images/Sedesucl.jpg}
+		\end{center}
+		
+		\thispagestyle{empty}
+	\end{titlepage}
+	
+	\section{Simplified IP Models}
+	\subsection{One machine without holder configuration}
+	
+	\noindent \textbf{Variables:}
+	
+	\begin{align*}
+		Y_{i,j,s} &\quad \{0,1\} &\quad \text{Is hole i is punched by punch j in stroke s} \\
+		X_{i,j} &\quad \{0,1\} &\quad \text{If hole i is punched by punch j} \\
+		Z_s &\quad \{0,1\} &\quad \text{If stroke s contains at least actionable punch}
+	\end{align*}
+	
+	\noindent \textbf{Objective function:}
+	
+	\begin{align*}
+		\min \sum_{i=1}^{s} z_s &\quad \text{Minimize the amount of strokes}
+	\end{align*}
+	
+	\noindent \textbf{Assume:}
+	
+	\begin{align*}
+		H &\quad \{H_1, H_2, H_3\} &\quad \text{A set containing holes} \\
+		P &\quad \{P_1, P_2, P_3\} &\quad \text{A set of punches} \\
+		\\
+		H_i &\quad \{X_i, Y_i, D_i\} &\quad \text{A hole has properties} \\
+		P_i &\quad \{x_i, Y_i, d_i\} &\quad \text{A set has properties}
+	\end{align*}
+	
+	When $H_i$ is going to be punched by $P_i$ in a certain stroke then the properties should match. $D_i = d_i$, $X_i = x_i$, $Y_i = y_i$.
+	
+	Some properties can be variable, such as $X_i$ will move depending on the feeder, while $Y_i$ will remain static. The same counts for $x_i$ and $y_i$ which can move depending on the machine (PWX or PW).
+	
+	
+	\noindent \textbf{Constraints:}
+	
+	One hole should only be punched by one punch.
+	
+	\[\sum_{j \in P} x_{i,j} = 1 \qquad \forall i \in H \]
+	
+	Mapping $Y_{i,j,s}$ with $Z_s$.
+	
+	\[\sum_{i \in H} \sum_{j \in P} Y_{i,j,s} \qquad \forall s \in S\]
+	
+	\textbf{TODO insert image?}
+	
+	Mapping $x_{i,j}$ with $Y_{i,j,s}$, determines choice which punch in which stroke.
+	
+	\[\sum_{s \in S} Y_{i,j,s} = X_{i,j} \qquad \forall i \in H, \forall j \in P\]
+	
+\end{document}

@@ -1,7 +1,7 @@
 \documentclass[a4paper,11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[dutch]{babel}
+\usepackage[english]{babel}
 \usepackage{csquotes}
 \usepackage{fancyhdr}
 \usepackage[version=4]{mhchem}
@@ -64,6 +64,21 @@ right=1.5cm
 \author{Milo Regnard, Anthony Tacquet (MEIinf)}
 \date{October 2027}
 
+\newcommand{\fourholes}{%
+	\begin{tikzpicture}[baseline=-0.5ex]
+		\foreach \cx in {-0.18,0.18}{
+			\foreach \cy in {0.25,-0.25}{
+				\filldraw[fill=white, draw=black, line width=0.5pt] (\cx,\cy) circle (0.07);
+			}
+		}
+	\end{tikzpicture}%
+}
+
+\newcommand{\bighole}{%
+	\begin{tikzpicture}[baseline=-0.5ex]
+		\filldraw[fill=white, draw=black, line width=0.8pt] (0,0) circle (0.15);
+	\end{tikzpicture}%
+}
 
 
 \begin{document}
@@ -79,6 +94,8 @@ right=1.5cm
 	\end{titlepage}
 	
 	\section{Simplified IP Models}
+	These different ideas solutions are not connected to each other, you should enter every new idea with an open mind and forget the previous suggestions.
+	
 	\subsection{One machine without holder configuration}
 	
 	\noindent \textbf{Variables:}
@@ -98,11 +115,11 @@ right=1.5cm
 	\noindent \textbf{Assume:}
 	
 	\begin{align*}
-		H &\quad \{H_1, H_2, H_3\} &\quad \text{A set containing holes} \\
+		H &\quad \{H_1, H_2, H_3\} &\quad \text{A set of holes} \\
 		P &\quad \{P_1, P_2, P_3\} &\quad \text{A set of punches} \\
 		\\
 		H_i &\quad \{X_i, Y_i, D_i\} &\quad \text{A hole has properties} \\
-		P_i &\quad \{x_i, Y_i, d_i\} &\quad \text{A set has properties}
+		P_i &\quad \{x_i, y_i, d_i\} &\quad \text{A set has properties}
 	\end{align*}
 	
 	When $H_i$ is going to be punched by $P_i$ in a certain stroke then the properties should match. $D_i = d_i$, $X_i = x_i$, $Y_i = y_i$.
@@ -118,12 +135,89 @@ right=1.5cm
 	
 	Mapping $Y_{i,j,s}$ with $Z_s$.
 	
-	\[\sum_{i \in H} \sum_{j \in P} Y_{i,j,s} \qquad \forall s \in S\]
+	\[\sum_{i \in H} \sum_{j \in P} Y_{i,j,s} \ge Z_s \qquad \forall s \in S\]
 	
 	\textbf{TODO insert image?}
 	
-	Mapping $x_{i,j}$ with $Y_{i,j,s}$, determines choice which punch in which stroke.
+	Mapping $X_{i,j}$ with $Y_{i,j,s}$, determines choice which punch in which stroke.
 	
 	\[\sum_{s \in S} Y_{i,j,s} = X_{i,j} \qquad \forall i \in H, \forall j \in P\]
+	
+	\subsection{"Divide and Conquer"}
+	We split the problem in three pices, one Master and two Sub Problems.
+	
+	\subsubsection{Master problem}
+	Stroke 1 should be followed by stroke 2: stroke 1 $\rightarrow$ stroke 2 (stroke = movement of the holders induced by the machines)
+	
+	\noindent This problem should take into account following properties of the problem:
+	\begin{enumerate}
+		\item Movement of the beam in the X-direction
+		\item Movement of the holder in the X- and Y-direction of machines PW and PWX
+		\item Determine the order of strokes, can be done by assigning a position to each stroke and making sure $p_{s1}$ < $p_{s2}$
+	\end{enumerate}
+	
+	\noindent \textbf{Constraints}
+	
+	Movement of the beam is always inside of the machine, with $S$ a set of Strokes
+	
+	\[X_{i,j} \ge 0 \qquad j > i, \qquad \forall i,j \in S \]
+	
+	\noindent \textbf{Objective}
+	
+	\[\min \sum_{i \in S, \, j = j + 1} \max (T^f_{i,j}, T^1_{i,j}, T^2_{i,j}) \]
+	
+	With:
+	
+	\begin{align*}
+		T^f_{i,j} = &\quad \frac{X_{i,j}}{v_f} &\quad \text{Time to move the beam} \\
+		T^1_{i,j} = &\quad \frac{\max (x^1_{i,j}, y^1_{i,j})}{v_d} &\quad \text{Time to move holder 1} \\
+		T^2_{i,j} = &\quad \frac{\max (x^2_{i,j}, y^2_{i,j})}{v_d} &\quad \text{Time to move holder 2}
+	\end{align*}
+
+	\subsubsection{Sub problem 1: pattern generation}
+	Maximize the amount of tools on useful positions in the holder, we can split this problem into an RMP and a pricing problem, where we can use Column Generation to possibly solve this.
+	
+	For example we can have this beam:
+	
+	\begin{center}
+		\begin{tikzpicture}[x=1cm,y=1cm]
+			
+			% Beam
+			\filldraw[fill=gray!33, draw=black, line width=0.3pt] (-10.1,-0.54) rectangle (0,0.54);
+			
+			% Small holes (three groups of 2x2)
+			\foreach \cx in {-9.17,-8.81,-5.78,-5.42,-1.31,-0.95}{
+				\foreach \cy in {0.25,-0.25}{
+					\filldraw[fill=white, draw=black, line width=0.5pt] (\cx,\cy) circle (0.07);
+				}
+			}
+			
+			% Large holes
+			\foreach \cx in {-7.37,-3.25}{
+				\filldraw[fill=white, draw=black, line width=0.8pt] (\cx,0) circle (0.15);
+			}
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	And try to extract following patterns from it, we can do this by first assigning each hole to a pattern and to use some kind of column generation in order to generate new patterns (which are feasible) and add them to the RMP. For example:
+	
+	% Or, as a list:
+	\begin{align*}
+		 \fourholes\ &\quad \text{four small holes} \\
+		 \bighole\ &\quad \text{one big hole}
+	\end{align*}
+	
+	So then we have:
+	
+	\begin{enumerate}
+		\item RMP: minimize the amount of bins (a bin is an active pattern)
+		\item Pricing: use dual prices of the RMP in order to generate new patterns
+	\end{enumerate}
+	
+	\subsubsection{Sub problem 2: map stroke to machine}
+	Determine what stroke is executed by which machine. This can possibly be done fairly easily, we know that one pattern can be punched by one stroke at a time, the patterns should occur in order.
+	
+	So we can keep it simple and let machine 1 always skip one pattern, so that machine 1 (PW) and machine 2 (PWX) can work in harmony, this is only possible if the distance between patterns is allowed from certain constraints (L, ...), if the distance between two patterns is too large or too small than PW and PWX cannot punch simultaneously.
 	
 \end{document}

@@ -109,7 +109,7 @@ right=1.5cm
 	\noindent \textbf{Objective function:}
 	
 	\begin{align*}
-		\min \sum_{i=1}^{s} z_s &\quad \text{Minimize the amount of strokes}
+		\min \sum_{i=1}^{s} Z_s &\quad \text{Minimize the amount of strokes}
 	\end{align*}
 	
 	\noindent \textbf{Assume:}
@@ -119,7 +119,7 @@ right=1.5cm
 		P &\quad \{P_1, P_2, P_3\} &\quad \text{A set of punches} \\
 		\\
 		H_i &\quad \{X_i, Y_i, D_i\} &\quad \text{A hole has properties} \\
-		P_i &\quad \{x_i, y_i, d_i\} &\quad \text{A set has properties}
+		P_i &\quad \{x_i, y_i, d_i\} &\quad \text{A punch has properties}
 	\end{align*}
 	
 	When $H_i$ is going to be punched by $P_i$ in a certain stroke then the properties should match. $D_i = d_i$, $X_i = x_i$, $Y_i = y_i$.
@@ -170,8 +170,8 @@ right=1.5cm
 	
 	\begin{align*}
 		T^f_{i,j} = &\quad \frac{X_{i,j}}{v_f} &\quad \text{Time to move the beam} \\
-		T^1_{i,j} = &\quad \frac{\max (x^1_{i,j}, y^1_{i,j})}{v_d} &\quad \text{Time to move holder 1} \\
-		T^2_{i,j} = &\quad \frac{\max (x^2_{i,j}, y^2_{i,j})}{v_d} &\quad \text{Time to move holder 2}
+		T^1_{i,j} = &\quad \frac{y^1_{i,j}}{v_d} &\quad \text{Time to move holder 1 (PW)} \\
+		T^2_{i,j} = &\quad \frac{\max (x^2_{i,j}, y^2_{i,j})}{v_d} &\quad \text{Time to move holder 2 (PWX)}
 	\end{align*}
 
 	\subsubsection{Sub problem 1: pattern generation}
@@ -220,7 +220,14 @@ right=1.5cm
 	
 	So we can keep it simple and let machine 1 always skip one pattern, so that machine 1 (PW) and machine 2 (PWX) can work in harmony, this is only possible if the distance between patterns is allowed from certain constraints (L, ...), if the distance between two patterns is too large or too small than PW and PWX cannot punch simultaneously.
 	
-	\subsection{Idea 3: ...}
+	\textbf{PROBLEMS:}
+	
+	\begin{itemize}
+		\item What sub problem should decide the placement of the punches in a holder
+		\item How to determine overlapping patterns
+	\end{itemize}
+	
+	\subsection{Idea 3: Milo}
 	
 	\noindent \textbf{Variables:}
 	
@@ -243,7 +250,7 @@ right=1.5cm
 	
 	\[\sum_{t \in T} \sum_{} \]
 	
-	\subsection{Idea 4:}
+	\subsection{Idea 4: Final?}
 	
 	\noindent \textbf{Variables:}
 	
@@ -273,6 +280,8 @@ right=1.5cm
 	
 	\noindent \textbf{Objective function:}
 	
+	Take into account travel time and punch time
+	
 	\noindent \textbf{Constraints:}
 	
 	One hole is punched
@@ -285,8 +294,11 @@ right=1.5cm
 	
 	\[D^H_i * z_s = D^P_j * y_{i,j,s} \qquad \forall s \in S, i \in H, j \in P\]
 	
+	Matching positions of punch and hole when punching
 	
+	Margins between punches and holder boundaries
 	
+	Variables > 0
 	
 	
 	

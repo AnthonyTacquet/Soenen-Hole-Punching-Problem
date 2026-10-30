@@ -96,7 +96,7 @@ right=1.5cm
 	\section{Simplified IP Models}
 	These different ideas solutions are not connected to each other, you should enter every new idea with an open mind and forget the previous suggestions.
 	
-	\subsection{One machine without holder configuration}
+	\subsection{Idea 1: one machine without holder configuration}
 	
 	\noindent \textbf{Variables:}
 	
@@ -143,7 +143,7 @@ right=1.5cm
 	
 	\[\sum_{s \in S} Y_{i,j,s} = X_{i,j} \qquad \forall i \in H, \forall j \in P\]
 	
-	\subsection{"Divide and Conquer"}
+	\subsection{Idea 2: "Divide and Conquer"}
 	We split the problem in three pices, one Master and two Sub Problems.
 	
 	\subsubsection{Master problem}
@@ -219,5 +219,76 @@ right=1.5cm
 	Determine what stroke is executed by which machine. This can possibly be done fairly easily, we know that one pattern can be punched by one stroke at a time, the patterns should occur in order.
 	
 	So we can keep it simple and let machine 1 always skip one pattern, so that machine 1 (PW) and machine 2 (PWX) can work in harmony, this is only possible if the distance between patterns is allowed from certain constraints (L, ...), if the distance between two patterns is too large or too small than PW and PWX cannot punch simultaneously.
+	
+	\subsection{Idea 3: ...}
+	
+	\noindent \textbf{Variables:}
+	
+	\begin{align*}
+		y_{p} \in &\quad \{0,1\} &\quad \text{1 means punch at position k in holder with diameter d} \\
+		z_{t,q} \in &\quad \{0,1\} &\quad \text{1 means at stroke t beam at pos q} \\
+		x_{i,t,p} \in &\quad \{0,1\} &\quad \text{1 means hole i at stroke t punched by a punch at pos k in the holder} \\
+		s_{t} \in &\quad \{0,1\} &\quad \text{1 means of stroke t is being used or not}
+	\end{align*}
+	
+	\noindent \textbf{Sets}
+	
+	\[p \{k,d\}\]
+	
+	\noindent \textbf{Objective function:}
+	
+	\noindent \textbf{Constraints:}
+	
+	Punch a hole 1 time
+	
+	\[\sum_{t \in T} \sum_{} \]
+	
+	\subsection{Idea 4:}
+	
+	\noindent \textbf{Variables:}
+	
+	\begin{align*}
+		y_{i,j,s} \in \{0,1\} &\quad \text{Is a hole i punched by punch j in stroke s} \\
+		x_{i,j} \in \{0,1\} &\quad \text{If hole i is punched by punch j} \\
+		z_s \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
+		p_{t,s} \in \{0,1\} &\quad \text{At time t stroke s occurs} \\
+		f_t \in \{0,1\} &\quad \text{Beam is fed at time t} \\
+	\end{align*}
+	
+	\noindent \textbf{Properties:}
+	
+	The punches and holes have different coordinate systems, we can map them by taking into account the movement of the beam for a certain stroke
+	\begin{align*}
+		\tau_{i} &\quad \text{Cost to punch hole i} \\
+		c_{q,q'} &\quad \text{Cost to move beam from position q to q'} \\
+		\\
+		H = \{H_1, H_2, H_3, ...\} &\qquad \text{A set of holes (beam)} \\
+		P = \{P_1, P_2, P_3, ...\} &\qquad \text{A set of punches}\\
+		S = \{S_1, S_2, S_3, ...\} &\qquad \text{A set of strokes} \\
+		\\
+		H_i \quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole i} \\
+		P_i \quad \text{has} \quad X^P_i, Y^P_i, D^P_i &\qquad \text{Properties of a punch i} \\
+		S_i \quad \text{has} \quad T^S_i &\qquad \text{Property of a stroke i}
+	\end{align*}
+	
+	\noindent \textbf{Objective function:}
+	
+	\noindent \textbf{Constraints:}
+	
+	One hole is punched
+	
+	\[\sum_{j \in P} x_{i,j} = 1 \qquad \forall i \in H\]
+	
+	Every stroke has at least 1 hole punched
+	
+	\[\sum_{i \in H} \sum_{j \in P} y_{i,j,s} \ge z_s \qquad \forall s \in S\]
+	
+	\[D^H_i * z_s = D^P_j * y_{i,j,s} \qquad \forall s \in S, i \in H, j \in P\]
+	
+	
+	
+	
+	
+	
 	
 \end{document}

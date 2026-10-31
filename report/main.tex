@@ -10,6 +10,7 @@
 \usepackage{diagbox}
 \usepackage{multirow}
 \usepackage{listings}
+\usepackage{amssymb}
 \usepackage{balance}
 \usepackage{xcolor}
 \usepackage{svg}
@@ -252,6 +253,8 @@ right=1.5cm
 	
 	\subsection{Idea 4: Final?}
 	
+	Machine 1 is PW and Machine 2 is PWX
+	
 	\noindent \textbf{Variables:}
 	
 	\begin{align*}
@@ -259,20 +262,22 @@ right=1.5cm
 		z_s \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
 		p_{t,s} \in \{0,1\} &\quad \text{At time t stroke s occurs} \\
 		f_t \in \{0,1\} &\quad \text{Beam is fed at time t} \\
+		oy^1_s \in \mathbb{Z} &\quad \text{Offset of holder of machine 1 (PW) in certain direction during certain stroke} \\
+		ox^2_s, oy^2_s \in \mathbb{Z} &\quad \text{Offset of holder of machine 2 (PWX) in certain direction during certain stroke} \\
 	\end{align*}
 	
 	\noindent \textbf{Properties:}
 	
 	The punches and holes have different coordinate systems, we can map them by taking into account the movement of the beam for a certain stroke
 	\begin{align*}
-		\tau_{i} &\quad \text{Cost to punch hole i} \\
-		c_{q,q'} &\quad \text{Cost to move beam from position q to q'} \\
+		\tau_{i} &\qquad \text{Cost to punch hole i} \\
+		c_{q,q'} &\qquad \text{Cost to move beam from position q to q'} \\
 		\\
-		H = \{H_1, H_2, H_3, ...\} &\qquad \text{A set of holes (beam)} \\
-		P = \{P_1, P_2, P_3, ...\} &\qquad \text{A set of punches}\\
-		S = \{S_1, S_2, S_3, ...\} &\qquad \text{A set of strokes} \\
+		H = \{H_1, H_2, H_3, ..., H_n\} &\qquad \text{A set of holes (beam), n holes} \\
+		P = \{P_1, P_2, P_3, ..., P_m\} &\qquad \text{A set of punches, m punches}\\
+		S = \{S_1, S_2, S_3, ..., S_n\} &\qquad \text{A set of strokes, at most n strokes (1 hole per stroke)} \\
 		\\
-		H_i \quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole i} \\
+		H_i \quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\qquad \text{Properties of a hole i} \\
 		P_i \quad \text{has} \quad X^P_i, Y^P_i, D^P_i &\qquad \text{Properties of a punch i}
 	\end{align*}
 	
@@ -284,21 +289,47 @@ right=1.5cm
 	
 	\noindent \textbf{Constraints:}
 	
-	One hole is punched
+	\underline{One hole is punched}
 	
 	\[\sum_{s \in S} \sum_{j \in P} y_{i,j,s} = 1 \qquad \forall i \in H\]
 	
-	Every stroke has at least 1 hole punched
+	\underline{Every stroke has at least 1 hole punched}
 	
-	\[\sum_{i \in H} \sum_{j \in P} y_{i,j,s} \ge z_s \qquad \forall s \in S\]
+	\[y_{i,j,s} \le z_s \qquad \forall s \in S, i \in H, j \in P\]
 	
-	\[D^H_i * z_s = D^P_j * y_{i,j,s} \qquad \forall s \in S, i \in H, j \in P\]
+	\underline{Mapping stroke to a machine/holder!}
 	
-	Matching positions of punch and hole when punching
+	$\rightarrow$ so that we can map the offset of the holder to a stroke
 	
-	Margins between punches and holder boundaries
+	\dots
 	
-	Variables > 0
+	\underline{During a stroke, the positions of the punch and holes should match and the diameters as well}
+	
+	$\rightarrow$ the position is also determined by the offset of the holder 
+	
+	\[(X^H_i - X^P_j + o...) * y_{i,j,s} = 0  \qquad \forall s \in S, i \in H, j \in P\]
+	
+	\[(Y^H_i - Y^P_j + o...) * y_{i,j,s} = 0 \qquad \forall s \in S, i \in H, j \in P\]
+	
+	\[(D^H_i - D^P_j) * y_{i,j,s} = 0 \qquad \forall s \in S, i \in H, j \in P\]
+	
+	\underline{Make sure the offset of the holder is in between specifications}
+	
+	\[-\Delta^1_y \le oy^1_s \le \Delta^1_y \qquad \forall s \in S\]
+	\[-\Delta^2_y \le oy^2_s \le \Delta^2_y \qquad \forall s \in S\]
+	\[-\Delta^2_x + L \le ox^2_s \le \Delta^2_x + L \qquad \forall s \in S\]
+	
+	\underline{Matching positions of punch and hole when punching}
+	
+	\dots
+	
+	\underline{Margins between punches and holder boundaries}
+	
+	\dots
+	
+	\underline{Variables > 0}
+	
+	\dots
 	
 	
 	

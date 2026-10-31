@@ -297,11 +297,11 @@ right=1.5cm
 	
 	\[y_{i,j,s} \le z_s \qquad \forall s \in S, i \in H, j \in P\]
 	
-	\underline{Mapping stroke to a machine/holder!}
+	\underline{Mapping a punch to holder}
 	
-	$\rightarrow$ so that we can map the offset of the holder to a stroke
+	$\rightarrow$ if a punch is placed in holder of machine 1, then its position is subject to the offset of the holder of machine 1 (y offset)
 	
-	\dots
+	$\rightarrow$ if a punch is placed in holder of machine 2, then its position is subject to the offset of the holder of machine 2 (y AND x offset)
 	
 	\underline{During a stroke, the positions of the punch and holes should match and the diameters as well}
 	
@@ -318,10 +318,6 @@ right=1.5cm
 	\[-\Delta^1_y \le oy^1_s \le \Delta^1_y \qquad \forall s \in S\]
 	\[-\Delta^2_y \le oy^2_s \le \Delta^2_y \qquad \forall s \in S\]
 	\[-\Delta^2_x + L \le ox^2_s \le \Delta^2_x + L \qquad \forall s \in S\]
-	
-	\underline{Matching positions of punch and hole when punching}
-	
-	\dots
 	
 	\underline{Margins between punches and holder boundaries}
 	

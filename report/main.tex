@@ -256,7 +256,6 @@ right=1.5cm
 	
 	\begin{align*}
 		y_{i,j,s} \in \{0,1\} &\quad \text{Is a hole i punched by punch j in stroke s} \\
-		x_{i,j} \in \{0,1\} &\quad \text{If hole i is punched by punch j} \\
 		z_s \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
 		p_{t,s} \in \{0,1\} &\quad \text{At time t stroke s occurs} \\
 		f_t \in \{0,1\} &\quad \text{Beam is fed at time t} \\
@@ -274,19 +273,20 @@ right=1.5cm
 		S = \{S_1, S_2, S_3, ...\} &\qquad \text{A set of strokes} \\
 		\\
 		H_i \quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole i} \\
-		P_i \quad \text{has} \quad X^P_i, Y^P_i, D^P_i &\qquad \text{Properties of a punch i} \\
-		S_i \quad \text{has} \quad T^S_i &\qquad \text{Property of a stroke i}
+		P_i \quad \text{has} \quad X^P_i, Y^P_i, D^P_i &\qquad \text{Properties of a punch i}
 	\end{align*}
 	
 	\noindent \textbf{Objective function:}
 	
 	Take into account travel time and punch time
 	
+	\[\sum_{t = 0}^{\infty} f_t + (p_{t,s} * z_s)\]
+	
 	\noindent \textbf{Constraints:}
 	
 	One hole is punched
 	
-	\[\sum_{j \in P} x_{i,j} = 1 \qquad \forall i \in H\]
+	\[\sum_{s \in S} \sum_{j \in P} y_{i,j,s} = 1 \qquad \forall i \in H\]
 	
 	Every stroke has at least 1 hole punched
 	

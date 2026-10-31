@@ -255,11 +255,19 @@ right=1.5cm
 	
 	Machine 1 is PW and Machine 2 is PWX
 	
+	\noindent \textbf{Constants:}
+	
+	\begin{align*}
+		W, H &\quad \text{Dimensions of the holder} \\
+		L &\quad \text{Distance between the middle of the holder}
+	\end{align*}
+	
 	\noindent \textbf{Variables:}
 	
 	\begin{align*}
 		y_{i,j,s} \in \{0,1\} &\quad \text{Is a hole i punched by punch j in stroke s} \\
 		z_s \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
+		h_j \in \{0,1\} &\quad \text{Punch j is in holder 1 (0) or holder 2 (2)} \\
 		p_{t,s} \in \{0,1\} &\quad \text{At time t stroke s occurs} \\
 		f_t \in \{0,1\} &\quad \text{Beam is fed at time t} \\
 		oy^1_s \in \mathbb{Z} &\quad \text{Offset of holder of machine 1 (PW) in certain direction during certain stroke} \\
@@ -303,21 +311,37 @@ right=1.5cm
 	
 	$\rightarrow$ if a punch is placed in holder of machine 2, then its position is subject to the offset of the holder of machine 2 (y AND x offset)
 	
+	\begin{align*}
+		(L * h_i) \le X^P_j \le W + (L * h_i) &\qquad \forall j \in P \\
+		-H/2 \le Y^p_j \le H/2 &\qquad \forall j \in P \\
+	\end{align*}
+	
+	Note: $h_i$ is a consequence of a decision made beforehand
+	
 	\underline{During a stroke, the positions of the punch and holes should match and the diameters as well}
 	
 	$\rightarrow$ the position is also determined by the offset of the holder 
 	
-	\[(X^H_i - X^P_j + o...) * y_{i,j,s} = 0  \qquad \forall s \in S, i \in H, j \in P\]
-	
-	\[(Y^H_i - Y^P_j + o...) * y_{i,j,s} = 0 \qquad \forall s \in S, i \in H, j \in P\]
-	
-	\[(D^H_i - D^P_j) * y_{i,j,s} = 0 \qquad \forall s \in S, i \in H, j \in P\]
+	\begin{align*}
+		(X^H_i - X^P_j) - (ox^2_s * h_i) \le M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		(X^H_i - X^P_j) - (ox^2_s * h_i) \ge - M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		\\
+		(Y^H_i - Y^P_j) - (oy^1_s - (oy^1_s + oy^2_s) * h_i) \le M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		(Y^H_i - Y^P_j) - (oy^1_s - (oy^1_s + oy^2_s) * h_i) \ge - M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		\\
+		(D^H_i - D^P_j) * y_{i,j,s} = 0 &\qquad \forall s \in S, i \in H, j \in P \\
+	\end{align*}
 	
 	\underline{Make sure the offset of the holder is in between specifications}
 	
-	\[-\Delta^1_y \le oy^1_s \le \Delta^1_y \qquad \forall s \in S\]
-	\[-\Delta^2_y \le oy^2_s \le \Delta^2_y \qquad \forall s \in S\]
-	\[-\Delta^2_x + L \le ox^2_s \le \Delta^2_x + L \qquad \forall s \in S\]
+	\begin{align*}
+		-\Delta^1_y \le oy^1_{s} \le \Delta^1_y \qquad \forall s \in S \\
+		-\Delta^2_y \le oy^2_{s} \le \Delta^2_y \qquad \forall s \in S \\
+		-\Delta^2_x + L \le ox^2_{s} \le \Delta^2_x + L \qquad \forall s \in S \\
+	\end{align*}
+	
+	
+	$\rightarrow$ All offsets should be equal to each other in a stroke
 	
 	\underline{Margins between punches and holder boundaries}
 	

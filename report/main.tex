@@ -268,8 +268,8 @@ right=1.5cm
 		y_{i,j,s} \in \{0,1\} &\quad \text{Is a hole i punched by punch j in stroke s} \\
 		z_s \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
 		h_j \in \{0,1\} &\quad \text{Punch j is in holder 1 (0) or holder 2 (2)} \\
-		p_{t,s} \in \{0,1\} &\quad \text{At time t stroke s occurs} \\
-		f_t \in \{0,1\} &\quad \text{Beam is fed at time t} \\
+		%p_{t,s} \in \{0,1\} &\quad \text{At time t stroke s occurs} \\
+		%f_t \in \{0,1\} &\quad \text{Beam is fed at time t} \\
 		oy^1_s \in \mathbb{Z} &\quad \text{Offset of holder of machine 1 (PW) in certain direction during certain stroke} \\
 		ox^2_s, oy^2_s \in \mathbb{Z} &\quad \text{Offset of holder of machine 2 (PWX) in certain direction during certain stroke} \\
 	\end{align*}
@@ -291,9 +291,13 @@ right=1.5cm
 	
 	\noindent \textbf{Objective function:}
 	
-	Take into account travel time and punch time
+	Assume that a beam has to go through the machines unrelated to the amount of stops it undergoes, so we can neglect this property.
 	
-	\[\sum_{t = 0}^{\infty} f_t + (p_{t,s} * z_s)\]
+	Only focus on minimizing the time it take to perform strokes. With $t_s$ the time it takes to perform a stroke.
+	
+	\[\sum_{s \in S} t_s * z_s\]
+	
+	TODO: include possible delays because of holder travel.
 	
 	\noindent \textbf{Constraints:}
 	
@@ -349,9 +353,20 @@ right=1.5cm
 	
 	\underline{Variables > 0}
 	
-	\dots
+	\begin{align*}
+		oy^1_s &\quad > 0 \\
+		ox^2_s, oy^2_s &\quad > 0
+	\end{align*}
 	
+	\underline{Define $t_s$}
 	
+	In progress
+	
+	\begin{align*}
+		t_s \ge \tau_i * y_{i,j,s} &\qquad \forall s \in S, i \in H, j \in P \\
+		t_s \le \tau_i * y_{i,j,s} + M(1 - b_{i,s}) &\qquad \forall s \in S, i \in H, j \in P \\
+		\sum_{i \in H} b_{i,s} = 1, &\qquad b_i \in \{0,1\} \\
+	\end{align*}
 	
 	
 \end{document}

@@ -401,5 +401,29 @@ right=1.5cm
 	
 	\[\text{with} \quad b_{i,j,s} \in \{0,1\}\]
 	
+	\subsection{Idea 5: Final?}
+	Assume an infinite set of punches, here I will use one axis system, so that the positions of a hole and the position of a punch have to match exactly, with regards to possible offsets.
+	
+	\noindent \textbf{Decision variables:}
+	
+	\begin{align*}
+		y_{i,j,s} &\quad \in \{0,1\} &\quad \text{Hole i is punched by punch j during stroke s} \\
+		x_{j,p,d} &\quad \in \{0,1\} &\quad \text{Punch j is placed on position p with diameter d} \\
+		z_s &\quad \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
+		o_{j,s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s}
+	\end{align*}
+	
+	\noindent \textbf{Sets}
+	
+	\begin{align*}
+		H = &\quad \{H_1, H_2, ..., H_n\} &\quad \text{A set of holes} \\
+		P = &\quad \{P_1, P_2, ..., \infty\} &\quad \text{An infinite set of punches} \\
+		S = &\quad \{S_1, S_2, ..., S_n\} &\quad \text{A set of strokes, at most n strokes (1 hole per stroke)} \\
+		D = &\quad \{1,2,..,M\} &\quad \text{A set of feasible diameter for the punches and holes} \\
+		I = &\quad \{I_1, I_2, ..., I_l\} &\quad \text{A set of possible positions for a punch to be in}\\
+		\\
+		H_i &\quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole} \\
+		I_i  &\quad \text{has} \quad X^P_i, Y^P_i &\quad \text{Properties of a position, x- and y-value} \\
+	\end{align*}
 	
 \end{document}

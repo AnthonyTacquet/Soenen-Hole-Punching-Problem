@@ -251,7 +251,7 @@ right=1.5cm
 	
 	\[\sum_{t \in T} \sum_{} \]
 	
-	\subsection{Idea 4: Final?}
+	\subsection{Idea 4: With predefined punch holders}
 	
 	Machine 1 is PW and Machine 2 is PWX
 	
@@ -349,7 +349,40 @@ right=1.5cm
 	
 	\underline{Margins between punches and holder boundaries}
 	
-	\dots
+	$\rightarrow$ Is not yet necessary since we assume a predefined set of punches still
+	
+	$\rightarrow$ For future updates it could look something like this
+	
+	Define radius
+	
+	\begin{align*}
+		R^P_j = \frac{D^P_j}{2} \forall j \in P
+	\end{align*}
+	
+	Distances between the punches and the boundaries of the holder
+	
+	\begin{align*}
+		Y^P_j + R^P_j \le (H / 2) - m &\quad \forall j \in P \\
+		Y^P_j - R^P_j \ge - (H / 2) + m &\quad \forall j \in P \\
+		\\
+		X^P_j + R^P_j \le (W - m) + L * h_i &\quad \forall j \in P \\
+		X^P_J - R^P_j \ge m + L * h_i &\quad \forall j \in P \\
+	\end{align*}
+	
+	Distances between punches
+	
+	\begin{align*}
+		X^P_j - X^P_{j'} \ge R^P_j + R^P_{j'} + g - M (1 - rx_{j,j'}) &\qquad \forall i, j' \in P \\
+		X^P_{j'} - X^P_j \ge R^P_j + R^P_{j'} + g - M rx_{j,j'} &\qquad \forall i, j' \in P \\
+		\\ 
+		Y^P_j - Y^P_{j'} \ge R^P_j + R^P_{j'} + g - M (1 - ry_{j,j'}) &\qquad \forall i, j' \in P \\
+		Y^P_{j'} - Y^P_j \ge R^P_j + R^P_{j'} + g - M ry_{j,j'} &\qquad \forall i, j' \in P
+	\end{align*}
+	
+	\begin{align*}
+		\text{with} &\qquad rx_{j,j'} \in \{0,1\} \\
+		&\qquad ry_{j,j'} \in \{0,1\}
+	\end{align*}
 	
 	\underline{Variables > 0}
 	

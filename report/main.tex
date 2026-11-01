@@ -393,13 +393,13 @@ right=1.5cm
 	
 	\underline{Define $t_s$}
 	
-	In progress
-	
 	\begin{align*}
 		t_s \ge \tau_i * y_{i,j,s} &\qquad \forall s \in S, i \in H, j \in P \\
-		t_s \le \tau_i * y_{i,j,s} + M(1 - b_{i,s}) &\qquad \forall s \in S, i \in H, j \in P \\
-		\sum_{i \in H} b_{i,s} = 1, &\qquad b_i \in \{0,1\} \\
+		t_s \le \tau_i * y_{i,j,s} + M(1 - b_{i,j,s}) &\qquad \forall s \in S, i \in H, j \in P \\
+		\sum_{i \in H} \sum_{j \in P} b_{i,j,s} = 1 &\qquad \forall s \in S 
 	\end{align*}
+	
+	\[\text{with} \quad b_{i,j,s} \in \{0,1\}\]
 	
 	
 \end{document}

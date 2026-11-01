@@ -407,7 +407,7 @@ right=1.5cm
 	\noindent \textbf{Decision variables:}
 	
 	\begin{align*}
-		y_{i,j,s} &\quad \in \{0,1\} &\quad \text{Hole i is punched by punch j during stroke s} \\
+		y_{i,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s} \\
 		x_{p,d} &\quad \in \{0,1\} &\quad \text{A punch is placed on position p with diameter d} \\
 		z_s &\quad \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
 		o^x_{j,s}, o^y_{j,s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s}
@@ -454,7 +454,11 @@ right=1.5cm
 	
 	\underline{During a stroke the position of the punch and holes should match and the diameters as well}
 	
-	\dots
+	\begin{align*}
+		X^H_i - p_x - o^x_{s} \ge 0 - M (1 - x_{p,d}) - M (1- y_{i,s}) &\qquad \forall s \in S, i \in B, p \in I, d \in D \\
+		X^H_i - p_x - o^x_{s} \le 0 + M (1 - x_{p,d}) + M (1- y_{i,s}) 	&\qquad \forall s \in S, i \in B, p \in I, d \in D \\
+		\\
+	\end{align*}
 	
 	\underline{Position of a punch should be in between specifications}
 	

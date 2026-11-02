@@ -404,13 +404,23 @@ right=1.5cm
 	\subsection{Idea 5: Final?}
 	Assume an infinite set of punches, here I will use one axis system, so that the positions of a hole and the position of a punch have to match exactly, with regards to possible offsets.
 	
+	Also a stroke is a movement of the punches of only one of the machines, so if two machines are punching simultaneously then on that time period there are two strokes active
+	
+	\noindent \textbf{Parameters:}
+	
+	\begin{align*}
+		H, W &\qquad \text{Dimensions of the holder} \\
+		\tau_i &\qquad \text{Cost to punch hole i}
+	\end{align*}
+	
 	\noindent \textbf{Decision variables:}
 	
 	\begin{align*}
-		y_{i,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s} \\
+		y_{i,p,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s by punch p} \\
 		x_{p,d} &\quad \in \{0,1\} &\quad \text{A punch is placed on position p with diameter d} \\
 		z_s &\quad \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
-		o^x_{j,s}, o^y_{j,s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s}
+		o^x_{s}, o^y_{s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s} \\
+		c_s &\quad \in \mathbb{Z} &\quad \text{Cost of a stroke}
 	\end{align*}
 	
 	\noindent \textbf{Sets}
@@ -423,41 +433,45 @@ right=1.5cm
 		I = &\quad \{I_1, I_2, ..., I_l\} &\quad \text{A set of possible positions for a punch to be in}\\
 		\\
 		H_i &\quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole} \\
-		I_i  &\quad \text{has} \quad i_x, i_y &\quad \text{Properties of a position, x- and y-value} \\
-	\end{align*}
-	
-	\noindent \textbf{Consequence of a variable:}
-	
-	\begin{align*}
-		f_{j} \in \{0,1\} &\quad \text{Punch j is in in holder 1 or 2}
+		I_i  &\quad \text{has} \quad i_x, i_y &\quad \text{Properties of a position, x- and y-value}
 	\end{align*}
 	
 	\noindent \textbf{Objective function:}
 	
-	\dots
+	Minimize the total cost of all strokes, the cost of a stroke is the highest cost of a hole in the stroke, cost is 0 when no holes are punched during a stroke
+	
+	\[\min \sum_{s \in S} c_s\]
 	
 	\noindent \textbf{Constraints:}
 	
 	In the constraints we use $M$ as an sufficiently large number for several definitions.
 	
+	\underline{Define cost of a set}
+	
+	\[c_s \ge y_{i,p,s} \qquad \forall s \in S, i \in B, p \in P\]
+	
 	\underline{One hole is punched by one punch}
 	
-	\[\sum_{s \in S} \sum_{j \in P} y_{i,j,s} = 1 \qquad \forall i \in B\]
+	\[\sum_{s \in S} \sum_{p \in P} y_{i,p,s} = 1 \qquad \forall i \in B\]
 	
 	\underline{Map y with z}
 	
-	\[y_{i,j,s} \le z_s \qquad \forall s \in S, i \in H, j \in P\]
-	
-	\underline{Mapping a punch to a holder $f_i$}
-	
-	\dots
+	\begin{align*}
+		y_{i,p,s} \le z_s &\qquad \forall s \in S, i \in B, p \in P \\
+		\sum_{i \in B} \sum_{p \in P} y_{i,p,s} \ge z_s &\qquad \forall s \in S
+	\end{align*}
 	
 	\underline{During a stroke the position of the punch and holes should match and the diameters as well}
 	
 	\begin{align*}
-		X^H_i - p_x - o^x_{s} \ge 0 - M (1 - x_{p,d}) - M (1- y_{i,s}) &\qquad \forall s \in S, i \in B, p \in I, d \in D \\
-		X^H_i - p_x - o^x_{s} \le 0 + M (1 - x_{p,d}) + M (1- y_{i,s}) 	&\qquad \forall s \in S, i \in B, p \in I, d \in D \\
+		y_{i,p,s}\le x_{p,D^H_i} &\qquad \forall s \in S, i\in H, p \in P
 		\\
+		\\
+		X^H_i - p_x - o^x_{s} \ge 0 - M (1 - y_{i,s}) &\qquad \forall s \in S, i \in B, p \in I, d \in D \\
+		X^H_i - p_x - o^x_{s} \le 0 + M (1 - y_{i,s}) 	&\qquad \forall s \in S, i \in B, p \in I, d \in D \\
+		\\
+		Y^H_i - p_y - o^y_{s} \ge 0 - M (1 - y_{i,s}) &\qquad \forall s \in S, i \in B, p \in I, d \in D \\
+		Y^H_i - p_y - o^y_{s} \le 0 + M (1 - y_{i,s}) 	&\qquad \forall s \in S, i \in B, p \in I, d \in D 
 	\end{align*}
 	
 	\underline{Position of a punch should be in between specifications}
@@ -477,25 +491,23 @@ right=1.5cm
 	Distances between punches
 	
 	\begin{align*}
-		p_x - p'_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'})(1 - rx_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
-		p'_x - p_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) rx_{p,p',d,d'} &\qquad \forall p,p' \in I \in d,d' \in D \\
+		p_x - p'_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^1_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
+		p'_x - p_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^2_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
 		\\
-		p_y - p'_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'})(1 - ry_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
-		p'_y - p_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) ry_{p,p',d,d'} &\qquad \forall p,p' \in I \in d,d' \in D \\
+		p_y - p'_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^3_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
+		p'_y - p_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^4_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D
 	\end{align*}
 	
-	Temporary binary decision variable that decides location of a punch with respect to another punch
+	Temporary binary decision variable that decides location of a punch with respect to another punch, at least one is active at a time:
 	
 	\begin{align*}
-		\text{with} &\qquad rx_{p,p',d,d'} \in \{0,1\} \\
-		&\qquad ry_{p,p',d,d'} \in \{0,1\}
+		r^1 + r^2 + r^3 + r^4 \ge 1 &\qquad \forall p, p', \in I, d,d' \in D, p \ne p'
 	\end{align*}
 	
 	And the radius is defined by
 	
 	\begin{align*}
-		\text{with} &\qquad r = d/2 \\ 
-		&\qquad r' = d'/2
+		r = d/2, r' = d'/2 
 	\end{align*}
 
 	

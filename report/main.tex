@@ -454,6 +454,10 @@ right=1.5cm
 	
 	\[\sum_{s \in S} \sum_{p \in P} y_{i,p,s} = 1 \qquad \forall i \in B\]
 	
+	\underline{At most one hole is punched by one punch}
+	
+	\[\sum_{i \in B} y_{i,p,s} \le 1 \qquad \forall s \in S, p \in P\]
+	
 	\underline{Map y with z}
 	
 	\begin{align*}
@@ -473,6 +477,10 @@ right=1.5cm
 		Y^H_i - p_y - o^y_{s} \ge 0 - M (1 - y_{i,s}) &\qquad \forall s \in S, i \in B, p \in I, d \in D \\
 		Y^H_i - p_y - o^y_{s} \le 0 + M (1 - y_{i,s}) 	&\qquad \forall s \in S, i \in B, p \in I, d \in D 
 	\end{align*}
+	
+	\underline{No two punches with diff dia on same position}
+	
+	\[\sum_{d \in D} x_{p,d} \le 1 \qquad \forall p \in I \\\]
 	
 	\underline{Position of a punch should be in between specifications}
 	

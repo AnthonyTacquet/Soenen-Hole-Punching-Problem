@@ -412,7 +412,9 @@ right=1.5cm
 		H, W &\qquad \text{Dimensions of the holder} \\
 		\tau_i &\qquad \text{Cost to punch hole i} \\
 		L &\qquad \text{Distance between the centers of the two presses} \\
-		C_1 = \tfrac{W}{2}, \; C_2 = \tfrac{W}{2} + L &\qquad \text{Holder centers in machine coordinates}
+		C_1 = \tfrac{W}{2}, \; C_2 = \tfrac{W}{2} + L &\qquad \text{Holder centers in machine coordinates} \\
+		\Delta^y_k &\qquad \text{Maximum y-offset of a holder}
+		\Delta^x_k &\qquad \text{Maximum x-offset of a holder} 
 	\end{align*}
 	
 	\noindent \textbf{Decision variables:}
@@ -423,6 +425,7 @@ right=1.5cm
 		z_s &\quad \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
 		o^x_{s}, o^y_{s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s} \\
 		f_s &\quad \in \mathbb{Z} &\quad \text{Shift of the beam for stroke s} \\
+		u_{s,k} &\quad \in \{0,1\} &\quad \text{Stroke s is performed by holder k} \\
 		c_s &\quad \in \mathbb{Z} &\quad \text{Cost of a stroke}
 	\end{align*}
 	
@@ -464,6 +467,10 @@ right=1.5cm
 	
 	\[\sum_{i \in B} y_{i,p,s} \le 1 \qquad \forall s \in S, p \in I\]
 	
+	\underline{Order of $f_i$}
+	
+	\[f_s \le f_{s+1} \qquad \forall s = 1,...,n-1\]
+	
 	\underline{Map y with z}
 	
 	\begin{align*}
@@ -496,8 +503,8 @@ right=1.5cm
 		p_y + r \le (H / 2) - m + M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\ 
 		p_y - r \ge -(H / 2) + m - M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\
 		\\
-		p_x + r \le (H / 2) - m + M(1 - x_(p,d)) &\qquad \forall p \in I, d \in D \\
-		p_x - r \ge -(H / 2) + m - M(1 - x_(p,d)) &\qquad \forall p \in I, d \in D
+		p_x + r \le (W / 2) - m + M(1 - x_(p,d)) &\qquad \forall p \in I, d \in D \\
+		p_x - r \ge -(W / 2) + m - M(1 - x_(p,d)) &\qquad \forall p \in I, d \in D
 	\end{align*}
 	
 	\[\text{with} \qquad r = d/2 \]
@@ -505,17 +512,18 @@ right=1.5cm
 	Distances between punches
 	
 	\begin{align*}
-		p_x - p'_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^1_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
-		p'_x - p_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^2_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
+		p_x - p'_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^1_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p' \\
+		p'_x - p_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^2_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p' \\
 		\\
-		p_y - p'_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^3_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D \\
-		p'_y - p_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - r^4_{p,p',d,d'}) &\qquad \forall p,p' \in I \in d,d' \in D
+		p_y - p'_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^3_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p' \\
+		p'_y - p_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^4_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p'
 	\end{align*}
 	
 	Temporary binary decision variable that decides location of a punch with respect to another punch, at least one is active at a time:
 	
 	\begin{align*}
-		r^1 + r^2 + r^3 + r^4 \ge 1 &\qquad \forall p, p', \in I, d,d' \in D, p \ne p'
+		a^1 + a^2 + a^3 + a^4 \ge 1 &\qquad \forall p, p', \in I, d,d' \in D, k(p) = k(p'), p < p' \\
+		a^1, a^2, a^3, a^4 \in \{0,1\}
 	\end{align*}
 	
 	And the radius is defined by
@@ -527,16 +535,23 @@ right=1.5cm
 	\underline{Offset of stroke should be in between specifications}
 	
 	\begin{align*}
-		-\Delta_y / 2 \le o^y_{s} \le \Delta_y / 2 \qquad \forall s \in S \\
-		-\Delta_x / 2 \le o^x_{s} \le \Delta_x / 2 \qquad \forall s \in S
+		-\sum_{k \in K} (\Delta^x_k / 2) \, u_{k,s} \le o^x_s \le \sum_{k \in K} (\Delta^x_k / 2) \, u_{k,s} &\qquad \forall s \in S \\
+		-\sum_{k \in K} (\Delta^y_k / 2)\, u_{k,s} \le o^y_s \le \sum_{k \in K} (\Delta^y_k / 2) \, u_{k,s} &\qquad \forall s \in S
 	\end{align*}
 	
+	\underline{A stoke belongs to one holder}
+	
+	\begin{align*}
+		\sum_{k \in K} u_{k,s} \le 1 \qquad \forall s \in S \\
+		y_{i,p,s} \le u_{k(p), s} \qquad \forall s \in S, i \in B, p \in I
+	\end{align*}
+
 	\underline{Variables > 0}
 	
 	\begin{align*}
-		cs \ge 0 \\
-		f_s \ge 0 \\
-		o^x_s, o^y_s \, \text{urs}
+		c_s &\quad \ge 0 &\qquad \forall s \in S \\
+		f_s &\quad \ge 0 &\qquad \forall s \in S \\
+		o^x_s, o^y_s &\quad = \textbf{urs} &\qquad \forall s \in s
 	\end{align*}
 	
 \end{document}

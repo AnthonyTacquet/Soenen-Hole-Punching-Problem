@@ -410,7 +410,9 @@ right=1.5cm
 	
 	\begin{align*}
 		H, W &\qquad \text{Dimensions of the holder} \\
-		\tau_i &\qquad \text{Cost to punch hole i}
+		\tau_i &\qquad \text{Cost to punch hole i} \\
+		L &\qquad \text{Distance between the centers of the two presses} \\
+		C_1 = \tfrac{W}{2}, \; C_2 = \tfrac{W}{2} + L &\qquad \text{Holder centers in machine coordinates}
 	\end{align*}
 	
 	\noindent \textbf{Decision variables:}
@@ -432,6 +434,9 @@ right=1.5cm
 		S = &\quad \{S_1, S_2, ..., S_n\} &\quad \text{A set of strokes, at most n strokes (1 hole per stroke)} \\
 		D = &\quad \{1,2,..,d_{max}\} &\quad \text{A set of feasible diameter for the punches and holes} \\
 		I = &\quad \{I_1, I_2, ..., I_l\} &\quad \text{A set of possible positions for a punch to be in}\\
+		K = &\quad \{1,2\} &\quad \text{A set of holders} \\
+		I_k \subseteq &\quad I &\quad \text{Positions on holder k} \\
+		I = &\quad I_1 \cup I_2, &\quad k(p) \text{ is the holder of p} \\
 		\\
 		H_i &\quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole} \\
 		I_i  &\quad \text{has} \quad i_x, i_y &\quad \text{Properties of a position, x- and y-value}
@@ -472,8 +477,8 @@ right=1.5cm
 		y_{i,p,s}\le x_{p,D^H_i} &\qquad \forall s \in S, i\in B, p \in I
 		\\
 		\\
-		X^H_i - p_x - o^x_{s} \ge 0 - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I \\
-		X^H_i - p_x - o^x_{s} \le 0 + M (1 - y_{i,p,s})	&\qquad \forall s \in S, i \in B, p \in I \\
+		X^H_i + f_s - p_x - o^x_{s} \ge 0 - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I \\
+		X^H_i + f_s - p_x - o^x_{s} \le 0 + M (1 - y_{i,p,s})	&\qquad \forall s \in S, i \in B, p \in I \\
 		\\
 		Y^H_i - p_y - o^y_{s} \ge 0 - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I\\
 		Y^H_i - p_y - o^y_{s} \le 0 + M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I
@@ -516,20 +521,21 @@ right=1.5cm
 	And the radius is defined by
 	
 	\begin{align*}
-		r = d/2, r' = d'/2 
+		r = d/2, \; r' = d'/2 
 	\end{align*}
 	
 	\underline{Offset of stroke should be in between specifications}
 	
 	\begin{align*}
-		-\Delta_y \le o^y_{s} \le \Delta_y \qquad \forall s \in S \\
-		-\Delta_x \le o^x_{s} \le \Delta_x \qquad \forall s \in S
+		-\Delta_y / 2 \le o^y_{s} \le \Delta_y / 2 \qquad \forall s \in S \\
+		-\Delta_x / 2 \le o^x_{s} \le \Delta_x / 2 \qquad \forall s \in S
 	\end{align*}
 	
 	\underline{Variables > 0}
 	
 	\begin{align*}
 		cs \ge 0 \\
+		f_s \ge 0 \\
 		o^x_s, o^y_s \, \text{urs}
 	\end{align*}
 	

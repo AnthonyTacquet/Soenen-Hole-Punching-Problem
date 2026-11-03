@@ -249,6 +249,8 @@ right=1.5cm
 	
 	Punch a hole 1 time
 	
+	TODO: Finish Milo idea
+	
 	\[\sum_{t \in T} \sum_{} \]
 	
 	\subsection{Idea 4: With predefined punch holders}
@@ -431,7 +433,8 @@ right=1.5cm
 		u_{k,s} &\quad \in \{0,1\} &\quad \text{Stroke s is performed by holder k} \\
 		w_{s,s'} &\quad \in \{0,1\} &\quad \text{Simultaneous stroke s and s'} \\
 		c_s &\quad \in \mathbb{R}_{\ge 0} &\quad \text{Cost of a stroke} \\
-		t_{s} &\quad \in \mathbb{R}_{\ge 0} &\quad \text{Time at which the stroke occurs}
+		t_{s} &\quad \in \mathbb{R}_{\ge 0} &\quad \text{Time at which the stroke occurs} \\
+		T &\quad \in \mathbb{R}_{\ge0} &\quad \text{Time at which punching is finished}
 	\end{align*}
 	
 	\noindent \textbf{Sets}
@@ -571,10 +574,8 @@ right=1.5cm
 	
 	\noindent \underline{A stoke belongs to one holder}
 	
-	\begin{align*}
-		\sum_{k \in K} u_{k,s} \le 1 \qquad \forall s \in S \\
-		y_{i,p,s} \le u_{k(p), s} \qquad \forall s \in S, i \in B, p \in I
-	\end{align*}
+	\[\sum_{k \in K} u_{k,s} \le 1 \qquad \forall s \in S\]
+	\[y_{i,p,s} \le u_{k(p), s} \qquad \forall s \in S, i \in B, p \in I\]
 
 	\noindent \underline{Sign restrictions}
 	

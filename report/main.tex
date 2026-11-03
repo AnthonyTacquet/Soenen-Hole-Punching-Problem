@@ -412,8 +412,7 @@ right=1.5cm
 		H, W &\qquad \text{Dimensions of the holder} \\
 		\tau_i &\qquad \text{Cost to punch hole i} \\
 		L &\qquad \text{Distance between the centers of the two presses} \\
-		C_1 = \tfrac{W}{2}, \; C_2 = \tfrac{W}{2} + L &\qquad \text{Holder centers in machine coordinates} \\
-		\Delta^y_k &\qquad \text{Maximum y-offset of a holder}
+		\Delta^y_k &\qquad \text{Maximum y-offset of a holder} \\
 		\Delta^x_k &\qquad \text{Maximum x-offset of a holder} 
 	\end{align*}
 	
@@ -422,11 +421,13 @@ right=1.5cm
 	\begin{align*}
 		y_{i,p,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s by punch p} \\
 		x_{p,d} &\quad \in \{0,1\} &\quad \text{A punch is placed on position p with diameter d} \\
-		z_s &\quad \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
 		o^x_{s}, o^y_{s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s} \\
 		f_s &\quad \in \mathbb{Z} &\quad \text{Shift of the beam for stroke s} \\
 		u_{s,k} &\quad \in \{0,1\} &\quad \text{Stroke s is performed by holder k} \\
-		c_s &\quad \in \mathbb{Z} &\quad \text{Cost of a stroke}
+		w_{s,s'} &\quad \in \{0,1\} &\quad \text{Simultaneous stroke s and s'} \\
+		c_s &\quad \in \mathbb{Z} &\quad \text{Cost of a stroke} \\
+		c_{s,s'} &\quad \in \mathbb{Z} &\quad \text{Cost to move beam from stroke s to stroke s'} \\
+		t_{s} &\quad \in \mathbb{Z} &\quad \text{Time at which the stroke occurs}
 	\end{align*}
 	
 	\noindent \textbf{Sets}
@@ -447,38 +448,68 @@ right=1.5cm
 	
 	\noindent \textbf{Objective function:}
 	
-	Minimize the total cost of all strokes, the cost of a stroke is the highest cost of a hole in the stroke, cost is 0 when no holes are punched during a stroke
+	Here T represents the latest timestamp, to $t_s + c_s$ time at which the last stroke occurs plus the cost of the stroke itself.
 	
-	\[\min \sum_{s \in S} c_s\]
+	\[ \min T, \qquad T \ge t_s + c_s \quad \forall s \in S \]
 	
 	\noindent \textbf{Constraints:}
 	
 	In the constraints we use $M$ as an sufficiently large number for several definitions.
 	
-	\underline{Define cost of a set}
+	TODO: reorder constraints into something more readable.
+
+	\noindent \underline{Simultaneous strokes, different holders, same beam position}
+	
+	\begin{align*}
+		f_{s'} - f_s \le 0 + M(1 - w_{s,s'}) &\qquad \forall s < s'\\
+		w_{s,s'} + u_{k,s} + u_{k,s'} \le 2 &\qquad \forall s < s',\ k \in K
+	\end{align*}
+	
+	$\rightarrow$ last line: if stroke s and s' happen simultaneously, then holder x of stroke s cannot happen together with holder x of stroke s', since s = s'
+	
+	\noindent \underline{Beam movement}
+	
+	\begin{align*}
+		t_{s'} \ge t_s + c_s + \frac{f_{s'} - f_s}{v_f} - M w_{s,s'} - M (2 - z_s - z_s') \qquad \forall s < s'
+	\end{align*}
+	
+	\[\text{with} \qquad z_s = \sum_{k} u_{k,s} \qquad \forall s \in S\]
+
+	
+	\noindent \underline{Holder movement between strokes on the same holder}
+	
+	\begin{align*}
+		t_{s'} \ge t_s + c_s + \frac{o^x_{s'} - o^x_s}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		t_{s'} \ge t_s + c_s + \frac{o^x_s - o^x_{s'}}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		\\
+		t_{s'} \ge t_s + c_s + \frac{o^y_{s'} - o^y_s}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		t_{s'} \ge t_s + c_s + \frac{o^y_s - o^y_{s'}}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K
+	\end{align*}
+	
+	\noindent \underline{Define cost of a set}
 	
 	\[c_s \ge \tau_i \, y_{i,p,s} \qquad \forall s \in S, i \in B, p \in I\]
 	
-	\underline{One hole is punched by one punch}
+	\noindent \underline{One hole is punched by one punch}
 	
 	\[\sum_{s \in S} \sum_{p \in I} y_{i,p,s} = 1 \qquad \forall i \in B\]
 	
-	\underline{At most one hole is punched by one punch}
+	\noindent \underline{At most one hole is punched by one punch}
 	
 	\[\sum_{i \in B} y_{i,p,s} \le 1 \qquad \forall s \in S, p \in I\]
 	
-	\underline{Order of $f_i$}
+	\noindent \underline{Order of $f_i$}
 	
 	\[f_s \le f_{s+1} \qquad \forall s = 1,...,n-1\]
 	
-	\underline{Map y with z}
+	\noindent \underline{Map y with z}
 	
 	\begin{align*}
 		y_{i,p,s} \le z_s &\qquad \forall s \in S, i \in B, p \in I \\
 		\sum_{i \in B} \sum_{p \in I} y_{i,p,s} \ge z_s &\qquad \forall s \in S
 	\end{align*}
 	
-	\underline{During a stroke the position of the punch and holes should match and the diameters as well}
+	\noindent \underline{During a stroke the position of the punch and holes should match and the diameters as well}
 	
 	\begin{align*}
 		y_{i,p,s}\le x_{p,D^H_i} &\qquad \forall s \in S, i\in B, p \in I
@@ -491,11 +522,11 @@ right=1.5cm
 		Y^H_i - p_y - o^y_{s} \le 0 + M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I
 	\end{align*}
 	
-	\underline{No two punches with diff dia on same position}
+	\noindent \underline{No two punches with diff dia on same position}
 	
 	\[\sum_{d \in D} x_{p,d} \le 1 \qquad \forall p \in I \\\]
 	
-	\underline{Position of a punch should be in between specifications}
+	\noindent \underline{Position of a punch should be in between specifications}
 	
 	Distances between the punches and the boundaries of the holder
 	
@@ -503,8 +534,8 @@ right=1.5cm
 		p_y + r \le (H / 2) - m + M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\ 
 		p_y - r \ge -(H / 2) + m - M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\
 		\\
-		p_x + r \le (W / 2) - m + M(1 - x_(p,d)) &\qquad \forall p \in I, d \in D \\
-		p_x - r \ge -(W / 2) + m - M(1 - x_(p,d)) &\qquad \forall p \in I, d \in D
+		p_x + r \le (W / 2) - m + M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\
+		p_x - r \ge -(W / 2) + m - M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D
 	\end{align*}
 	
 	\[\text{with} \qquad r = d/2 \]
@@ -521,10 +552,9 @@ right=1.5cm
 	
 	Temporary binary decision variable that decides location of a punch with respect to another punch, at least one is active at a time:
 	
-	\begin{align*}
-		a^1 + a^2 + a^3 + a^4 \ge 1 &\qquad \forall p, p', \in I, d,d' \in D, k(p) = k(p'), p < p' \\
-		a^1, a^2, a^3, a^4 \in \{0,1\}
-	\end{align*}
+
+	\[a^1 + a^2 + a^3 + a^4 \ge 1 \qquad \forall p, p', \in I, d,d' \in D, k(p) = k(p'), p < p'\]
+	\[a^1, a^2, a^3, a^4 \in \{0,1\}\]
 	
 	And the radius is defined by
 	
@@ -532,26 +562,28 @@ right=1.5cm
 		r = d/2, \; r' = d'/2 
 	\end{align*}
 	
-	\underline{Offset of stroke should be in between specifications}
+	\noindent \underline{Offset of stroke should be in between specifications}
 	
 	\begin{align*}
 		-\sum_{k \in K} (\Delta^x_k / 2) \, u_{k,s} \le o^x_s \le \sum_{k \in K} (\Delta^x_k / 2) \, u_{k,s} &\qquad \forall s \in S \\
 		-\sum_{k \in K} (\Delta^y_k / 2)\, u_{k,s} \le o^y_s \le \sum_{k \in K} (\Delta^y_k / 2) \, u_{k,s} &\qquad \forall s \in S
 	\end{align*}
 	
-	\underline{A stoke belongs to one holder}
+	\noindent \underline{A stoke belongs to one holder}
 	
 	\begin{align*}
 		\sum_{k \in K} u_{k,s} \le 1 \qquad \forall s \in S \\
 		y_{i,p,s} \le u_{k(p), s} \qquad \forall s \in S, i \in B, p \in I
 	\end{align*}
 
-	\underline{Variables > 0}
+	\noindent \underline{Sign restrictions}
 	
 	\begin{align*}
 		c_s &\quad \ge 0 &\qquad \forall s \in S \\
 		f_s &\quad \ge 0 &\qquad \forall s \in S \\
-		o^x_s, o^y_s &\quad = \textbf{urs} &\qquad \forall s \in s
+		t_s &\quad \ge 0 &\qquad \forall s \in S \\
+		T &\quad \ge 0 \\
+		o^x_s, o^y_s &\quad = \textbf{urs} &\qquad \forall s \in S
 	\end{align*}
 	
 \end{document}

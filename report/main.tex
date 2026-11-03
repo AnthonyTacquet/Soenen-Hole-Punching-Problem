@@ -94,8 +94,10 @@ right=1.5cm
 		\thispagestyle{empty}
 	\end{titlepage}
 	
-	\section{Simplified IP Models}
+	\section{Ideas}
 	These different ideas solutions are not connected to each other, you should enter every new idea with an open mind and forget the previous suggestions.
+	
+	Idea 5 is our final concept which hopefully contains all elements required by the problem definition.
 	
 	\subsection{Idea 1: one machine without holder configuration}
 	
@@ -426,7 +428,7 @@ right=1.5cm
 	\noindent \textbf{Decision variables:}
 	
 	\begin{align*}
-		y_{i,p,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s by punch p} \\
+		y_{i,p,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s by a punch at position p} \\
 		x_{p,d} &\quad \in \{0,1\} &\quad \text{A punch is placed on position p with diameter d} \\
 		o^x_{s}, o^y_{s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s} \\
 		f_s &\quad \in \mathbb{Z} &\quad \text{Shift of the beam for stroke s} \\
@@ -440,17 +442,16 @@ right=1.5cm
 	\noindent \textbf{Sets}
 	
 	\begin{align*}
-		B = &\quad \{H_1, H_2, ..., H_n\} &\quad \text{A set of holes} \\
-		P = &\quad \{P_1, P_2, ..., \infty\} &\quad \text{An infinite set of punches} \\
-		S = &\quad \{S_1, S_2, ..., S_n\} &\quad \text{A set of strokes, at most n strokes (1 hole per stroke)} \\
-		D = &\quad \{1,2,..,d_{max}\} &\quad \text{A set of feasible diameter for the punches and holes} \\
-		I = &\quad \{I_1, I_2, ..., I_l\} &\quad \text{A set of possible positions for a punch to be in}\\
-		K = &\quad \{1,2\} &\quad \text{A set of holders} \\
-		I_k \subseteq &\quad I &\quad \text{Positions on holder k} \\
-		I = &\quad I_1 \cup I_2, &\quad k(p) \text{ is the holder of p} \\
+		B &\quad = \{1, 2, ..., n\} &\quad \text{A set of holes} \\
+		S &\quad = \{1, 2, ..., n\} &\quad \text{A set of strokes, at most n strokes (1 hole per stroke)} \\
+		D &\quad = \{1,2,..,d_{max}\} &\quad \text{A set of feasible diameter for the punches and holes} \\
+		I &\quad = \{1, 2, ..., l\} &\quad \text{A set of possible positions for a punch to be in}\\
+		K &\quad = \{1,2\} &\quad \text{A set of holders} \\
+		I_k &\quad \subseteq I &\quad \text{Positions on holder k} \\
+		I &\quad = I_1 \cup I_2, &\quad k(p) \text{ is the holder of punch at position p} \\
 		\\
-		H_i &\quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole} \\
-		I_i  &\quad \text{has} \quad i_x, i_y &\quad \text{Properties of a position, x- and y-value}
+		i \in B &\quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole} \\
+		i \in I  &\quad \text{has} \quad i_x, i_y &\quad \text{Properties of a position, x- and y-value}
 	\end{align*}
 	
 	\noindent \textbf{Objective function:}

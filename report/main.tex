@@ -140,8 +140,6 @@ right=1.5cm
 	
 	\[\sum_{i \in H} \sum_{j \in P} Y_{i,j,s} \ge Z_s \qquad \forall s \in S\]
 	
-	\textbf{TODO insert image?}
-	
 	Mapping $X_{i,j}$ with $Y_{i,j,s}$, determines choice which punch in which stroke.
 	
 	\[\sum_{s \in S} Y_{i,j,s} = X_{i,j} \qquad \forall i \in H, \forall j \in P\]
@@ -230,7 +228,7 @@ right=1.5cm
 		\item How to determine overlapping patterns
 	\end{itemize}
 	
-	\subsection{Idea 3: Milo}
+	\subsection{Idea 3}
 	
 	\noindent \textbf{Variables:}
 	
@@ -250,10 +248,62 @@ right=1.5cm
 	\noindent \textbf{Constraints:}
 	
 	Punch a hole 1 time
+		
+	\[\sum_{t \in T} \sum_{p \in P} x_{i,t,p} = 1 \qquad \forall i \in I \]
 	
-	TODO: Finish Milo idea
+	Diameter should match
 	
-	\[\sum_{t \in T} \sum_{} \]
+	\[A_{i,p,k,d,q} \in \{0,1\}\]
+	
+	$\rightarrow$ diameter d fits with i, punch p at position k can find hole of position q on the beam
+	
+	\[w_{t,p,k,d,q} \in \{0,1\}\]
+	
+	$\rightarrow$ stroke t, beam at position q and punch p at position k with diameter d
+	
+	\[
+	\left.
+	\begin{aligned}
+		w_{t,p,k,d,q} &\le y_{p,k,d} \\
+		w_{t,p,k,d,q} &\le z_{t,q} \\
+		w_{t,p,k,d,q} &\ge y_{p,k,d} + z_{t,q} - 1
+	\end{aligned}
+	\right\}
+	\quad
+	\begin{minipage}{4.2cm}
+		AND-structure
+	\end{minipage}
+	\]
+	
+	\[x_{i,t,p} \le \sum_{\substack{k,d,q \\ A_{i,p,k,d,q} = 1}} w_{t,p,k,d,q}\]
+	
+	$\rightarrow$ Hole i at position p assign to stroke t
+	
+	One punch can only do one hole in one stroke
+	
+	\[\sum_{i \in I} x_{i,t,p} \le A_t \qquad \forall t \in T, p \in P \]
+	
+	Holder config should be known
+	
+	\[\sum_{k \in K} \sum_{d \in D} y_{p,k,d} = 1 \qquad \forall p \in P \]
+	
+	\[\sum_{p \in P} \sum_{k \in K} y_{p,k,d} \le N_d \qquad \forall d \in D\]
+	
+	$\rightarrow$ Multiple punches with diameter d
+	
+	Define the margins 
+	
+	\[k + k' \ge g\]
+	
+	Each stroke at least punch one hole
+	
+	\[\sum_{i \in I} \sum_{p \in P} x_{i,t,p} \ge \Delta_t\]
+	
+	Define 
+	
+	\[V_{t,q,q'} \in \{0,1\} \qquad \text{Beam moves from position q to q' during stroke t}\]
+	
+	\[V_{t,q,q'} \le z_{t,q}, \qquad V_{t,q,q'} \le z_{t+1,q'}\]
 	
 	\subsection{Idea 4: With predefined punch holders}
 	
@@ -301,7 +351,7 @@ right=1.5cm
 	
 	\[\sum_{s \in S} t_s * z_s\]
 	
-	TODO: include possible delays because of holder travel.
+	Note: this does not include delays induced by holder travel yet
 	
 	\noindent \textbf{Constraints:}
 	
@@ -410,7 +460,7 @@ right=1.5cm
 	
 	Also a stroke is a movement of the punches of only one of the machines, so if two machines are punching simultaneously then on that time period there are two strokes active
 	
-	\noindent \textbf{Parameters:}
+	\subsection*{Parameters:}
 	
 	\begin{align*}
 		H, W &\qquad \text{Dimensions of the holder} \\
@@ -425,7 +475,7 @@ right=1.5cm
 		v_f &\qquad \text{Movement speed of the feeder}
 	\end{align*}
 	
-	\noindent \textbf{Decision variables:}
+	\subsection*{Decision variables:}
 	
 	\begin{align*}
 		y_{i,p,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s by a punch at position p} \\
@@ -439,7 +489,7 @@ right=1.5cm
 		T &\quad \in \mathbb{R}_{\ge0} &\quad \text{Time at which punching is finished}
 	\end{align*}
 	
-	\noindent \textbf{Sets}
+	\subsection*{Sets}
 	
 	\begin{align*}
 		B &\quad = \{1, 2, ..., n\} &\quad \text{A set of holes} \\
@@ -454,17 +504,15 @@ right=1.5cm
 		i \in I  &\quad \text{has} \quad i_x, i_y &\quad \text{Properties of a position, x- and y-value}
 	\end{align*}
 	
-	\noindent \textbf{Objective function:}
+	\subsection*{Objective function:}
 	
 	Here T represents the latest timestamp, to $t_s + c_s$ time at which the last stroke occurs plus the cost of the stroke itself.
 	
 	\[ \min T, \qquad T \ge t_s + c_s \quad \forall s \in S \]
 	
-	\noindent \textbf{Constraints:}
+	\subsection*{Movement and Costs}
 	
 	In the constraints we use $M$ as an sufficiently large number for several definitions.
-	
-	TODO: reorder constraints into something more readable.
 
 	\noindent \underline{Simultaneous strokes, different holders, same beam position}
 	
@@ -483,10 +531,6 @@ right=1.5cm
 	
 	\[\text{with} \qquad z_s = \sum_{k} u_{k,s} \qquad \forall s \in S\]
 	
-	\underline{Map y with u, if holder is used in stroke, then there should also be a hole punched in that stroke}
-
-	\[\sum_{i \in B} \sum_{p \in I} y_{i,p,s} \ge \sum_{k \in K} u_{k,s} \qquad \forall s \in S \]
-	
 	\noindent \underline{Holder movement between strokes on the same holder}
 	
 	\begin{align*}
@@ -497,21 +541,24 @@ right=1.5cm
 		t_{s'} \ge t_s + c_s + \frac{o^y_s - o^y_{s'}}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K
 	\end{align*}
 	
-	\noindent \underline{Define cost of a set}
+	Note: can use absolute value instead of writing doublets, see below, but this is not linear
+	
+	\begin{align*}
+		t_{s'} \ge t_s + c_s + \frac{|o^x_{s'} - o^x_s|}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		t_{s'} \ge t_s + c_s + \frac{|o^y_{s'} - o^y_s|}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K
+	\end{align*}
+	
+	\noindent \underline{Define cost of a stroke}
+	
+	Cost of a stroke is the cost of the hole that takes longest to punch in that stroke
 	
 	\[c_s \ge \tau_i \, y_{i,p,s} \qquad \forall s \in S, i \in B, p \in I\]
-	
-	\noindent \underline{One hole is punched by one punch}
-	
-	\[\sum_{s \in S} \sum_{p \in I} y_{i,p,s} = 1 \qquad \forall i \in B\]
-	
-	\noindent \underline{At most one hole is punched by one punch}
-	
-	\[\sum_{i \in B} y_{i,p,s} \le 1 \qquad \forall s \in S, p \in I\]
 	
 	\noindent \underline{Order of $f_i$}
 	
 	\[f_s \le f_{s+1} \qquad \forall s = 1,...,n-1\]
+	
+	\subsubsection*{Punch Position Constraints}
 	
 	\noindent \underline{During a stroke the position of the punch and holes should match and the diameters as well}
 	
@@ -519,16 +566,14 @@ right=1.5cm
 		y_{i,p,s}\le x_{p,D^H_i} &\qquad \forall s \in S, i\in B, p \in I
 		\\
 		\\
-		X^H_i + f_s - p_x - o^x_{s} \ge 0 - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I \\
-		X^H_i + f_s - p_x - o^x_{s} \le 0 + M (1 - y_{i,p,s})	&\qquad \forall s \in S, i \in B, p \in I \\
+		X^H_i + f_s - p_x - o^x_{s} \ge - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I \\
+		X^H_i + f_s - p_x - o^x_{s} \le + M (1 - y_{i,p,s})	&\qquad \forall s \in S, i \in B, p \in I \\
 		\\
-		Y^H_i - p_y - o^y_{s} \ge 0 - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I\\
-		Y^H_i - p_y - o^y_{s} \le 0 + M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I
+		Y^H_i - p_y - o^y_{s} \ge - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I\\
+		Y^H_i - p_y - o^y_{s} \le + M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I
 	\end{align*}
 	
-	\noindent \underline{No two punches with different diameter on the same position}
-	
-	\[\sum_{d \in D} x_{p,d} \le 1 \qquad \forall p \in I \\\]
+	\subsubsection*{Margin Constraints}
 	
 	\noindent \underline{Position of a punch should be in between specifications}
 	
@@ -547,12 +592,58 @@ right=1.5cm
 	Distances between punches
 	
 	\begin{align*}
-		p_x - p'_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^1_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p' \\
-		p'_x - p_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^2_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p' \\
+		p_x - p'_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^1_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (1)\\
+		p'_x - p_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^2_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (2) \\
 		\\
-		p_y - p'_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^3_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p' \\
-		p'_y - p_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^4_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p'), p < p'
+		p_y - p'_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^3_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (3) \\
+		p'_y - p_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^4_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (4)
 	\end{align*}
+	
+	The constraints describe the position of punch $p'$ with respect to punch $p$ (see Figure~\ref{fig:punch-positions}):
+	
+	\medskip
+	\noindent $(1)$ $p'$ is located to the left of $p$ \\
+	\noindent $(2)$ $p'$ is located to the right of $p$ \\
+	\noindent $(3)$ $p'$ is located below $p$ \\
+	\noindent $(4)$ $p'$ is located above $p$
+	
+	\begin{figure}[ht]
+		\centering
+		\begin{tikzpicture}[scale=1.2, >=Stealth]
+			% radii and gap (drawn to scale)
+			\def\r{0.8}   % radius of p
+			\def\rp{0.6}  % radius of p'
+			\def\g{0.3}   % gap
+			\pgfmathsetmacro{\R}{\r+\rp+\g}   % required center distance
+			\pgfmathsetmacro{\D}{\R+0.8}      % where the example p' are drawn
+			
+			% forbidden region for the center of p'
+			\fill[red!10] (-\R,-\R) rectangle (\R,\R);
+			\draw[red!60, dashed] (-\R,-\R) rectangle (\R,\R);
+			
+			% punch p
+			\draw[thick, fill=blue!20] (0,0) circle (\r);
+			\fill (0,0) circle (1.2pt);
+			\node[below left, font=\small] at (0,0) {$p$};
+			
+			% four example positions of p'
+			\foreach \x/\y/\lab/\pos in {-\D/0/(1)/below, \D/0/(2)/below, 0/-\D/(3)/below, 0/\D/(4)/below} {
+				\draw[thick, fill=green!20] (\x,\y) circle (\rp);
+				\fill (\x,\y) circle (1.2pt);
+				\node[\pos, font=\small] at (\x,\y) {$p'$\,\lab};
+			}
+			
+			% distance annotation: center of p to border of the forbidden square
+			\draw[<->] (0,0) -- (\R,0) node[midway, above, font=\scriptsize] {$r + r' + g$};
+			
+			% legend
+			\node[red!70!black, font=\scriptsize, align=center] at (0,-\R-0.2) {};
+		\end{tikzpicture}
+		\caption{Four ways to separate $p'$ from $p$. The center of $p'$ must lie outside the open dashed square of half-width $r + r' + g$ around $p$. Each of the cases (1)--(4) corresponds to one side of this square.}
+		\label{fig:punch-positions}
+	\end{figure}
+	
+	Note: we generated Figure \ref{fig:punch-positions} with an LLM in order to better illustrate the constraints.
 	
 	Temporary binary decision variable that decides location of a punch with respect to another punch, at least one is active at a time:
 	
@@ -566,6 +657,14 @@ right=1.5cm
 		r = d/2, \; r' = d'/2 
 	\end{align*}
 	
+	Note: this can also be simplified if we allowed non-linearity
+		
+	\begin{align*}
+		\sqrt{(p_x - p'_x)^2 + (p_y - p'_y)^2} \ge r + r' + g- M \,(2 - x_{p,d} - x_{p',d'}) &\qquad \forall p < p' \in I,\ d,d' \in D,\ k(p)=k(p')
+	\end{align*}
+	
+	\subsubsection*{Sign, Boundary and Mapping Constraints}
+	
 	\noindent \underline{Offset of stroke should be in between specifications}
 	
 	\begin{align*}
@@ -577,6 +676,22 @@ right=1.5cm
 	
 	\[\sum_{k \in K} u_{k,s} \le 1 \qquad \forall s \in S\]
 	\[y_{i,p,s} \le u_{k(p), s} \qquad \forall s \in S, i \in B, p \in I\]
+	
+	\noindent \underline{Map y with u, if holder is used in stroke, then there should also be a hole punched in that stroke}
+	
+	\[\sum_{i \in B} \sum_{p \in I} y_{i,p,s} \ge \sum_{k \in K} u_{k,s} \qquad \forall s \in S \]
+	
+	\noindent \underline{One hole is punched by one punch}
+	
+	\[\sum_{s \in S} \sum_{p \in I} y_{i,p,s} = 1 \qquad \forall i \in B\]
+	
+	\noindent \underline{At most one hole is punched by one punch}
+	
+	\[\sum_{i \in B} y_{i,p,s} \le 1 \qquad \forall s \in S, p \in I\]
+	
+	\noindent \underline{No two punches with different diameter on the same position}
+	
+	\[\sum_{d \in D} x_{p,d} \le 1 \qquad \forall p \in I \\\]
 
 	\noindent \underline{Sign restrictions}
 	

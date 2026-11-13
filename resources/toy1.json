@@ -1,0 +1,72 @@
+{
+  "name": "toy1",
+  "inter_punch_clearance": 450,
+  "presses": [
+    {
+      "press_name": "PW",
+      "delta_x": 0,
+      "delta_y": 3500,
+      "punch_holder_width": 5300,
+      "punch_holder_height": 900,
+      "max_force": 100000000
+    },
+    {
+      "press_name": "PWX",
+      "delta_x": 4000,
+      "delta_y": 3500,
+      "punch_holder_width": 5300,
+      "punch_holder_height": 900,
+      "max_force": 100000000
+    }
+  ],
+  "inter_press_distance": 14520,
+  "feed_pace": 1,
+  "holder_pace": 2,
+  "punch_time": 7500,
+  "punches": [
+    {
+      "diameter": 100,
+      "force_per_thickness": 256300
+    }
+  ],
+  "beams": [
+    {
+      "name": "toy1_regular_row",
+      "beam_length": 12000,
+      "beam_height": 2000,
+      "beam_thickness": 60,
+      "holes": [
+        {
+          "diameter": 100,
+          "x": -11000,
+          "y": 0
+        },
+        {
+          "diameter": 100,
+          "x": -9000,
+          "y": 0
+        },
+        {
+          "diameter": 100,
+          "x": -7000,
+          "y": 0
+        },
+        {
+          "diameter": 100,
+          "x": -5000,
+          "y": 0
+        },
+        {
+          "diameter": 100,
+          "x": -3000,
+          "y": 0
+        },
+        {
+          "diameter": 100,
+          "x": -1000,
+          "y": 0
+        }
+      ]
+    }
+  ]
+}

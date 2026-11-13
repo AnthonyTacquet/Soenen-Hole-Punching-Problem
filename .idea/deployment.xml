@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PublishConfigData" remoteFilesAllowedToDisappearOnAutoupload="false">
+    <serverData>
+      <paths name="CHERI-Toolchain (3a753b29-e55a-4e30-a9bc-76198b9e7173)">
+        <serverdata>
+          <mappings>
+            <mapping deploy="/tmp/tmp.JmDc24lXhD/Soenen-Hole-Punching-Problem" local="$PROJECT_DIR$" />
+          </mappings>
+          <excludedPaths>
+            <excludedPath local="true" path="$PROJECT_DIR$/cmake-build-debug" />
+          </excludedPaths>
+        </serverdata>
+      </paths>
+    </serverData>
+  </component>
+</project>

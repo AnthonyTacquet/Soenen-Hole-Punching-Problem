@@ -11,6 +11,9 @@ private:
     int x, y, d;
 public:
     hole(int x, int y, int d);
+    int get_x();
+    int get_y();
+    int get_d();
 };
 
 

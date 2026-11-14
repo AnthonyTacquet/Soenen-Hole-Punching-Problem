@@ -17,6 +17,11 @@ private:
 public:
     ip_solver(int W, int H, int L, std::vector<punch>& punches, std::vector<hole>& holes);
     float solve();
+
+private:
+    int h(int i);
+    int tau(int i);
+
 };
 
 #endif //SOENEN_HOLE_PUNCHING_PROBLEM_IP_SOLVER_H

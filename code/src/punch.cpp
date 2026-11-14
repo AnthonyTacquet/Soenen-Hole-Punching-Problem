@@ -3,3 +3,15 @@
 //
 
 #include "punch.h"
+
+int punch::get_x() {
+    return x;
+}
+
+int punch::get_y() {
+    return y;
+}
+
+int punch::get_d() {
+    return d;
+}

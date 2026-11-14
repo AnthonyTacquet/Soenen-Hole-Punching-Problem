@@ -2,6 +2,8 @@
 // Created by antwaan on 13/11/2026.
 //
 
+#include <climits>
+
 #include "gurobi_c++.h"
 #include "ip_solver.h"
 
@@ -12,6 +14,9 @@ float ip_solver::solve() {
     const int len_holes = holes.size();
     const int len_punches = punches.size();
     const int len_sets = holes.size();
+
+    const int x_off = 5;
+    cont int y_off = 5;
 
     std::vector<int> sets(len_sets);
 
@@ -32,11 +37,41 @@ float ip_solver::solve() {
                 y[i][j][s] = model.addVar(0.0, 1.0, 0.0, GRB_BINARY,
                                    "y_" + std::to_string(i) + "_" + std::to_string(j) + "_" + std::to_string(s));
 
+    // Temp variable: b[i][j][s]
+    std::vector<std::vector<std::vector<GRBVar>>> b(
+    len_holes,
+    std::vector<std::vector<GRBVar>>(
+        len_punches,
+        std::vector<GRBVar>(len_sets)));
+
+    for (int i = 0; i < len_holes; ++i)
+        for (int j = 0; j < len_punches; ++j)
+            for (int s = 0; s < len_sets; ++s)
+                b[i][j][s] = model.addVar(0.0, 1.0, 0.0, GRB_BINARY,
+                                   "b_" + std::to_string(i) + "_" + std::to_string(j) + "_" + std::to_string(s));
+
+
     // Variables: z[s]
     std::vector<GRBVar> z(len_sets, GRBVar());
     for (int s = 0; s < len_sets; ++s)
         z[s] = model.addVar(0.0, 1.0, 0.0, GRB_BINARY,
             "z_" + std::to_string(s));
+
+    // Variables: q[s] for the location of the beam at stroke s
+    std::vector<GRBVar> q(len_sets, GRBVar());
+    for (int s = 0; s < len_sets; ++s)
+        q[s] = model.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS,
+            "q_" + std::to_string(s));
+
+    // oy and ox
+    std::vector<GRBVar> oy_1(len_sets, GRBVar());
+    std::vector<GRBVar> oy_2(len_sets, GRBVar());
+    std::vector<GRBVar> ox_2(len_sets, GRBVar());
+    for (int s = 0; s < len_sets; ++s) {
+        oy_1[s] = model.addVar(-y_off, y_off, 0, GRB_CONTINUOUS, "oy_1_" + std::to_string(s));
+        oy_2[s] = model.addVar(-y_off, y_off, 0, GRB_CONTINUOUS, "oy_2_" + std::to_string(s));
+        ox_2[s] = model.addVar(-y_off, y_off, 0, GRB_CONTINUOUS, "ox_2_" + std::to_string(s));
+    }
 
     // This objective only focuses on the time it takes to perform a stroke
     // TODO
@@ -47,24 +82,33 @@ float ip_solver::solve() {
         for (int j = 0; j < len_punches; j++)
             for (int s = 0; s < len_sets; s++)
                 lhs += y[i][j][s];
-        model.addConstr(lhs == 1, "one_hole" + std::to_string(i));
+        model.addConstr(lhs == 1, "one_hole_" + std::to_string(i));
     }
 
     // Every stroke has at least 1 punch
     for (int i = 0; i < len_holes; i++)
         for (int j = 0; j < len_punches; j++)
             for (int s = 0; s < len_sets; s++)
-                model.addConstr(y[i][j][s] <= z[s], "assign_" + std::to_string(i));
+                model.addConstr(y[i][j][s] <= z[s], "one_punch_" + std::to_string(i));
 
     // During a stroke, position of holes and punches should match, diameter as well
     // TODO I think i missed the movement of the beam in the modelling
+    for (int i = 0; i < len_holes; i++) {
+        for (int j = 0; j < len_punches; j++) {
+            for (int s = 0; s < len_sets; s++) {
+                // X coords
+                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(i)) <= INT_MAX * (1 - y[i][j][s]), "X_MAX");
+                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(i)) >= - INT_MAX * (1 - y[i][j][s]), "X_MIN");
 
-    // Make sure the offset of the holder is in between specifications
-    // TODO
+                // Y coords
+                model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(i)) <= INT_MAX * (1 - y[i][j][s]), "Y_MAX");
+                model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(i)) >= - INT_MAX * (1 - y[i][j][s]), "Y_MIN");
 
-    // Variables > 0
-    // TODO
-
+                // Diameter
+                model.addConstr((holes[i].get_d() - punches[j].get_d()) * y[i][j][s] == 0, "D_EQ");
+            }
+        }
+    }
     // Define ts
     // TODO
 
@@ -76,4 +120,16 @@ float ip_solver::solve() {
 
     return 0.0;
 }
+
+int ip_solver::h(int i) {
+    // TODO: implement, check if hole i is in machine 1 or 2, return either 0 or 1 accordingly
+    return 0;
+}
+
+int ip_solver::tau(int i) {
+    // TODO:: implement, cost of a hole
+    return 0;
+}
+
+// TODO check if the maximum punching press tonnage is not exceeded?
 

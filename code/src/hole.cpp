@@ -15,3 +15,7 @@ int hole::get_d() {
 int hole::get_y() {
     return y;
 }
+
+int hole::get_cost() {
+    return cost;
+}

@@ -15,3 +15,7 @@ int punch::get_y() {
 int punch::get_d() {
     return d;
 }
+
+int punch::get_holder() {
+    return holder;
+}

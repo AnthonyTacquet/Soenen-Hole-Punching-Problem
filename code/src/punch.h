@@ -8,12 +8,13 @@
 
 class punch {
 private:
-    int x, y, d;
+    int x, y, d, holder;
 public:
-    punch(int x, int y, int d);
+    punch(int x, int y, int d, int holder);
     int get_x();
     int get_y();
     int get_d();
+    int get_holder();
 };
 
 

@@ -8,12 +8,13 @@
 
 class hole {
 private:
-    int x, y, d;
+    int x, y, d, cost;
 public:
-    hole(int x, int y, int d);
+    hole(int x, int y, int d, int cost);
     int get_x();
     int get_y();
     int get_d();
+    int get_cost();
 };
 
 

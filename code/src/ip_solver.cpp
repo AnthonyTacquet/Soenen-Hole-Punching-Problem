@@ -15,8 +15,9 @@ float ip_solver::solve() {
     const int len_punches = punches.size();
     const int len_sets = holes.size();
 
+    // TODO: make dynamic
     const int x_off = 5;
-    cont int y_off = 5;
+    const int y_off = 5;
 
     std::vector<int> sets(len_sets);
 
@@ -63,6 +64,12 @@ float ip_solver::solve() {
         q[s] = model.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS,
             "q_" + std::to_string(s));
 
+    // Variables: t[s] for the location of the beam at stroke s
+    std::vector<GRBVar> t(len_sets, GRBVar());
+    for (int s = 0; s < len_sets; ++s)
+        t[s] = model.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS,
+            "t_" + std::to_string(s));
+
     // oy and ox
     std::vector<GRBVar> oy_1(len_sets, GRBVar());
     std::vector<GRBVar> oy_2(len_sets, GRBVar());
@@ -74,7 +81,13 @@ float ip_solver::solve() {
     }
 
     // This objective only focuses on the time it takes to perform a stroke
-    // TODO
+    GRBQuadExpr obj = 0;
+    for (int s = 0; s < len_sets; ++s) {
+        obj += t[s] * z[s];
+    }
+    model.setObjective(obj, GRB_MINIMIZE);
+
+    model.update();
 
     // One hole is punched
     for (int i = 0; i < len_holes; i++) {
@@ -110,8 +123,23 @@ float ip_solver::solve() {
         }
     }
     // Define ts
-    // TODO
+    // TODO: can be made faster if we remove big M
+    for (int i = 0; i < len_holes; i++) {
+        for (int j = 0; j < len_punches; j++) {
+            for (int s = 0; s < len_sets; s++) {
+                model.addConstr(t[s] >= tau(i) * y[i][j][s]);
+                model.addConstr(t[s] <= tau(i) * y[i][j][s] + INT_MAX * (1 - b[i][j][s]));
+            }
+        }
+    }
 
+    for (int s = 0; s < len_sets; ++s) {
+        GRBLinExpr lhs = 0;
+        for (int j = 0; j < len_punches; j++)
+            for (int i = 0; i < len_holes; s++)
+                lhs += b[i][j][s];
+        model.addConstr(lhs == 1, "sub_tour_el_" + std::to_string(s));
+    }
 
     // NOTE
     // The validation of punches in the holder (x and y coordinates) also the margins between punches
@@ -122,13 +150,11 @@ float ip_solver::solve() {
 }
 
 int ip_solver::h(int i) {
-    // TODO: implement, check if hole i is in machine 1 or 2, return either 0 or 1 accordingly
-    return 0;
+    return punches[i].get_holder();
 }
 
 int ip_solver::tau(int i) {
-    // TODO:: implement, cost of a hole
-    return 0;
+    return holes[i].get_cost();
 }
 
 // TODO check if the maximum punching press tonnage is not exceeded?

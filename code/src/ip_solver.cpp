@@ -7,20 +7,15 @@
 #include "gurobi_c++.h"
 #include "ip_solver.h"
 
-ip_solver::ip_solver(int W, int H, int L, std::vector<punch>& punches, std::vector<hole>& holes)
-    : W(W), H(H), L(L), punches(punches), holes(holes){}
+ip_solver::ip_solver(int W, int H, int L, int x_off, int y_off, std::vector<hole>& holes)
+    : W(W), H(H), L(L), x_off(x_off), y_off(y_off), holes(holes){}
 
-float ip_solver::solve() {
+float ip_solver::solve(std::vector<punch>& punches) {
     const int len_holes = holes.size();
     const int len_punches = punches.size();
     const int len_sets = holes.size();
 
-    // TODO: make dynamic
-    const int x_off = 5;
-    const int y_off = 5;
-
     std::vector<int> sets(len_sets);
-
 
     GRBEnv env = GRBEnv();
     GRBModel model = GRBModel(env);

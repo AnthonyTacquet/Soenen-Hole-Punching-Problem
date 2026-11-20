@@ -4,28 +4,33 @@
 
 #include "punch.h"
 
-punch::punch(int d) : d(d) {}
+punch::punch(int d, int force_per_thickness) : d(d), force_per_thickness(force_per_thickness) {}
 
-punch::punch(int x, int y, int d, int holder) : x(x), y(y), d(d), holder(holder) {}
 
 punch::punch(punch *p) {
     this->x = p->x;
     this->y = p->y;
     this->d = p->d;
     this->holder = p->holder;
+    this->force_per_thickness = p->force_per_thickness;
 }
 
-int punch::set_x(int x) {
+void punch::set_x(int x) {
     this->x = x;
+}
+
+void punch::set_y(int y) {
+    this->y = y;
+}
+
+void punch::set_holder(int holder) {
+    this->holder = holder;
 }
 
 int punch::get_x() {
     return x;
 }
 
-int punch::set_y(int y) {
-    this->y = y;
-}
 
 int punch::get_y() {
     return y;
@@ -37,8 +42,4 @@ int punch::get_d() {
 
 int punch::get_holder() {
     return holder;
-}
-
-int punch::set_holder(int holder) {
-    this->holder = holder;
 }

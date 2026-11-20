@@ -6,21 +6,15 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
+#include "utils/JsonParser.h"
 
 int main()
 {
-   std::ifstream f("../resources/toy1.json");
-   if (!f.is_open()) {
-      std::cerr << "Fout: Kan het bestand niet openen!" << std::endl;
-      return 1;
-   }
-
-   // Parse het bestand direct naar een JSON-object
-   nlohmann::json data;
-   f >> data;
+   nlohmann::json data = openJsonFile("../resources/toy1.json");
+   std::vector<punch*> punches = getAllPunches(data);
 
    // Voorbeeld: Stel dat je toy1.json een veld "name" of "price" heeft:
-   std::cout << "Toy name: " << data["presses"][1] << std::endl;
+   //std::cout << data << std::endl;
 
    // Of print gewoon de hele geformatteerde JSON
    // std::cout << data.dump(4) << std::endl; // 4 spaties indentatie

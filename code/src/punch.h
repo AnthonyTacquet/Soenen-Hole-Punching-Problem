@@ -8,18 +8,18 @@
 
 class punch {
 private:
-    int x, y, d, holder;
+    int x, y, d, holder, force_per_thickness;
 public:
-    punch(int d);
+    punch(int d, int force_per_thickness);
     punch(int x, int y, int d, int holder);
     punch(punch* punch);
-    int set_x(int x);
+    void set_x(int x);
+    void set_y(int y);
+    void set_holder(int holder);
     int get_x();
-    int set_y(int y);
     int get_y();
     int get_d();
     int get_holder();
-    int set_holder(int holder);
 };
 
 

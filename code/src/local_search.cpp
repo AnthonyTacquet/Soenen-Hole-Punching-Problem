@@ -6,7 +6,7 @@
 
 #include <cstddef>
 
-local_search::local_search(std::vector<punch*>& punches, ip_solver &solver) : solver(solver), punches(punches), best_solution(punches.size(), punch(0, 0, 0, 0))  {
+local_search::local_search(std::vector<punch*>& punches, ip_solver &solver) : solver(solver), punches(punches), best_solution(punches.size(), punch(0,0))  {
     best_value = 0;
 }
 

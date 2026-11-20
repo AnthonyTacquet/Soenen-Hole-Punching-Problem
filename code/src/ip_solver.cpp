@@ -7,8 +7,10 @@
 #include "gurobi_c++.h"
 #include "ip_solver.h"
 
-ip_solver::ip_solver(int W, int H, int L, int x_off, int y_off, std::vector<hole>& holes)
-    : W(W), H(H), L(L), x_off(x_off), y_off(y_off), holes(holes){}
+//TODO: FIX THIS SHIT
+
+ip_solver::ip_solver(const int W,const int H,const int L, int x_off, int y_off, std::vector<hole>& holes, std::vector<punch*>& punches)
+    : W(W), H(H), L(L), x_off(x_off), y_off(y_off), holes(holes), punches(punches) {}
 
 float ip_solver::solve(std::vector<punch>& punches) {
     const int len_holes = holes.size();
@@ -145,7 +147,7 @@ float ip_solver::solve(std::vector<punch>& punches) {
 }
 
 int ip_solver::h(int i) {
-    return punches[i].get_holder();
+    return punches[i]->get_holder();
 }
 
 int ip_solver::tau(int i) {

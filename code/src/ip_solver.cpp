@@ -21,7 +21,6 @@ float ip_solver::solve() {
 
     std::vector<int> sets(len_sets);
 
-
     GRBEnv env = GRBEnv();
     GRBModel model = GRBModel(env);
 

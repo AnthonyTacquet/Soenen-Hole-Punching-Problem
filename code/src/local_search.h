@@ -11,17 +11,18 @@
 
 class local_search {
 private:
-    std::vector<punch> best_solution;
-    int best_value;
+    int g, m;
     std::vector<punch*> punches;
     ip_solver& solver;
 public:
-    local_search(std::vector<punch*>& punches, ip_solver& solver);
+    local_search(std::vector<punch*>& punches, ip_solver& solver, int g, int m);
 private:
     float solve();
-    void swap(std::size_t pos1, std::size_t pos2);
-    void insert(std::size_t pos, punch* punch);
-    void remove(std::size_t pos);
+    void swap(std::vector<punch>& active_layout, std::size_t pos1, std::size_t pos2);
+    void insert(std::vector<punch>& active_layout, punch punch);
+    void remove(std::vector<punch>& active_layout, std::size_t pos);
+    void do_move(std::vector<punch>& active_layout);
+    bool layout_checker(std::vector<punch>& active_layout);
 };
 
 

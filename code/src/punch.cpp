@@ -4,8 +4,27 @@
 
 #include "punch.h"
 
+punch::punch(int d) : d(d) {}
+
+punch::punch(int x, int y, int d, int holder) : x(x), y(y), d(d), holder(holder) {}
+
+punch::punch(punch *p) {
+    this->x = p->x;
+    this->y = p->y;
+    this->d = p->d;
+    this->holder = p->holder;
+}
+
+int punch::set_x(int x) {
+    this->x = x;
+}
+
 int punch::get_x() {
     return x;
+}
+
+int punch::set_y(int y) {
+    this->y = y;
 }
 
 int punch::get_y() {
@@ -18,4 +37,8 @@ int punch::get_d() {
 
 int punch::get_holder() {
     return holder;
+}
+
+int punch::set_holder(int holder) {
+    this->holder = holder;
 }

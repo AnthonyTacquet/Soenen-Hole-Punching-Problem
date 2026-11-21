@@ -4,27 +4,40 @@
 
 #include "local_search.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdlib>
+#include <stdexcept>
 
-local_search::local_search(std::vector<punch*>& punches, ip_solver &solver, int g, int m) : solver(solver), punches(punches), g(g), m(m) {}
+local_search::local_search(std::vector<punch*>& punches, ip_solver &solver, int g, int h_dim_x, int h_dim_y)
+: solver(solver), punches(punches), g(g), h_dim_x(h_dim_x), h_dim_y(h_dim_y) {}
 
 float local_search::solve() {
     std::vector<punch> active_layout;
-    // TODO: create vector free_layout that maintains punches that are not placed in the holder, initially equals punches
+    std::vector<punch> free_layout;
     std::vector<punch> best_layout;
-    int best_value = 0;
+    float best_value = 0;
+
+    // Initialize free layout
+    for (punch* p : punches) {
+        free_layout.push_back(*p);
+    }
 
     // Replace with while loop, stop when time limit is reached
     for (int i = 0; i < 100; i++) {
-        bool check_ok = false;
         do {
-            // Calls randomly either swap, insert or remove
-            do_move(active_layout);
+            // TODO: add stop criteria
+            std::vector<punch> previous_layout = active_layout;
+            auto previous_free = free_layout;
 
-            // Check if layout is valid
-            check_ok = layout_checker(active_layout);
-        } while (!check_ok);
+            do_move(active_layout, free_layout);
+
+            if (layout_is_ok(active_layout))
+                break;
+
+            active_layout = std::move(previous_layout);
+            free_layout = std::move(previous_free);
+        } while (true);
 
         // Calls the ip solver with the new holder configuration
         float score = solver.solve(active_layout);
@@ -32,7 +45,7 @@ float local_search::solve() {
         // If best solution then make deep copy
         if (score > best_value) {
             best_value = score;
-            best_layout = active_layout; // TODO: check if does it call copy constructor of active_layout?
+            best_layout = active_layout;
         }
     }
 
@@ -40,47 +53,68 @@ float local_search::solve() {
 }
 
 void local_search::do_move(std::vector<punch>& active_layout, std::vector<punch>& free_layout) {
-    int random = rand() % 3;
+    std::vector<int> possible_moves;
+
+    if (!free_layout.empty())
+        possible_moves.push_back(0);
+
+    if (active_layout.size() >= 2)
+        possible_moves.push_back(1);
+
+    if (!active_layout.empty())
+        possible_moves.push_back(2);
+
+    if (possible_moves.empty())
+        return;
+
+    int random = possible_moves[rand() % possible_moves.size()];
 
     switch (random) {
         // Insert
-        case 0 :
+        case 0 : {
             int pos = rand() % free_layout.size();
-            int holder = rand() % 2;
-            // TODO: replace with actual dimension of the holder, based on holder (0 or 1)
-            int x = rand() % 100;
-            int y = rand() % 100;
-
-            punch p = free_layout[pos];
-            p.set_x(x);
-            p.set_y(y);
-            p.set_holder(holder);
-
-            insert(active_layout, p);
+            insert(active_layout, free_layout, pos);
             break;
+        }
         // Swap
-        case 1 :
+        case 1 : {
+            // TODO: pos1 and pos2 could be equal
             int pos1 = rand() % active_layout.size();
             int pos2 = rand() % active_layout.size();
             swap(active_layout, pos1, pos2);
             break;
+        }
         // Remove
-        case 2 :
-            int r_pos = rand() % active_layout.size();
-            remove(active_layout, r_pos);
+        case 2 : {
+            int pos = rand() % active_layout.size();
+            remove(active_layout, free_layout, pos);
             break;
+        }
+        default:
+            throw std::invalid_argument("invalid choice");
     }
 
 }
 
-void local_search::insert(std::vector<punch>& active_layout, punch punch) {
-    // TODO: if call insert, x y and holder should be randomly chosen (within boundaries)
+void local_search::insert(std::vector<punch>& active_layout, std::vector<punch>& free_layout, size_t pos_in_free) {
+    int holder = rand() % 2;
+    int x = rand() % this->h_dim_x;
+    int y = rand() % this->h_dim_y;
 
-    active_layout.push_back(punch);
+    punch p = free_layout[pos_in_free];
+    p.set_x(x);
+    p.set_y(y);
+    p.set_holder(holder);
+
+    active_layout.push_back(p);
+    free_layout.erase(free_layout.begin() + pos_in_free);
 }
 
-void local_search::remove(std::vector<punch>& active_layout, size_t pos) {
-    active_layout.erase(active_layout.begin() + pos);
+void local_search::remove(std::vector<punch>& active_layout, std::vector<punch>& free_layout, size_t pos_in_active) {
+    punch p = active_layout[pos_in_active];
+
+    free_layout.push_back(p);
+    active_layout.erase(active_layout.begin() + pos_in_active);
 }
 
 // Could have only swapped the diameter instead of the position, but we might add other parameters to punch later
@@ -99,10 +133,20 @@ void local_search::swap(std::vector<punch>& active_layout, size_t pos1, size_t p
 }
 
 // TODO: check if not too slow
-bool local_search::layout_checker(std::vector<punch>& active_layout) {
-    // Check if punches not too close to the boundaries
+bool local_search::layout_is_ok(std::vector<punch>& active_layout) {
+    // Check if punches not too close to each other, use inter_press_distance
+    // TODO: make this a parameter
+    for (int i = 0; i < active_layout.size(); i++) {
+        for (int j = i + 1; j < active_layout.size(); j++) {
+            float x_distance = active_layout[i].get_x() - active_layout[j].get_x();
+            float y_distance = active_layout[i].get_y() - active_layout[j].get_y();
 
-    // Check if punches not too close to each other
+            float dis_pow_2 = x_distance * x_distance + y_distance * y_distance;
 
-    return false;
+            if (dis_pow_2 < this->g * this->g)
+                return false;
+        }
+    }
+
+    return true;
 }

@@ -16,8 +16,8 @@ private:
     ip_solver& solver;
 public:
     local_search(std::vector<punch*>& punches, ip_solver& solver, int g, int h_dim_x, int h_dim_y);
-private:
     float solve();
+private:
     void swap(std::vector<punch>& active_layout, std::size_t pos1, std::size_t pos2);
     void insert(std::vector<punch>& active_layout, std::vector<punch>& free_layout, std::size_t pos_in_free);
     void remove(std::vector<punch>& active_layout, std::vector<punch>& free_layout, std::size_t pos_in_active);

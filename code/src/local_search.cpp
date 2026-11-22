@@ -25,8 +25,9 @@ float local_search::solve() {
 
     // Replace with while loop, stop when time limit is reached
     for (int i = 0; i < 100; i++) {
+        // TODO: find better stop criteria
+        int j = 0;
         do {
-            // TODO: add stop criteria
             std::vector<punch> previous_layout = active_layout;
             auto previous_free = free_layout;
 
@@ -37,7 +38,8 @@ float local_search::solve() {
 
             active_layout = std::move(previous_layout);
             free_layout = std::move(previous_free);
-        } while (true);
+            j++;
+        } while (j < 100);
 
         // Calls the ip solver with the new holder configuration
         float score = solver.solve(active_layout);
@@ -78,7 +80,7 @@ void local_search::do_move(std::vector<punch>& active_layout, std::vector<punch>
         }
         // Swap
         case 1 : {
-            // TODO: pos1 and pos2 could be equal
+            // TODO: pos1 and pos2 could be equal, not super important
             int pos1 = rand() % active_layout.size();
             int pos2 = rand() % active_layout.size();
             swap(active_layout, pos1, pos2);
@@ -135,7 +137,6 @@ void local_search::swap(std::vector<punch>& active_layout, size_t pos1, size_t p
 // TODO: check if not too slow
 bool local_search::layout_is_ok(std::vector<punch>& active_layout) {
     // Check if punches not too close to each other, use inter_press_distance
-    // TODO: make this a parameter
     for (int i = 0; i < active_layout.size(); i++) {
         for (int j = i + 1; j < active_layout.size(); j++) {
             float x_distance = active_layout[i].get_x() - active_layout[j].get_x();

@@ -12,10 +12,10 @@
 class local_search {
 private:
     int g, h_dim_x, h_dim_y;
-    std::vector<punch*> punches;
+    std::vector<punch> punches;
     ip_solver& solver;
 public:
-    local_search(std::vector<punch*>& punches, ip_solver& solver, int g, int h_dim_x, int h_dim_y);
+    local_search(std::vector<punch>& punches, ip_solver& solver, int g, int h_dim_x, int h_dim_y);
     float solve();
 private:
     void swap(std::vector<punch>& active_layout, std::size_t pos1, std::size_t pos2);

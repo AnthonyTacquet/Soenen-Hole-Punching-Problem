@@ -9,18 +9,17 @@
 #include <cstdlib>
 #include <stdexcept>
 
-local_search::local_search(std::vector<punch*>& punches, ip_solver &solver, int g, int h_dim_x, int h_dim_y)
-: solver(solver), punches(punches), g(g), h_dim_x(h_dim_x), h_dim_y(h_dim_y) {}
+local_search::local_search(std::vector<punch>& punches, ip_solver &solver, int g, int h_dim_x, int h_dim_y)
+: punches(punches), solver(solver), g(g), h_dim_x(h_dim_x), h_dim_y(h_dim_y) {}
 
 float local_search::solve() {
     std::vector<punch> active_layout;
     std::vector<punch> free_layout;
-    std::vector<punch> best_layout;
     float best_value = 0;
 
     // Initialize free layout
-    for (punch* p : punches) {
-        free_layout.push_back(*p);
+    for (punch p : punches) {
+        free_layout.push_back(p);
     }
 
     // Replace with while loop, stop when time limit is reached
@@ -47,7 +46,7 @@ float local_search::solve() {
         // If best solution then make deep copy
         if (score > best_value) {
             best_value = score;
-            best_layout = active_layout;
+            std::vector<punch> best_layout = active_layout;
         }
     }
 

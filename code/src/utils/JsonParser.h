@@ -5,11 +5,11 @@
 #ifndef SOENEN_HOLE_PUNCHING_PROBLEM_JSONPARSER_H
 #define SOENEN_HOLE_PUNCHING_PROBLEM_JSONPARSER_H
 #include <string>
-#include "punch.h"
-#include <vector>
+#include "../classes/punch.h"
 #include <nlohmann/json.hpp>
+#include <vector>
 
 nlohmann::json openJsonFile(const std::string& filePath);
-std::vector<punch*> getAllPunches(nlohmann::json data);
+std::vector<punch> getAllPunches(nlohmann::json data);
 
 #endif //SOENEN_HOLE_PUNCHING_PROBLEM_JSONPARSER_H

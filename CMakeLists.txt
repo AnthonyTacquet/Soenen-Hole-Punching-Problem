@@ -33,10 +33,10 @@ add_executable(Soenen_Hole_Punching_Problem
         code/src/main.cpp
         code/src/ip_solver.cpp
         code/src/ip_solver.h
-        code/src/punch.cpp
-        code/src/punch.h
-        code/src/hole.cpp
-        code/src/hole.h
+        code/src/classes/punch.cpp
+        code/src/classes/punch.h
+        code/src/classes/hole.cpp
+        code/src/classes/hole.h
         code/src/local_search.cpp
         code/src/local_search.h
         code/src/utils/JsonParser.cpp

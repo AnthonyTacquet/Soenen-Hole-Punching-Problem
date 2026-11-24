@@ -43,3 +43,12 @@ int punch::get_d() {
 int punch::get_holder() {
     return holder;
 }
+
+std::ostream& operator<<(std::ostream& os, const punch& p) {
+    os << "Punch { d: " << p.d
+       << ", x: " << p.x
+       << ", y: " << p.y
+       << ", holder: " << p.holder
+       << ", force_per_thickness: " << p.force_per_thickness << " }";
+    return os;
+}

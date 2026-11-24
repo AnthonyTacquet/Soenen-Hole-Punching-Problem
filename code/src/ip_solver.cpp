@@ -9,13 +9,13 @@
 
 //TODO: FIX THIS SHIT
 
-ip_solver::ip_solver(const int W,const int H,const int L, int x_off, int y_off, std::vector<hole>& holes, std::vector<punch*>& punches)
+ip_solver::ip_solver(const int W,const int H,const int L, int x_off, int y_off, std::vector<hole>& holes, std::vector<punch>& punches)
     : W(W), H(H), L(L), x_off(x_off), y_off(y_off), holes(holes), punches(punches) {}
 
-float ip_solver::solve(std::vector<punch>& punches) {
-    const int len_holes = holes.size();
-    const int len_punches = punches.size();
-    const int len_sets = holes.size();
+float ip_solver::solve(std::vector<punch>& p) {
+    const size_t len_holes = holes.size();
+    const size_t len_punches = p.size();
+    const size_t len_sets = holes.size();
 
     std::vector<int> sets(len_sets);
 
@@ -108,7 +108,7 @@ float ip_solver::solve(std::vector<punch>& punches) {
             for (int s = 0; s < len_sets; s++) {
                 // X coords
                 model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(punches, i)) <= INT_MAX * (1 - y[i][j][s]), "X_MAX");
-                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(i)) >= - INT_MAX * (1 - y[i][j][s]), "X_MIN");
+                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(punches, i)) >= - INT_MAX * (1 - y[i][j][s]), "X_MIN");
 
                 // Y coords
                 model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(punches, i)) <= INT_MAX * (1 - y[i][j][s]), "Y_MAX");

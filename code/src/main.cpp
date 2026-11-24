@@ -12,20 +12,23 @@
 
 int main()
 {
-   nlohmann::json data = openJsonFile("../resources/toy1.json");
-   std::vector<punch*> punches = getAllPunches(data);
+   std::vector<hole> holes;
+   std::vector<hole>& r_holes = holes;
+
+
+   const nlohmann::json data = openJsonFile("../resources/toy1.json");
+   std::vector<punch> punches = getAllPunches(data);
+
+   std::cout << punches << std::endl;
 
    // Voorbeeld: Stel dat je toy1.json een veld "name" of "price" heeft:
    //std::cout << data << std::endl;
 
    // TODO: replace with items form json parser
-   std::vector<punch*> punches;
-   std::vector<hole> holes;
-   std::vector<hole>& r_holes = holes;
 
-   ip_solver solver(0, 0, 0, 0, 0, r_holes);
+   ip_solver solver(0, 0, 0, 0, 0, r_holes, punches);
    local_search ls(punches, solver, 0, 0, 0);
 
-   int score = ls.solve();
-   return score;
+   float score = ls.solve();
+   return static_cast<int>(score);
 }

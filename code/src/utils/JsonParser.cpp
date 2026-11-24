@@ -22,15 +22,22 @@ nlohmann::json openJsonFile(const std::string& filePath)
     return data;
 }
 
-std::vector<punch*> getAllPunches(nlohmann::json data)
+std::vector<punch> getAllPunches(nlohmann::json data)
 {
-    std::vector<punch*> punches;
+    std::vector<punch> punches;
 
-    std::cout << data["punches"] << std::endl;
+    if (data.contains("punches") && data["punches"].is_array())
+    {
+        for (const auto& item : data["punches"])
+        {
+            int diameter = item.value("diameter", 0);
+            int fpt = item.value("force_per_thickness", 0);
 
-    // punch p = punch();
-    //
-    // punches.push_back(&p);
-
+            punches.emplace_back(diameter, fpt);
+        }
+    }else
+    {
+        std::cerr << "Warning: punhces not found in the JSON file" << std::endl;
+    }
     return punches;
 }

@@ -10,16 +10,16 @@
 
 class ip_solver {
 private:
-    int W, H, L, y_off, x_off;
+    int W, H, L, x_off, y_off;
     std::vector<hole>& holes; // pointer to array of holes
     std::vector<punch*>& punches; // pointer to array of holes
 
 public:
-    ip_solver(int W, int H, int L, int x_off, int y_off, std::vector<hole>& holes, std::vector<punch*>& punches);
+    ip_solver(int W, int H, int L, int x_off, int y_off, std::vector<hole>& holes);
     float solve(std::vector<punch>& punches); // solve using certain punch layout
 
 private:
-    int h(int i);
+    int h(std::vector<punch>& punches, int i);
     int tau(int i);
 
 };

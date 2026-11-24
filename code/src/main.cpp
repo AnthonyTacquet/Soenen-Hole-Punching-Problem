@@ -6,6 +6,8 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
+#include "local_search.h"
+
 #include "utils/JsonParser.h"
 
 int main()
@@ -16,7 +18,14 @@ int main()
    // Voorbeeld: Stel dat je toy1.json een veld "name" of "price" heeft:
    //std::cout << data << std::endl;
 
-   // Of print gewoon de hele geformatteerde JSON
-   // std::cout << data.dump(4) << std::endl; // 4 spaties indentatie
-   return 0;
+   // TODO: replace with items form json parser
+   std::vector<punch*> punches;
+   std::vector<hole> holes;
+   std::vector<hole>& r_holes = holes;
+
+   ip_solver solver(0, 0, 0, 0, 0, r_holes);
+   local_search ls(punches, solver, 0, 0, 0);
+
+   int score = ls.solve();
+   return score;
 }

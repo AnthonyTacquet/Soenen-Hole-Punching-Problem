@@ -105,12 +105,12 @@ float ip_solver::solve(std::vector<punch>& punches) {
         for (int j = 0; j < len_punches; j++) {
             for (int s = 0; s < len_sets; s++) {
                 // X coords
-                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(i)) <= INT_MAX * (1 - y[i][j][s]), "X_MAX");
+                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(punches, i)) <= INT_MAX * (1 - y[i][j][s]), "X_MAX");
                 model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(i)) >= - INT_MAX * (1 - y[i][j][s]), "X_MIN");
 
                 // Y coords
-                model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(i)) <= INT_MAX * (1 - y[i][j][s]), "Y_MAX");
-                model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(i)) >= - INT_MAX * (1 - y[i][j][s]), "Y_MIN");
+                model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(punches, i)) <= INT_MAX * (1 - y[i][j][s]), "Y_MAX");
+                model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(punches, i)) >= - INT_MAX * (1 - y[i][j][s]), "Y_MIN");
 
                 // Diameter
                 model.addConstr((holes[i].get_d() - punches[j].get_d()) * y[i][j][s] == 0, "D_EQ");
@@ -144,7 +144,7 @@ float ip_solver::solve(std::vector<punch>& punches) {
     return 0.0;
 }
 
-int ip_solver::h(int i) {
+int ip_solver::h(std::vector<punch>& punches, int i) {
     return punches[i].get_holder();
 }
 

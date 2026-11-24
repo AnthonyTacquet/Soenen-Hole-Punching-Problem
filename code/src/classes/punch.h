@@ -4,7 +4,7 @@
 
 #ifndef SOENEN_HOLE_PUNCHING_PROBLEM_PUNCH_H
 #define SOENEN_HOLE_PUNCHING_PROBLEM_PUNCH_H
-#include <iosfwd>
+#include <ostream>
 #include <vector>
 
 
@@ -24,13 +24,13 @@ public:
     friend std::ostream& operator<< (std::ostream& os, const punch& p);
 };
 
-// inline std::ostream& operator<<(std::ostream& os, const std::vector<punch>& vec) {
-//     os << "[\n";
-//     for (const auto& p : vec) {
-//         os << "  " << p << ",\n"; // Maakt gebruik van de punch-operator hierboven
-//     }
-//     os << "]";
-//     return os;
-// }
+inline std::ostream& operator<<(std::ostream& os, const std::vector<punch>& vec) {
+    os << "[\n";
+    for (const auto& p : vec) {
+        os << "  " << p << ",\n"; // Maakt gebruik van de punch-operator hierboven
+    }
+    os << "]";
+    return os;
+}
 
 #endif //SOENEN_HOLE_PUNCHING_PROBLEM_PUNCH_H

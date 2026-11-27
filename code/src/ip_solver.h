@@ -15,7 +15,7 @@ private:
 
 public:
     ip_solver(int W, int H, int L, int x_off, int y_off, std::vector<hole>& holes);
-    float solve(std::vector<punch>& punches); // solve using certain punch layout
+    std::tuple<int, float> solve(std::vector<punch>& punches); // solve using certain punch layout
 
 private:
     int h(std::vector<punch>& punches, int i);

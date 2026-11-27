@@ -9,9 +9,21 @@
 #include "local_search.h"
 
 
-int main()
+// <imput path> <output path> <time limit> <seed>
+// time limit in minutes
+int main(int argc, char* argv[])
 {
-   std::ifstream f("../resources/toy1.json");
+   if (argc != 4)
+      throw "Incorrect number of arguments";
+
+   char* inputpath = argv[0];
+   char* outputpath = argv[1];
+   int timelimit = atoi(argv[2]);
+   int seed = atoi(argv[3]);
+
+   srand(seed);
+
+   std::ifstream f(inputpath);
    if (!f.is_open()) {
       std::cerr << "Fout: Kan het bestand niet openen!" << std::endl;
       return 1;
@@ -30,8 +42,11 @@ int main()
    std::vector<hole>& r_holes = holes;
 
    ip_solver solver(0, 0, 0, 0, 0, r_holes);
-   local_search ls(punches, solver, 0, 0, 0);
+   local_search ls(punches, solver, 0, 0, 0, timelimit);
 
    int score = ls.solve();
+
+   // Write best solution
+
    return score;
 }

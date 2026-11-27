@@ -133,7 +133,7 @@ std::tuple<int, float> ip_solver::solve(std::vector<punch>& punches) {
     for (int s = 0; s < len_sets; ++s) {
         GRBLinExpr lhs = 0;
         for (int j = 0; j < len_punches; j++)
-            for (int i = 0; i < len_holes; s++)
+            for (int i = 0; i < len_holes; i++)
                 lhs += b[i][j][s];
         model.addConstr(lhs == 1, "sub_tour_el_" + std::to_string(s));
     }

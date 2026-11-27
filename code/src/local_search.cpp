@@ -32,14 +32,14 @@ void local_search::solve() {
     std::vector<punch> free_layout;
 
     // Initialize free layout
-    for (punch* p : punches) {
-        free_layout.push_back(*p);
+    for (punch p : punches) {
+        free_layout.push_back(p);
     }
 
     using Clock = std::chrono::steady_clock;
     const auto deadline = Clock::now() + std::chrono::minutes(time_limit);
 
-    constexpr std::size_t CHECK_INTERVAL = 64;
+    constexpr std::size_t CHECK_INTERVAL = 1;
 
     // Replace with while loop, stop when time limit is reached
     for (size_t i = 0; ; i++) {

@@ -37,13 +37,11 @@ int main(int argc, char* argv[])
 
    srand(seed);
 
-
-   // TODO: replace with items form json parser
    std::vector<punch> punches = instance.punches;
    std::vector<hole> holes = instance.beams[0].holes;
 
-   ip_solver solver(0, 0, 0, 0, 0, holes);
-   local_search ls(punches, solver, 0, 0, 0, timelimit);
+   ip_solver solver(instance.presses[0].punchHolderWidth, instance.presses[0].punchHolderHeight, instance.interPressDistance, instance.presses[0].deltaX, instance.presses[0].deltaY, holes);
+   local_search ls(punches, solver, instance.interPunchClearance, instance.presses[0].punchHolderWidth, instance.presses[0].punchHolderHeight, timelimit);
 
    ls.solve();
    std::cout << ls.get_best_score() << std::endl;

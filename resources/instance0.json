@@ -29,16 +29,16 @@
       "force_per_thickness": 281930
     },
     {
-      "diameter": 135,
-      "force_per_thickness": 346005
+      "diameter": 134,
+      "force_per_thickness": 343442
     },
     {
-      "diameter": 155,
-      "force_per_thickness": 397265
+      "diameter": 154,
+      "force_per_thickness": 394702
     },
     {
-      "diameter": 175,
-      "force_per_thickness": 448525
+      "diameter": 174,
+      "force_per_thickness": 445962
     },
     {
       "diameter": 190,
@@ -53,97 +53,97 @@
       "beam_thickness": 80,
       "holes": [
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59600,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59375,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -58700,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57575,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57125,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56900,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -56450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": -1123
         },
@@ -153,17 +153,17 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -1123
         },
@@ -173,7 +173,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53750,
           "y": -1123
         },
@@ -183,12 +183,12 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -673
         },
@@ -203,17 +203,17 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -52400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51500,
           "y": 1127
         },
@@ -223,37 +223,37 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49700,
           "y": 1127
         },
@@ -263,12 +263,12 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49250,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -48800,
           "y": 677
         },
@@ -278,12 +278,12 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": 1127
         },
@@ -303,17 +303,17 @@
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -48350,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -47900,
           "y": 677
         },
@@ -328,12 +328,12 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": -1123
         },
@@ -363,82 +363,82 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -45200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -44300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -1123
         },
@@ -448,22 +448,22 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 677
         },
@@ -478,32 +478,32 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -223
         },
@@ -513,142 +513,142 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 677
         },
@@ -658,97 +658,97 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -37550,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -673
         },
@@ -758,102 +758,102 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33050,
           "y": -1123
         },
@@ -868,7 +868,7 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": -1123
         },
@@ -878,22 +878,22 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 227
         },
@@ -903,72 +903,72 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30350,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 1127
         },
@@ -978,12 +978,12 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": -1123
         },
@@ -993,37 +993,37 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29000,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -29000,
           "y": -223
         },
@@ -1033,7 +1033,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": -1123
         },
@@ -1043,7 +1043,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28550,
           "y": -1123
         },
@@ -1053,52 +1053,52 @@
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -28550,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 677
         },
@@ -1108,7 +1108,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 227
         },
@@ -1118,7 +1118,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26750,
           "y": 1127
         },
@@ -1128,42 +1128,42 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 677
         },
@@ -1173,12 +1173,12 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": -1123
         },
@@ -1188,57 +1188,57 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -24950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": -1123
         },
@@ -1248,197 +1248,197 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23600,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -23150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -22700,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22250,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 1127
         },
@@ -1448,22 +1448,22 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -673
         },
@@ -1478,77 +1478,77 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -1123
         },
@@ -1568,7 +1568,7 @@
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14150,
           "y": -1123
         },
@@ -1578,7 +1578,7 @@
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -13700,
           "y": -1123
         },
@@ -1603,12 +1603,12 @@
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -12800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -12800,
           "y": 1127
         },
@@ -1668,7 +1668,7 @@
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -11450,
           "y": -673
         },
@@ -1683,22 +1683,22 @@
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -11000,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 1127
         },
@@ -1708,7 +1708,7 @@
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -9650,
           "y": -1123
         },
@@ -1733,7 +1733,7 @@
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -8975,
           "y": 1127
         },
@@ -1748,17 +1748,17 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -673
         },
@@ -1773,12 +1773,12 @@
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": -1123
         },
@@ -1788,27 +1788,27 @@
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6050,
           "y": 227
         },
@@ -1828,22 +1828,22 @@
           "y": -223
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -5600,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 677
         },
@@ -1853,12 +1853,12 @@
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5150,
           "y": 1127
         },
@@ -1868,72 +1868,72 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -4700,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4250,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3800,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 1127
         },
@@ -1943,117 +1943,117 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2000,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -673
         }
@@ -2066,97 +2066,97 @@
       "beam_thickness": 80,
       "holes": [
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59600,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59375,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -58700,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57575,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57125,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56900,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -56450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": -1123
         },
@@ -2166,17 +2166,17 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": 677
         },
@@ -2186,7 +2186,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53750,
           "y": -1123
         },
@@ -2196,12 +2196,12 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -1123
         },
@@ -2216,22 +2216,22 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -52400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51050,
           "y": 1127
         },
@@ -2241,32 +2241,32 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49700,
           "y": 1127
         },
@@ -2276,7 +2276,7 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49250,
           "y": -1123
         },
@@ -2291,12 +2291,12 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": 1127
         },
@@ -2316,12 +2316,12 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": 1127
         },
@@ -2336,7 +2336,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": -1123
         },
@@ -2361,87 +2361,87 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -45200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -44300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": 677
         },
@@ -2451,12 +2451,12 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": -1123
         },
@@ -2471,37 +2471,37 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -1123
         },
@@ -2511,147 +2511,147 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -37550,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 677
         },
@@ -2661,97 +2661,97 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -1123
         },
@@ -2761,92 +2761,92 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -1123
         },
@@ -2856,7 +2856,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33050,
           "y": -1123
         },
@@ -2871,47 +2871,47 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -1123
         },
@@ -2921,52 +2921,52 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30350,
           "y": -673
         },
@@ -2976,17 +2976,17 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": 1127
         },
@@ -2996,32 +2996,32 @@
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29000,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -29000,
           "y": -223
         },
@@ -3031,17 +3031,17 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28550,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -28550,
           "y": -673
         },
@@ -3056,37 +3056,37 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -1123
         },
@@ -3096,22 +3096,22 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26750,
           "y": 1127
         },
@@ -3126,37 +3126,37 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 677
         },
@@ -3166,17 +3166,17 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": -1123
         },
@@ -3186,62 +3186,62 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -24950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23600,
           "y": 227
         },
@@ -3251,192 +3251,192 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -23150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -22700,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22250,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": -1123
         },
@@ -3446,27 +3446,27 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -1123
         },
@@ -3481,72 +3481,72 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 1127
         },
@@ -3566,12 +3566,12 @@
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14150,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -13700,
           "y": -1123
         },
@@ -3596,7 +3596,7 @@
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -12800,
           "y": -1123
         },
@@ -3606,7 +3606,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -12800,
           "y": 1127
         },
@@ -3666,7 +3666,7 @@
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -11450,
           "y": -673
         },
@@ -3676,7 +3676,7 @@
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -11000,
           "y": 1127
         },
@@ -3686,17 +3686,17 @@
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": -1123
         },
@@ -3706,7 +3706,7 @@
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -9650,
           "y": -1123
         },
@@ -3731,17 +3731,17 @@
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -8975,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -673
         },
@@ -3751,7 +3751,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -223
         },
@@ -3771,12 +3771,12 @@
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": -1123
         },
@@ -3786,27 +3786,27 @@
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6050,
           "y": 227
         },
@@ -3826,27 +3826,27 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -5600,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -223
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 677
         },
@@ -3856,12 +3856,12 @@
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -4700,
           "y": -1123
         },
@@ -3871,67 +3871,67 @@
           "y": -223
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4250,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3800,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 1127
         },
@@ -3941,117 +3941,117 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2000,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -673
         }
@@ -4064,97 +4064,97 @@
       "beam_thickness": 80,
       "holes": [
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59600,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59375,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -58700,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57575,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57125,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56900,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -56450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": -1123
         },
@@ -4164,17 +4164,17 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": 677
         },
@@ -4184,7 +4184,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53750,
           "y": -1123
         },
@@ -4194,12 +4194,12 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -673
         },
@@ -4214,17 +4214,17 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -52400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51500,
           "y": 1127
         },
@@ -4234,37 +4234,37 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49700,
           "y": 1127
         },
@@ -4274,7 +4274,7 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49250,
           "y": -1123
         },
@@ -4284,12 +4284,12 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": 1127
         },
@@ -4309,12 +4309,12 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": 1127
         },
@@ -4329,7 +4329,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": -1123
         },
@@ -4354,87 +4354,87 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -45200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -44300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": 677
         },
@@ -4444,17 +4444,17 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 677
         },
@@ -4469,32 +4469,32 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -223
         },
@@ -4504,147 +4504,147 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -37550,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 677
         },
@@ -4654,92 +4654,92 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 677
         },
@@ -4749,102 +4749,102 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33050,
           "y": -1123
         },
@@ -4864,47 +4864,47 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -1123
         },
@@ -4914,52 +4914,52 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30350,
           "y": -673
         },
@@ -4969,17 +4969,17 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": 1127
         },
@@ -4989,32 +4989,32 @@
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29000,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -29000,
           "y": -223
         },
@@ -5024,17 +5024,17 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28550,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -28550,
           "y": -673
         },
@@ -5044,37 +5044,37 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 227
         },
@@ -5084,22 +5084,22 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26750,
           "y": 1127
         },
@@ -5114,37 +5114,37 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 677
         },
@@ -5154,17 +5154,17 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": -1123
         },
@@ -5174,62 +5174,62 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -24950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23600,
           "y": 227
         },
@@ -5239,192 +5239,192 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -23150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -22700,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22250,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": -1123
         },
@@ -5434,27 +5434,27 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -1123
         },
@@ -5469,72 +5469,72 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 1127
         },
@@ -5554,12 +5554,12 @@
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14150,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -13700,
           "y": -1123
         },
@@ -5584,7 +5584,7 @@
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -12800,
           "y": -1123
         },
@@ -5594,7 +5594,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -12800,
           "y": 1127
         },
@@ -5654,7 +5654,7 @@
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -11450,
           "y": -673
         },
@@ -5664,7 +5664,7 @@
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -11000,
           "y": 1127
         },
@@ -5674,17 +5674,17 @@
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": -1123
         },
@@ -5694,7 +5694,7 @@
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -9650,
           "y": -1123
         },
@@ -5719,17 +5719,17 @@
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -8975,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -673
         },
@@ -5739,7 +5739,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -223
         },
@@ -5759,12 +5759,12 @@
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": -1123
         },
@@ -5774,27 +5774,27 @@
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6050,
           "y": 227
         },
@@ -5814,27 +5814,27 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -5600,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -223
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 677
         },
@@ -5844,12 +5844,12 @@
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -4700,
           "y": -1123
         },
@@ -5859,67 +5859,67 @@
           "y": -223
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4250,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3800,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 1127
         },
@@ -5929,117 +5929,117 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2000,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -673
         }
@@ -6052,97 +6052,97 @@
       "beam_thickness": 80,
       "holes": [
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59600,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59375,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -59150,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -58700,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57575,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -57125,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56900,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -56450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -56000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -55100,
           "y": -1123
         },
@@ -6152,17 +6152,17 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -54200,
           "y": 677
         },
@@ -6172,7 +6172,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53750,
           "y": -1123
         },
@@ -6182,12 +6182,12 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -53300,
           "y": -1123
         },
@@ -6202,22 +6202,22 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -52400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -51050,
           "y": 1127
         },
@@ -6227,32 +6227,32 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -50150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49700,
           "y": 1127
         },
@@ -6262,7 +6262,7 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -49250,
           "y": -1123
         },
@@ -6277,12 +6277,12 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": 1127
         },
@@ -6302,12 +6302,12 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -48350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": 1127
         },
@@ -6322,7 +6322,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -47000,
           "y": -1123
         },
@@ -6347,87 +6347,87 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45650,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -45200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -45200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -44300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -44300,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": 677
         },
@@ -6437,12 +6437,12 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": -1123
         },
@@ -6457,37 +6457,37 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -43400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -1123
         },
@@ -6497,147 +6497,147 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42500,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -42050,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -41600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -39350,
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38900,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -38450,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -38000,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -37550,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": 677
         },
@@ -6647,97 +6647,97 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -37100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -36200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -1123
         },
@@ -6747,92 +6747,92 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35750,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -35300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34850,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -34400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33950,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33500,
           "y": -1123
         },
@@ -6842,7 +6842,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -33050,
           "y": -1123
         },
@@ -6857,47 +6857,47 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32600,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -32150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31700,
           "y": -1123
         },
@@ -6907,52 +6907,52 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -31250,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -30350,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -30350,
           "y": -673
         },
@@ -6962,17 +6962,17 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": 1127
         },
@@ -6982,32 +6982,32 @@
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29450,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -29000,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -29000,
           "y": -223
         },
@@ -7017,17 +7017,17 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -29000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28550,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -28550,
           "y": -673
         },
@@ -7037,37 +7037,37 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -28100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": -1123
         },
@@ -7077,22 +7077,22 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -27200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26750,
           "y": 1127
         },
@@ -7107,37 +7107,37 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -26300,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": 677
         },
@@ -7147,17 +7147,17 @@
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -25400,
           "y": -1123
         },
@@ -7167,62 +7167,62 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -24950,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24950,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24275,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -24050,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23600,
           "y": 227
         },
@@ -7232,192 +7232,192 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -23150,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -23150,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -22700,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22700,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -22250,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -21350,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -20000,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19550,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -19100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18650,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -18200,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": 452
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -17750,
           "y": -1123
         },
@@ -7427,27 +7427,27 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16850,
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -16850,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -1123
         },
@@ -7462,72 +7462,72 @@
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -16175,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -15725,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -15050,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -223
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14600,
           "y": 1127
         },
@@ -7547,12 +7547,12 @@
           "y": -673
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -14150,
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -13700,
           "y": -1123
         },
@@ -7577,7 +7577,7 @@
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -12800,
           "y": -1123
         },
@@ -7587,7 +7587,7 @@
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -12800,
           "y": 1127
         },
@@ -7647,7 +7647,7 @@
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -11450,
           "y": -673
         },
@@ -7657,7 +7657,7 @@
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -11000,
           "y": 1127
         },
@@ -7667,17 +7667,17 @@
           "y": -1123
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": 677
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -10550,
           "y": -1123
         },
@@ -7687,7 +7687,7 @@
           "y": 1127
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -9650,
           "y": -1123
         },
@@ -7712,17 +7712,17 @@
           "y": 227
         },
         {
-          "diameter": 135,
+          "diameter": 134,
           "x": -8975,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -673
         },
@@ -7732,7 +7732,7 @@
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -8750,
           "y": -223
         },
@@ -7752,12 +7752,12 @@
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -7850,
           "y": -1123
         },
@@ -7767,27 +7767,27 @@
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6500,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -6500,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -6050,
           "y": 227
         },
@@ -7807,27 +7807,27 @@
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -5600,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": -223
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5600,
           "y": 677
         },
@@ -7837,12 +7837,12 @@
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -5150,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -4700,
           "y": -1123
         },
@@ -7852,67 +7852,67 @@
           "y": -223
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4700,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -4250,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3800,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3800,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -3350,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -3350,
           "y": 1127
         },
@@ -7922,117 +7922,117 @@
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -2900,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2900,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2450,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -2000,
           "y": -1123
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -673
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 677
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 1127
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": 227
         },
         {
-          "diameter": 175,
+          "diameter": 174,
           "x": -1550,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1550,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -673
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": 227
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -1100,
           "y": -1123
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 1127
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": 677
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -223
         },
         {
-          "diameter": 155,
+          "diameter": 154,
           "x": -200,
           "y": -673
         }

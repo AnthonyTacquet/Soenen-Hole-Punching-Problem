@@ -90,13 +90,13 @@ int main(int argc, char* argv[])
    //      std::cerr << "Fout: " << e.what() << std::endl;
    //      return 1;
    //  }
-   if (argc != 4)
+   if (argc != 5)
       throw "Incorrect number of arguments";
 
-   char* inputpath = argv[0];
-   char* outputpath = argv[1];
-   int timelimit = atoi(argv[2]);
-   int seed = atoi(argv[3]);
+   char* inputpath = argv[1];
+   char* outputpath = argv[2];
+   int timelimit = atoi(argv[3]);
+   int seed = atoi(argv[4]);
 
    srand(seed);
 
@@ -122,6 +122,7 @@ int main(int argc, char* argv[])
    local_search ls(punches, solver, 0, 0, 0, timelimit);
 
    ls.solve();
+   std::cout << ls.get_best_score() << std::endl;
 
    // Write best solution
 

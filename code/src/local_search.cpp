@@ -91,8 +91,9 @@ void local_search::do_move(std::vector<punch>& active_layout, std::vector<punch>
     if (active_layout.size() >= 2)
         possible_moves.push_back(1);
 
-    if (!active_layout.empty())
-        possible_moves.push_back(2);
+    // TODO uncomment
+    //if (!active_layout.empty())
+    //    possible_moves.push_back(2);
 
     if (possible_moves.empty())
         return;
@@ -182,11 +183,10 @@ bool local_search::layout_is_ok(std::vector<punch>& active_layout) {
 
 int local_search::get_best_score()
 {
-    return 0.0;
+    return best_score;
 }
 
-std::vector<punch> get_best_layout()
+std::vector<punch> local_search::get_best_layout()
 {
-    std::vector<punch> active_layout;
-    return active_layout;
+    return best_layout;
 }

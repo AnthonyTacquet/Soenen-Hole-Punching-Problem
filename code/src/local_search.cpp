@@ -3,28 +3,50 @@
 //
 
 #include "local_search.h"
+#include "gurobi_c++.h"
 
+#include <chrono>
 #include <algorithm>
 #include <cstddef>
 #include <cstdlib>
+#include <limits.h>
 #include <stdexcept>
+#include <tuple>
+#include <utility>
 
-local_search::local_search(std::vector<punch*>& punches, ip_solver &solver, int g, int h_dim_x, int h_dim_y)
-: solver(solver), punches(punches), g(g), h_dim_x(h_dim_x), h_dim_y(h_dim_y) {}
+local_search::local_search(std::vector<punch*>& punches, ip_solver &solver, int g, int h_dim_x, int h_dim_y, int time_limit)
+: solver(solver), punches(punches), g(g), h_dim_x(h_dim_x), h_dim_y(h_dim_y), time_limit(time_limit) {
+    best_score = INT_MAX;
+}
 
-float local_search::solve() {
+void local_search::try_save_as_best(int score, std::vector<punch> layout) {
+    // If best solution then make deep copy
+    if (score > best_score) {
+        best_score = score;
+        best_layout = std::move(layout);
+    }
+}
+
+void local_search::solve() {
     std::vector<punch> active_layout;
     std::vector<punch> free_layout;
-    std::vector<punch> best_layout;
-    float best_value = 0;
 
     // Initialize free layout
     for (punch* p : punches) {
         free_layout.push_back(*p);
     }
 
+    using Clock = std::chrono::steady_clock;
+    const auto deadline = Clock::now() + std::chrono::seconds(5);
+
+    constexpr std::size_t CHECK_INTERVAL = 4096;
+
     // Replace with while loop, stop when time limit is reached
-    for (int i = 0; i < 100; i++) {
+    for (size_t i = 0; ; i++) {
+
+        if (i % CHECK_INTERVAL == 0 && Clock::now() >= deadline)
+            break;
+
         // TODO: find better stop criteria
         int j = 0;
         do {
@@ -42,16 +64,22 @@ float local_search::solve() {
         } while (j < 100);
 
         // Calls the ip solver with the new holder configuration
-        float score = solver.solve(active_layout);
+        int status;
+        float score;
+        std::tie(status, score) =  solver.solve(active_layout);
 
-        // If best solution then make deep copy
-        if (score > best_value) {
-            best_value = score;
-            best_layout = active_layout;
+        switch (status) {
+            case GRB_OPTIMAL:
+                try_save_as_best(score, active_layout);
+                break;
+            case GRB_INFEASIBLE:
+                std::cout << "Solution is infeasble" << std::endl;
+                break;
+            default:
+                std::cout << "Solution was neither infeasable or optimal" << std::endl;
+                break;
         }
     }
-
-    return best_value;
 }
 
 void local_search::do_move(std::vector<punch>& active_layout, std::vector<punch>& free_layout) {

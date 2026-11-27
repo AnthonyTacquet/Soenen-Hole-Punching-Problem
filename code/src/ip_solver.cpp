@@ -7,10 +7,12 @@
 #include "gurobi_c++.h"
 #include "ip_solver.h"
 
+#include <tuple>
+
 ip_solver::ip_solver(int W, int H, int L, int x_off, int y_off, std::vector<hole>& holes)
     : W(W), H(H), L(L), x_off(x_off), y_off(y_off), holes(holes){}
 
-float ip_solver::solve(std::vector<punch>& punches) {
+std::tuple<int, float> ip_solver::solve(std::vector<punch>& punches) {
     const int len_holes = holes.size();
     const int len_punches = punches.size();
     const int len_sets = holes.size();
@@ -136,12 +138,10 @@ float ip_solver::solve(std::vector<punch>& punches) {
         model.addConstr(lhs == 1, "sub_tour_el_" + std::to_string(s));
     }
 
-    // NOTE
-    // The validation of punches in the holder (x and y coordinates) also the margins between punches
-    // and checks if inside the holder boundaries have to be checked still
+    int status = model.get(GRB_IntAttr_Status);
+    int value = model.get(GRB_DoubleAttr_ObjVal);
 
-
-    return 0.0;
+    return std::make_tuple(status, value);
 }
 
 int ip_solver::h(std::vector<punch>& punches, int i) {

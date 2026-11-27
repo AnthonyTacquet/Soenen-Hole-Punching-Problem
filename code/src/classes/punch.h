@@ -9,9 +9,8 @@
 
 
 class punch {
-private:
-    int x, y, d, holder, force_per_thickness;
 public:
+    int x, y, d, holder, force_per_thickness;
     punch(int d, int force_per_thickness);
     punch(punch* punch);
     void set_x(int x);

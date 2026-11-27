@@ -4,7 +4,7 @@
 
 #include "punch.h"
 
-punch::punch(int d, int force_per_thickness) : d(d), force_per_thickness(force_per_thickness) {}
+punch::punch(int d, int force_per_thickness) : d(d), force_per_thickness(force_per_thickness), x(0), y(0), holder(0){}
 
 
 punch::punch(punch *p) {
@@ -46,9 +46,9 @@ int punch::get_holder() {
 
 std::ostream& operator<<(std::ostream& os, const punch& p) {
     os << "Punch { d: " << p.d
+       << ", force_per_thickness: " << p.force_per_thickness << " }"
        << ", x: " << p.x
        << ", y: " << p.y
-       << ", holder: " << p.holder
-       << ", force_per_thickness: " << p.force_per_thickness << " }";
+       << ", holder: " << p.holder;
     return os;
 }

@@ -41,6 +41,9 @@ add_executable(Soenen_Hole_Punching_Problem
         code/src/local_search.h
         code/src/utils/JsonParser.cpp
         code/src/utils/JsonParser.h
+        code/src/classes/press.h
+        code/src/classes/beam.h
+        code/src/classes/instance.h
 )
 
 # Link dependencies

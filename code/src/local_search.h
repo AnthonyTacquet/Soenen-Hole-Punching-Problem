@@ -13,12 +13,12 @@ class local_search {
 private:
     int g, h_dim_x, h_dim_y;
     int seed, time_limit;
-    std::vector<punch*> punches;
+    std::vector<punch> punches;
     ip_solver& solver;
     std::vector<punch> best_layout;
     int best_score;
 public:
-    local_search(std::vector<punch*>& punches, ip_solver& solver, int g, int h_dim_x, int h_dim_y, int time_limit);
+    local_search(std::vector<punch>& punches, ip_solver& solver, int g, int h_dim_x, int h_dim_y, int time_limit);
     void solve();
     int get_best_score();
     std::vector<punch> get_best_layout();

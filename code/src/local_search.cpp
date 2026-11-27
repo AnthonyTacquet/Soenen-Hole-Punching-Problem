@@ -14,7 +14,7 @@
 #include <tuple>
 #include <utility>
 
-local_search::local_search(std::vector<punch*>& punches, ip_solver &solver, int g, int h_dim_x, int h_dim_y, int time_limit)
+local_search::local_search(std::vector<punch>& punches, ip_solver &solver, int g, int h_dim_x, int h_dim_y, int time_limit)
 : solver(solver), punches(punches), g(g), h_dim_x(h_dim_x), h_dim_y(h_dim_y), time_limit(time_limit) {
     best_score = INT_MAX;
 }

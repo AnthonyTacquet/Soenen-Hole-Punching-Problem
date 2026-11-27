@@ -4,8 +4,8 @@
 
 #ifndef SOENEN_HOLE_PUNCHING_PROBLEM_IP_SOLVER_H
 #define SOENEN_HOLE_PUNCHING_PROBLEM_IP_SOLVER_H
-#include "hole.h"
-#include "punch.h"
+#include "classes/hole.h"
+#include "classes/punch.h"
 
 
 class ip_solver {

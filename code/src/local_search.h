@@ -20,6 +20,8 @@ private:
 public:
     local_search(std::vector<punch*>& punches, ip_solver& solver, int g, int h_dim_x, int h_dim_y, int time_limit);
     void solve();
+    int get_best_score();
+    std::vector<punch> get_best_layout();
 private:
     void swap(std::vector<punch>& active_layout, std::size_t pos1, std::size_t pos2);
     void insert(std::vector<punch>& active_layout, std::vector<punch>& free_layout, std::size_t pos_in_free);
@@ -28,8 +30,6 @@ private:
     bool layout_is_ok(std::vector<punch>& active_layout);
 
     void try_save_as_best(int score, std::vector<punch> layout);
-    int get_best_score();
-    std::vector<punch> get_best_layout();
 };
 
 

@@ -179,3 +179,14 @@ bool local_search::layout_is_ok(std::vector<punch>& active_layout) {
 
     return true;
 }
+
+int local_search::get_best_score()
+{
+    return 0.0;
+}
+
+std::vector<punch> get_best_layout()
+{
+    std::vector<punch> active_layout;
+    return active_layout;
+}

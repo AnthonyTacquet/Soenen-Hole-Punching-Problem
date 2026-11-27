@@ -108,7 +108,7 @@ std::tuple<int, float> ip_solver::solve(std::vector<punch>& punches) {
             for (int s = 0; s < len_sets; s++) {
                 // X coords
                 model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(punches, i)) <= INT_MAX * (1 - y[i][j][s]), "X_MAX");
-                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(i)) >= - INT_MAX * (1 - y[i][j][s]), "X_MIN");
+                model.addConstr((holes[i].get_x() + q[s] - punches[j].get_x()) - (ox_2[s] * h(punches,i)) >= - INT_MAX * (1 - y[i][j][s]), "X_MIN");
 
                 // Y coords
                 model.addConstr((holes[i].get_y() - punches[j].get_y()) - (oy_1[s] - (oy_1[s] + oy_2[s]) * h(punches, i)) <= INT_MAX * (1 - y[i][j][s]), "Y_MAX");

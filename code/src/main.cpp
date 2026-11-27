@@ -121,9 +121,9 @@ int main(int argc, char* argv[])
    ip_solver solver(0, 0, 0, 0, 0, r_holes);
    local_search ls(punches, solver, 0, 0, 0, timelimit);
 
-   int score = ls.solve();
+   ls.solve();
 
    // Write best solution
 
-   return score;
+   return ls.get_best_score();
 }

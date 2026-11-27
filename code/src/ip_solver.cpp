@@ -139,7 +139,7 @@ std::tuple<int, float> ip_solver::solve(std::vector<punch>& punches) {
     }
 
     int status = model.get(GRB_IntAttr_Status);
-    int value = -1;
+    int value = INT_MAX;
     if (model.get(GRB_IntAttr_SolCount) > 0)
         value = model.get(GRB_DoubleAttr_ObjVal);
 

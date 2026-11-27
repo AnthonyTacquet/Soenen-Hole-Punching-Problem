@@ -21,7 +21,7 @@ local_search::local_search(std::vector<punch*>& punches, ip_solver &solver, int 
 
 void local_search::try_save_as_best(int score, std::vector<punch> layout) {
     // If best solution then make deep copy
-    if (score > best_score) {
+    if (score < best_score) {
         best_score = score;
         best_layout = std::move(layout);
     }
@@ -37,9 +37,9 @@ void local_search::solve() {
     }
 
     using Clock = std::chrono::steady_clock;
-    const auto deadline = Clock::now() + std::chrono::seconds(5);
+    const auto deadline = Clock::now() + std::chrono::minutes(time_limit);
 
-    constexpr std::size_t CHECK_INTERVAL = 4096;
+    constexpr std::size_t CHECK_INTERVAL = 64;
 
     // Replace with while loop, stop when time limit is reached
     for (size_t i = 0; ; i++) {

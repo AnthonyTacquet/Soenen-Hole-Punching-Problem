@@ -1,7 +1,7 @@
 // Press-configuration optimisation: punch layout (patterns + local search) and
 // stroke sequencing (heuristic inside the search, MILP for the final answer).
 //
-// usage: hole_punching <instance.json> [-o out.json] [--time sec] [--threads n]
+// usage: hole_punching <instance.json> [-o out.json] [--time minutes] [--threads n]
 //                      [--starts n] [--seed s] [--ip-time sec] [--no-ip]
 #include <atomic>
 #include <chrono>
@@ -27,7 +27,7 @@ struct Result {
     Eval e;
 };
 
-Result runStart(const Instance& I, int id, unsigned seed, double seconds) {
+Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     mt19937 rng(seed + 7919u * (unsigned)id);
     // 1. patterns from the beams (different anchoring per start), 2. merge into compact patterns
     vector<Cluster> pool;
@@ -42,57 +42,41 @@ Result runStart(const Instance& I, int id, unsigned seed, double seconds) {
     Items items = placeClusters(I, pool, (id / 3) % 3, rng);
     repairCoverage(I, items, rng);
     Result r;
-    auto deadline = chrono::steady_clock::now() + chrono::milliseconds((long)(seconds * 1000));
+    auto deadline = chrono::steady_clock::now() + chrono::milliseconds((long)(minutes * 60000));
     r.items = anneal(I, items, deadline, rng, r.e);
-    // deterministic polish (limited to 25% extra of the start's budget)
-    auto pdl = chrono::steady_clock::now() + chrono::milliseconds((long)(seconds * 250));
+    // deterministic polish (at most the same budget again, normally ends much earlier)
+    auto pdl = chrono::steady_clock::now() + chrono::milliseconds((long)(minutes * 60000));
     r.items = polish(I, r.items, pdl, r.e);
     return r;
 }
 
 json strokeJson(const Instance& I, const BeamSchedule& s) {
     json arr = json::array();
-
     for (const Stop& st : s.stops) {
-        for (const PressStroke& ps : st.strokes) {
-            for (const auto& hp : ps.hp) {
-                json stroke;
-
-                stroke["start_time"] = st.start;
-                stroke["press"] = I.presses[ps.press].name;
-                stroke["beam_x"] = st.a;
-
-                stroke["holder_position"] = {
-                    {"x", ps.ox},
-                    {"y", ps.oy}
-                };
-
-                stroke["hits"] = json::array({
-                    {
-                        {"hole_id", hp.first},
-                        {"punch_id", hp.second}
-                    }
-                });
-
-                arr.push_back(stroke);
-            }
+        for (const PressStroke& ps : st.strokes) {          // presses of one stop stroke simultaneously
+            json stroke;
+            stroke["start_time"] = st.start;
+            stroke["press"] = I.presses[ps.press].name;
+            stroke["beam_x"] = st.a;
+            stroke["holder_position"] = {{"x", ps.ox}, {"y", ps.oy}};
+            stroke["hits"] = json::array();
+            for (const auto& hp : ps.hp) stroke["hits"].push_back({{"hole_id", hp.first}, {"punch_id", hp.second}});
+            arr.push_back(stroke);
         }
     }
-
     return arr;
 }
-
 
 }  // namespace
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        cerr << "usage: " << argv[0] << " <instance.json> [-o out.json] [--time sec] [--threads n] "
+        cerr << "usage: " << argv[0] << " <instance.json> [-o out.json] [--time minutes] [--threads n] "
                 "[--starts n] [--seed s] [--ip-time sec] [--no-ip]\n";
         return 1;
     }
     string inPath = argv[1], outPath = "solution.json";
-    double seconds = 20, ipTime = 30;
+    double minutes = 20, ipTime = 30;   // --time in minutes, --ip-time in seconds
     int threads = max(1u, thread::hardware_concurrency()), starts = 0;
     unsigned seed = 12345;
     bool useIP = true;
@@ -100,7 +84,7 @@ int main(int argc, char** argv) {
         string a = argv[i];
         auto next = [&]() { return string(i + 1 < argc ? argv[++i] : "0"); };
         if (a == "-o") outPath = next();
-        else if (a == "--time") seconds = stod(next());
+        else if (a == "--time") minutes = stod(next());
         else if (a == "--threads") threads = stoi(next());
         else if (a == "--starts") starts = stoi(next());
         else if (a == "--seed") seed = (unsigned)stoul(next());
@@ -120,7 +104,7 @@ int main(int argc, char** argv) {
 
     // ---- multi-start: patterns -> merge -> place -> local search (each start in a worker thread)
     int rounds = (starts + threads - 1) / threads;
-    double perStart = seconds / rounds;
+    double perStart = minutes / rounds;
     vector<Result> results(starts);
     atomic<int> counter(0);
     mutex io;
@@ -180,61 +164,30 @@ int main(int argc, char** argv) {
     if (useIP) cerr << "note: built without Gurobi (USE_GUROBI) - sequencing is heuristic\n";
 #endif
 
-    // ---- output
-
-    // ---- output
+    // ---- output (format of toy2_example-output.json; punch x/y are holder-CENTRED in the output)
     json out;
-
     out["instance"] = I.name;
     out["total_time"] = bestTotal;
-
-    // Press configurations
     out["press_configs"] = json::array();
-
     for (size_t i = 0; i < I.presses.size(); ++i) {
         json jp;
-
         jp["press_name"] = I.presses[i].name;
         jp["punches"] = json::array();
-
-        for (const Pt& p : bestLayout.p[i]) {
-            jp["punches"].push_back({
-                {"diameter", p.d},
-                {"x", p.x},
-                {"y", p.y}
-            });
-        }
-
+        for (const Pt& p : bestLayout.p[i])
+            jp["punches"].push_back({{"diameter", p.d}, {"x", p.x - I.presses[i].W / 2}, {"y", p.y}});
         out["press_configs"].push_back(jp);
     }
-
-    // Beam schedules
     out["beams"] = json::array();
-
     for (size_t b = 0; b < I.beams.size(); ++b) {
         json jb;
-
         jb["beam_time"] = bestSched[b].cycle;
         jb["strokes"] = strokeJson(I, bestSched[b]);
-
         out["beams"].push_back(jb);
     }
 
-    // Write output
     ofstream f(outPath);
-
-    if (!f) {
-        cerr << "error: could not open output file: " << outPath << "\n";
-        return 1;
-    }
-
+    if (!f) { cerr << "error: could not open output file: " << outPath << "\n"; return 1; }
     f << out.dump(2) << "\n";
-
-    if (!f) {
-        cerr << "error: failed writing output file: " << outPath << "\n";
-        return 1;
-    }
-
     cerr << "total time " << bestTotal << " -> " << outPath << "\n";
     cout << "DONE" << endl;
     return 0;

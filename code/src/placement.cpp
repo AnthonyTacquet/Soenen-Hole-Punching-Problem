@@ -26,9 +26,9 @@ static inline int rnd(mt19937& rng, int lo, int hi) {            // inclusive
     return lo + (int)(rng() % (unsigned)(hi - lo + 1));
 }
 
-static bool fitsAt(const Instance& I, const Items& items, int holder, int x, int y) {
+static bool fitsAt(const Instance& I, const Items& items, int holder, int x, int y, int d) {
     const PressSpec& ps = I.presses[holder];
-    if (x < 0 || x > ps.W || 2 * abs(y) > ps.H) return false;
+    if (!punchInsideHolder(ps, x, y, d)) return false;
     const ll g2 = (ll)I.g * I.g;
     for (const Item& o : items) {
         if (o.holder != holder) continue;
@@ -41,9 +41,12 @@ static bool fitsAt(const Instance& I, const Items& items, int holder, int x, int
 static bool findOffset(const Instance& I, const Items& items, int holder, const vector<Pt>& pts,
                        int step, mt19937& rng, int& tx, int& ty) {
     const PressSpec& ps = I.presses[holder];
-    int x0 = INT_MAX, x1 = INT_MIN, y0 = INT_MAX, y1 = INT_MIN;
-    for (auto& p : pts) { x0 = min(x0, p.x); x1 = max(x1, p.x); y0 = min(y0, p.y); y1 = max(y1, p.y); }
-    int txlo = -x0, txhi = ps.W - x1, tylo = -ps.H / 2 - y0, tyhi = ps.H / 2 - y1;
+    int txlo = INT_MIN, txhi = INT_MAX, tylo = INT_MIN, tyhi = INT_MAX;
+    for (auto& p : pts) {                               // every punch circle must stay inside the holder
+        int r = (p.d + 1) / 2;
+        txlo = max(txlo, r - p.x);          txhi = min(txhi, ps.W - r - p.x);
+        tylo = max(tylo, -(ps.H - p.d) / 2 - p.y); tyhi = min(tyhi, (ps.H - p.d) / 2 - p.y);
+    }
     if (txlo > txhi || tylo > tyhi) return false;
     int nx = (txhi - txlo) / step + 1, ny = (tyhi - tylo) / step + 1;
     int phase = (int)(rng() % (unsigned)ny);
@@ -52,7 +55,7 @@ static bool findOffset(const Instance& I, const Items& items, int holder, const 
             int x = txlo + ix * step, y = tylo + ((iy + phase) % ny) * step;
             bool ok = true;
             for (auto& p : pts)
-                if (!fitsAt(I, items, holder, p.x + x, p.y + y)) { ok = false; break; }
+                if (!fitsAt(I, items, holder, p.x + x, p.y + y, p.d)) { ok = false; break; }
             if (ok) {
                 // intra-cluster clearance is guaranteed by the merge/extract step
                 tx = x; ty = y;
@@ -128,10 +131,11 @@ void repairCoverage(const Instance& I, Items& items, mt19937& rng) {
         for (int t = 0; t < 300 && !placed; ++t) {
             int h = rnd(rng, 0, P - 1);
             const PressSpec& ps = I.presses[h];
-            int ylo = max(-ps.H / 2, missing->y - ps.dy / 2), yhi = min(ps.H / 2, missing->y + ps.dy / 2);
-            if (ylo > yhi) continue;
-            int x = rnd(rng, 0, ps.W), y = rnd(rng, ylo, yhi);
-            if (fitsAt(I, items, h, x, y)) {
+            int hy = (ps.H - missing->d) / 2;
+            int ylo = max(-hy, missing->y - ps.dy / 2), yhi = min(hy, missing->y + ps.dy / 2);
+            if (ylo > yhi || ps.W < missing->d) continue;
+            int x = rnd(rng, (missing->d + 1) / 2, ps.W - (missing->d + 1) / 2), y = rnd(rng, ylo, yhi);
+            if (fitsAt(I, items, h, x, y, missing->d)) {
                 int gid = 1 + (items.empty() ? 0 : max_element(items.begin(), items.end(),
                               [](const Item& a, const Item& b) { return a.group < b.group; })->group);
                 items.push_back({x, y, missing->d, h, gid});
@@ -195,8 +199,9 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
     } else if (r < 76) {                                               // add random punch
         int h = rnd(rng, 0, P - 1);
         ++maxGroup;
-        n.push_back({rnd(rng, 0, I.presses[h].W), rnd(rng, -I.presses[h].H / 2, I.presses[h].H / 2),
-                     diams[rnd(rng, 0, (int)diams.size() - 1)], h, maxGroup});
+        int d = diams[rnd(rng, 0, (int)diams.size() - 1)];
+        n.push_back({rnd(rng, (d + 1) / 2, max((d + 1) / 2, I.presses[h].W - (d + 1) / 2)),
+                     rnd(rng, -(I.presses[h].H - d) / 2, (I.presses[h].H - d) / 2), d, h, maxGroup});
     } else if (r < 84 && !n.empty()) {                                 // remove punch
         n.erase(n.begin() + rnd(rng, 0, (int)n.size() - 1));
     } else if (r < 94 && n.size() >= 2) {                              // re-align one punch to another
@@ -290,7 +295,7 @@ Items polish(const Instance& I, Items cur, TimePoint deadline, Eval& curE) {
                         if (h1 == h2) continue;
                         int x = b.x + bm.holes[h2].x - bm.holes[h1].x, y = b.y + bm.holes[h2].y - bm.holes[h1].y;
                         for (int to = 0; to < P; ++to) {
-                            if (!fitsAt(I, cur, to, x, y)) continue;
+                            if (!fitsAt(I, cur, to, x, y, bm.holes[h2].d)) continue;
                             if (!tried.insert({x, y, bm.holes[h2].d, to}).second) continue;
                             Items n = cur;
                             n.push_back({x, y, bm.holes[h2].d, to, b.group});

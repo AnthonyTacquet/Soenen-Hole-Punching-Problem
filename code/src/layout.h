@@ -17,6 +17,9 @@ struct Layout {
 };
 
 // punches inside holder, pairwise centre distance >= g
+// circle of diameter d at (x,y) completely inside the holder (the official validator requires this)
+bool punchInsideHolder(const PressSpec& ps, int x, int y, int d);
+
 bool layoutValid(const Instance& I, const Layout& L, std::string* why = nullptr);
 
 // can some punch of the layout, with enough holder travel, ever punch this hole?

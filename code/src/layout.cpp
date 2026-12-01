@@ -3,12 +3,17 @@
 #include <sstream>
 #include <cstdlib>
 
+bool punchInsideHolder(const PressSpec& ps, int x, int y, int d) {
+    // whole circle (radius d/2) inside the W x H holder; x from the left edge, y from the centre line
+    return 2 * x >= d && 2 * x <= 2 * ps.W - d && 2 * std::abs(y) <= ps.H - d;
+}
+
 bool layoutValid(const Instance& I, const Layout& L, std::string* why) {
     for (size_t i = 0; i < L.p.size(); ++i) {
         const PressSpec& ps = I.presses[i];
         const auto& v = L.p[i];
         for (size_t a = 0; a < v.size(); ++a) {
-            if (v[a].x < 0 || v[a].x > ps.W || 2 * std::abs(v[a].y) > ps.H) {
+            if (!punchInsideHolder(ps, v[a].x, v[a].y, v[a].d)) {
                 if (why) { std::ostringstream o; o << "punch " << a << " of holder " << i << " outside holder"; *why = o.str(); }
                 return false;
             }

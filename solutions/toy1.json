@@ -1,0 +1,98 @@
+{
+  "beams": [
+    {
+      "beam_time": 19800,
+      "strokes": [
+        {
+          "beam_x": 18770,
+          "hits": [
+            {
+              "hole_id": 5,
+              "punch_id": 3
+            },
+            {
+              "hole_id": 3,
+              "punch_id": 4
+            },
+            {
+              "hole_id": 4,
+              "punch_id": 5
+            }
+          ],
+          "holder_position": {
+            "x": -2000,
+            "y": 58
+          },
+          "press": "PWX",
+          "start_time": 0
+        },
+        {
+          "beam_x": 23570,
+          "hits": [
+            {
+              "hole_id": 2,
+              "punch_id": 1
+            },
+            {
+              "hole_id": 0,
+              "punch_id": 0
+            },
+            {
+              "hole_id": 1,
+              "punch_id": 2
+            }
+          ],
+          "holder_position": {
+            "x": -2000,
+            "y": -244
+          },
+          "press": "PWX",
+          "start_time": 12300
+        }
+      ]
+    }
+  ],
+  "instance": "toy1",
+  "press_configs": [
+    {
+      "press_name": "PW",
+      "punches": []
+    },
+    {
+      "press_name": "PWX",
+      "punches": [
+        {
+          "diameter": 100,
+          "x": -2600,
+          "y": 244
+        },
+        {
+          "diameter": 100,
+          "x": 1400,
+          "y": 244
+        },
+        {
+          "diameter": 100,
+          "x": -600,
+          "y": 244
+        },
+        {
+          "diameter": 100,
+          "x": 2600,
+          "y": -58
+        },
+        {
+          "diameter": 100,
+          "x": -1400,
+          "y": -58
+        },
+        {
+          "diameter": 100,
+          "x": 600,
+          "y": -58
+        }
+      ]
+    }
+  ],
+  "total_time": 19800
+}

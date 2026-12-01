@@ -37,8 +37,16 @@ add_executable(Soenen_Hole_Punching_Problem
         code/src/punch.h
         code/src/hole.cpp
         code/src/hole.h
-        code/src/local_search.cpp
-        code/src/local_search.h
+        code/src/instance.cpp
+        code/src/instance.h
+        code/src/placement.cpp
+        code/src/placement.h
+        code/src/pattern.cpp
+        code/src/pattern.h
+        code/src/schedule.cpp
+        code/src/schedule.h
+        code/src/layout.cpp
+        code/src/layout.h
 )
 
 # Link dependencies

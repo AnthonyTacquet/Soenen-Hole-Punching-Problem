@@ -149,23 +149,44 @@ static int bestOverlay(const Instance& I, const Cluster& A, const Cluster& B, in
     return best;
 }
 
-vector<Cluster> mergePatterns(const Instance& I, vector<Cluster> v, mt19937& rng) {
+vector<Cluster> mergePatterns(const Instance& I, vector<Cluster> v, mt19937& rng, TimePoint deadline) {
     int W = INT_MAX, H = INT_MAX;
-    for (auto& p : I.presses) { W = min(W, p.W); H = min(H, p.H); }
+    for (auto& pr : I.presses) { W = min(W, pr.W); H = min(H, pr.H); }
     const int maxW = 2 * W, maxH = H;     // compact form may exceed one holder in x, not in y
-    while (true) {
-        int best = 0, bi = -1, bj = -1;
-        Cluster bc;
-        for (size_t i = 0; i < v.size(); ++i)
-            for (size_t j = i + 1; j < v.size(); ++j) {
-                Cluster c;
-                int gain = bestOverlay(I, v[i], v[j], maxW, maxH, c, rng);
-                if (gain > best) { best = gain; bi = (int)i; bj = (int)j; bc = c; }
-            }
+    const size_t n = v.size();
+    vector<vector<int>> gain(n, vector<int>(n, 0));    // cached number of coinciding holes
+    vector<char> alive(n, 1);
+    auto expired = [&]() { return chrono::steady_clock::now() >= deadline; };
+    auto calc = [&](size_t i, size_t j) {
+        Cluster c;
+        return bestOverlay(I, v[i], v[j], maxW, maxH, c, rng);
+    };
+    bool timeout = false;
+    for (size_t i = 0; i < n && !timeout; ++i)
+        for (size_t j = i + 1; j < n; ++j) {
+            if (expired()) { timeout = true; break; }
+            gain[i][j] = gain[j][i] = calc(i, j);
+        }
+    while (!timeout && !expired()) {
+        int best = 0;
+        size_t bi = 0, bj = 0;
+        for (size_t i = 0; i < n; ++i) {
+            if (!alive[i]) continue;
+            for (size_t j = i + 1; j < n; ++j)
+                if (alive[j] && gain[i][j] > best) { best = gain[i][j]; bi = i; bj = j; }
+        }
         if (best == 0) break;
-        v[bi] = bc;
-        v.erase(v.begin() + bj);
+        Cluster c;
+        if (bestOverlay(I, v[bi], v[bj], maxW, maxH, c, rng) == 0) { gain[bi][bj] = gain[bj][bi] = 0; continue; }
+        v[bi] = c;
+        alive[bj] = 0;
+        for (size_t k = 0; k < n; ++k) {                 // only the merged cluster's row changes
+            if (!alive[k] || k == bi) continue;
+            if (expired()) { timeout = true; break; }
+            gain[bi][k] = gain[k][bi] = calc(bi, k);
+        }
     }
-    for (auto& c : v) c.pts = normalized(c.pts);
-    return v;
+    vector<Cluster> out;
+    for (size_t i = 0; i < n; ++i) if (alive[i]) { v[i].pts = normalized(v[i].pts); out.push_back(v[i]); }
+    return out;
 }

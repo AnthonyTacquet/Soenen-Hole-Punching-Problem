@@ -49,6 +49,8 @@ add_executable(Soenen_Hole_Punching_Problem
         code/src/layout.h
 )
 
+target_compile_definitions(Soenen_Hole_Punching_Problem PRIVATE USE_GUROBI)
+
 # Link dependencies
 target_link_libraries(Soenen_Hole_Punching_Problem PRIVATE
         nlohmann_json::nlohmann_json

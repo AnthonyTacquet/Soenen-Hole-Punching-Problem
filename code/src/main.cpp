@@ -2,12 +2,13 @@
 // stroke sequencing (heuristic inside the search, MILP for the final answer).
 //
 // usage: hole_punching <instance.json> [-o out.json] [--time minutes] [--threads n]
-//                      [--starts n] [--seed s] [--ip-time sec] [--no-ip]
+//                      [--starts n] [--seed s] [--ip-time sec(total)] [--no-ip]
 #include <atomic>
 #include <chrono>
 #include <climits>
 #include <algorithm>
 #include <cstdlib>
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <mutex>
@@ -27,7 +28,15 @@ struct Result {
     Eval e;
 };
 
+// One start. `minutes` is a HARD budget for the whole start (every phase respects its deadline):
+// patterns+merge <= 25%, annealing until 85%, polish until 100%.
 Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
+    const auto T0 = chrono::steady_clock::now();
+    const auto ms = [&](double frac) { return T0 + chrono::milliseconds((long)(minutes * 60000 * frac)); };
+    auto lap = [&](const char* what) {
+        if (getenv("HPP_VERBOSE"))
+            fprintf(stderr, "    [start %d] %-8s t=%.1fs\n", id, what, chrono::duration<double>(chrono::steady_clock::now() - T0).count());
+    };
     mt19937 rng(seed + 7919u * (unsigned)id);
     // 1. patterns from the beams (different anchoring per start), 2. merge into compact patterns
     vector<Cluster> pool;
@@ -37,16 +46,18 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
         pool.insert(pool.end(), v.begin(), v.end());
     }
     pool = dedupePatterns(pool);
-    pool = mergePatterns(I, pool, rng);
+    lap("extract");
+    pool = mergePatterns(I, pool, rng, ms(0.25));
+    lap("merge");
     // 3. place the patterns in the holders, 4. local search
     Items items = placeClusters(I, pool, (id / 3) % 3, rng);
     repairCoverage(I, items, rng);
+    lap("place");
     Result r;
-    auto deadline = chrono::steady_clock::now() + chrono::milliseconds((long)(minutes * 60000));
-    r.items = anneal(I, items, deadline, rng, r.e);
-    // deterministic polish (at most the same budget again, normally ends much earlier)
-    auto pdl = chrono::steady_clock::now() + chrono::milliseconds((long)(minutes * 60000));
-    r.items = polish(I, r.items, pdl, r.e);
+    r.items = anneal(I, items, ms(0.85), rng, r.e);
+    lap("anneal");
+    r.items = polish(I, r.items, ms(1.0), r.e);
+    lap("polish");
     return r;
 }
 
@@ -72,11 +83,11 @@ json strokeJson(const Instance& I, const BeamSchedule& s) {
 int main(int argc, char** argv) {
     if (argc < 2) {
         cerr << "usage: " << argv[0] << " <instance.json> [-o out.json] [--time minutes] [--threads n] "
-                "[--starts n] [--seed s] [--ip-time sec] [--no-ip]\n";
+                "[--starts n] [--seed s] [--ip-time sec(total)] [--no-ip]\n";
         return 1;
     }
     string inPath = argv[1], outPath = "solution.json";
-    double minutes = 20, ipTime = 30;   // --time in minutes, --ip-time in seconds
+    double minutes = 20, ipTime = 60;   // --time in minutes (layout search), --ip-time in seconds (TOTAL for all MILP solves)
     int threads = max(1u, thread::hardware_concurrency()), starts = 0;
     unsigned seed = 12345;
     bool useIP = true;
@@ -131,6 +142,10 @@ int main(int argc, char** argv) {
     vector<BeamSchedule> bestSched;
     ll bestTotal = LLONG_MAX;
     int polish = useIP ? min(starts, max(1, threads)) : 1;
+#ifdef USE_GUROBI
+    const auto ipDeadline = chrono::steady_clock::now() + chrono::milliseconds((long)(ipTime * 1000));
+    int ipCallsLeft = polish * (int)I.beams.size();
+#endif
     for (int r = 0; r < polish; ++r) {
         const Result& res = results[order[r]];
         Layout Ly = toLayout(I, res.items);
@@ -144,8 +159,13 @@ int main(int argc, char** argv) {
             if (!s.feasible) { ok = false; break; }
 #ifdef USE_GUROBI
             if (useIP) {
-                BeamSchedule ip = scheduleIP(I, b, Ly, s, ipTime, 1, 1);
-                if (ip.feasible && ip.cycle < s.cycle) s = ip;
+                double left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
+                double tl = left / max(1, ipCallsLeft);            // fair share of what is left
+                --ipCallsLeft;
+                if (tl >= 0.2) {
+                    BeamSchedule ip = scheduleIP(I, b, Ly, s, tl, 1, 1);
+                    if (ip.feasible && ip.cycle < s.cycle) s = ip;
+                }
             }
 #endif
             if (!validateSchedule(I, b, Ly, s, &why)) { cerr << "invalid schedule: " << why << "\n"; ok = false; break; }

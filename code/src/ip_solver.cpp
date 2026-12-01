@@ -60,6 +60,7 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& Ly, cons
     int S = N;
     if (warm.feasible) S = min<int>(N, (int)warm.stops.size() + extraSlots);
     const int E = (int)pairs.size();
+    if ((ll)E * S > 150000) return R;      // model too large for the time limit: keep the heuristic
 
     try {
         GRBEnv env(true);

@@ -126,6 +126,10 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
     auto pick = [&](const Cand& c, const vector<char>& taken, int firstHole, vector<pair<int, int>>& out) {
         out.clear();
         ll budget = I.presses[c.press].maxForce, used = 0;
+        auto punchFree = [&](int p) {
+            for (auto& o : out) if (o.second == p) return false;
+            return true;
+        };
         if (firstHole >= 0) {
             for (auto& pr : c.hp)
                 if (pr.first == firstHole) {
@@ -136,7 +140,7 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
         }
         for (auto& pr : c.hp) {
             int h = pr.first;
-            if (h == firstHole || cov[h] || taken[h]) continue;
+            if (h == firstHole || cov[h] || taken[h] || !punchFree(pr.second)) continue;
             if (used + f[h] <= budget) { out.push_back(pr); used += f[h]; }
         }
     };

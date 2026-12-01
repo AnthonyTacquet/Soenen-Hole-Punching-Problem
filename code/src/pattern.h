@@ -10,9 +10,12 @@
 #ifndef HPP_PATTERN_H
 #define HPP_PATTERN_H
 
+#include <chrono>
 #include <random>
 
 #include "layout.h"
+
+typedef std::chrono::steady_clock::time_point TimePoint;
 
 struct Cluster {
     std::vector<Pt> pts;   // punches, arbitrary translation (only relative positions matter)
@@ -28,6 +31,7 @@ std::vector<Cluster> dedupePatterns(const std::vector<Cluster>& v);
 
 // greedy agglomerative merging; keeps merging the pair with the largest number of
 // coinciding holes while that number is > 0 and the result keeps the clearance g.
-std::vector<Cluster> mergePatterns(const Instance& I, std::vector<Cluster> v, std::mt19937& rng);
+// Stops early (keeping the merges done so far) when the deadline passes.
+std::vector<Cluster> mergePatterns(const Instance& I, std::vector<Cluster> v, std::mt19937& rng, TimePoint deadline);
 
 #endif

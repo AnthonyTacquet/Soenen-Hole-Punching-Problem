@@ -29,8 +29,6 @@ Items placeClusters(const Instance& I, std::vector<Cluster> clusters, int mode, 
 // Make sure every hole of every beam can be punched by at least one punch.
 void repairCoverage(const Instance& I, Items& items, std::mt19937& rng);
 
-typedef std::chrono::steady_clock::time_point TimePoint;
-
 // Simulated annealing over insert / remove / swap / shift / move-group / clone moves.
 // The objective is the sum of the heuristic cycle times (+ big penalty per unreachable hole).
 Items anneal(const Instance& I, Items start, TimePoint deadline, std::mt19937& rng, Eval& bestEval);

@@ -297,6 +297,7 @@ Items polish(const Instance& I, Items cur, TimePoint deadline, Eval& curE) {
                         for (int to = 0; to < P; ++to) {
                             if (!fitsAt(I, cur, to, x, y, bm.holes[h2].d)) continue;
                             if (!tried.insert({x, y, bm.holes[h2].d, to}).second) continue;
+                            if (chrono::steady_clock::now() >= deadline) goto timeUp;
                             Items n = cur;
                             n.push_back({x, y, bm.holes[h2].d, to, b.group});
                             Eval e = evaluateLayout(I, toLayout(I, n));
@@ -305,6 +306,8 @@ Items polish(const Instance& I, Items cur, TimePoint deadline, Eval& curE) {
                     }
                 }
         }
+        timeUp:
+        if (chrono::steady_clock::now() >= deadline) break;
         if (!bestN.empty()) { cur = bestN; curE = bestE; improved = true; continue; }
         // (2) removals that do not hurt
         for (size_t i = 0; i < cur.size() && chrono::steady_clock::now() < deadline; ) {

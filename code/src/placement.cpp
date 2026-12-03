@@ -28,12 +28,18 @@ static inline int rnd(mt19937& rng, int lo, int hi) {            // inclusive
 
 static bool fitsAt(const Instance& I, const Items& items, int holder, int x, int y, int d) {
     const PressSpec& ps = I.presses[holder];
-    if (!punchInsideHolder(ps, x, y, d)) return false;
+    if (!punchInsideHolder(ps, x, y, d))
+        return false;
     const ll g2 = (ll)I.g * I.g;
     for (const Item& o : items) {
-        if (o.holder != holder) continue;
-        ll dx = o.x - x, dy = o.y - y;
-        if (dx * dx + dy * dy < g2) return false;
+        if (o.holder != holder)
+            continue;
+
+        // Check if interpunchclearence is not violated
+        ll dx = o.x - x;
+        ll dy = o.y - y;
+        if (dx * dx + dy * dy < g2)
+            return false;
     }
     return true;
 }
@@ -44,10 +50,13 @@ static bool findOffset(const Instance& I, const Items& items, int holder, const 
     int txlo = INT_MIN, txhi = INT_MAX, tylo = INT_MIN, tyhi = INT_MAX;
     for (auto& p : pts) {                               // every punch circle must stay inside the holder
         int r = (p.d + 1) / 2;
-        txlo = max(txlo, r - p.x);          txhi = min(txhi, ps.W - r - p.x);
-        tylo = max(tylo, -(ps.H - p.d) / 2 - p.y); tyhi = min(tyhi, (ps.H - p.d) / 2 - p.y);
+        txlo = max(txlo, r - p.x);
+        txhi = min(txhi, ps.W - r - p.x);
+        tylo = max(tylo, -(ps.H - p.d) / 2 - p.y);
+        tyhi = min(tyhi, (ps.H - p.d) / 2 - p.y);
     }
-    if (txlo > txhi || tylo > tyhi) return false;
+    if (txlo > txhi || tylo > tyhi)
+        return false;
     int nx = (txhi - txlo) / step + 1, ny = (tyhi - tylo) / step + 1;
     int phase = (int)(rng() % (unsigned)ny);
     for (int ix = 0; ix < nx; ++ix) {                 // left-most first -> compact packing
@@ -80,12 +89,16 @@ Items placeClusters(const Instance& I, vector<Cluster> clusters, int mode, mt199
         Cluster c = q.front();
         q.pop_front();
         vector<int> order;
+        // Determines which holder is emptier than the other (mode = 2)
         if (mode == 2) {
             vector<int> cnt(P, 0);
-            for (auto& it : items) ++cnt[it.holder];
-            for (int i = 0; i < P; ++i) order.push_back(i);
+            for (auto& it : items)
+                ++cnt[it.holder];
+            for (int i = 0; i < P; ++i)
+                order.push_back(i);
             sort(order.begin(), order.end(), [&](int a, int b) { return cnt[a] < cnt[b]; });
         } else {
+            // Otherwise alternate between holders
             for (int i = 0; i < P; ++i) order.push_back((counter + i) % P);
         }
         ++counter;
@@ -94,14 +107,21 @@ Items placeClusters(const Instance& I, vector<Cluster> clusters, int mode, mt199
             int tx, ty;
             if (findOffset(I, items, h, c.pts, step, rng, tx, ty)) {
                 int gid = nextGroup++;
-                for (auto& p : c.pts) items.push_back({p.x + tx, p.y + ty, p.d, h, gid});
+                for (auto& p : c.pts)
+                    items.push_back({p.x + tx, p.y + ty, p.d, h, gid});
                 placedAny = true;
-                if (mode != 1) break;               // mode 1 clones the cluster on every holder
+                if (mode != 1)
+                    break;               // mode 1 clones the cluster on every holder
             }
         }
         if (!placedAny && c.pts.size() > 1) {       // split along the longer dimension
             int x0 = INT_MAX, x1 = INT_MIN, y0 = INT_MAX, y1 = INT_MIN;
-            for (auto& p : c.pts) { x0 = min(x0, p.x); x1 = max(x1, p.x); y0 = min(y0, p.y); y1 = max(y1, p.y); }
+            for (auto& p : c.pts) {
+                x0 = min(x0, p.x);
+                x1 = max(x1, p.x);
+                y0 = min(y0, p.y);
+                y1 = max(y1, p.y);
+            }
             bool byX = (x1 - x0) >= (y1 - y0);
             sort(c.pts.begin(), c.pts.end(), [&](const Pt& a, const Pt& b) { return byX ? a.x < b.x : a.y < b.y; });
             size_t half = c.pts.size() / 2;
@@ -118,38 +138,59 @@ Items placeClusters(const Instance& I, vector<Cluster> clusters, int mode, mt199
 
 void repairCoverage(const Instance& I, Items& items, mt19937& rng) {
     const int P = (int)I.presses.size();
-    for (int attempt = 0; attempt < 500; ++attempt) {
+    for (int attempt = 0; attempt < ATTEMPTS; ++attempt) {
         Layout L = toLayout(I, items);
         const HoleSpec* missing = nullptr;
+        // Check if all holes in beam are reachable by current layout
         for (const Beam& b : I.beams) {
-            for (const HoleSpec& h : b.holes)
-                if (!holeReachable(I, h, L)) { missing = &h; break; }
+            for (const HoleSpec& h : b.holes) {
+                if (!holeReachable(I, h, L)) {
+                    missing = &h;
+                    break;
+                }
+            }
             if (missing) break;
         }
-        if (!missing) return;
+        if (!missing) return; // If there are no infeasible holes, no repair needed
         bool placed = false;
-        for (int t = 0; t < 300 && !placed; ++t) {
+
+        // Try random positions to place the new punch
+        for (int t = 0; t < ITER_PLACEMENTS && !placed; ++t) {
             int h = rnd(rng, 0, P - 1);
             const PressSpec& ps = I.presses[h];
             int hy = (ps.H - missing->d) / 2;
-            int ylo = max(-hy, missing->y - ps.dy / 2), yhi = min(hy, missing->y + ps.dy / 2);
-            if (ylo > yhi || ps.W < missing->d) continue;
-            int x = rnd(rng, (missing->d + 1) / 2, ps.W - (missing->d + 1) / 2), y = rnd(rng, ylo, yhi);
+            int ylo = max(-hy, missing->y - ps.dy / 2); // Lower bound of y of new punch position
+            int yhi = min(hy, missing->y + ps.dy / 2); // Upper bound of y of new punch position
+
+            if (ylo > yhi || ps.W < missing->d)
+                continue;
+
+            // Choose random new position for where to place the new punch
+            int x = rnd(rng, (missing->d + 1) / 2, ps.W - (missing->d + 1) / 2);
+            int y = rnd(rng, ylo, yhi);
+
             if (fitsAt(I, items, h, x, y, missing->d)) {
-                int gid = 1 + (items.empty() ? 0 : max_element(items.begin(), items.end(),
+                int largest_gid = (items.empty() ? 0 : max_element(items.begin(), items.end(),
                               [](const Item& a, const Item& b) { return a.group < b.group; })->group);
+                int gid = 1 + largest_gid;
                 items.push_back({x, y, missing->d, h, gid});
                 placed = true;
             }
         }
-        if (!placed && !items.empty()) {            // free space: drop a punch whose diameter occurs more than once
+        // free space: drop a punch whose diameter occurs more than once, only if not possible to place a punch before
+        if (!placed && !items.empty()) {
             vector<int> cand;
             for (size_t i = 0; i < items.size(); ++i) {
                 int same = 0;
-                for (auto& o : items) if (o.d == items[i].d) ++same;
-                if (same > 1) cand.push_back((int)i);
+                for (auto& o : items)
+                    if (o.d == items[i].d)
+                        ++same;
+                if (same > 1)
+                    cand.push_back((int)i);
             }
-            if (cand.empty()) return;               // cannot repair
+            // cannot repair
+            if (cand.empty())
+                return;
             items.erase(items.begin() + cand[rnd(rng, 0, (int)cand.size() - 1)]);
         }
     }
@@ -162,73 +203,147 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
     const int P = (int)I.presses.size();
     n = cur;
     int r = rnd(rng, 0, 99);
-    const PressSpec& any = I.presses[rnd(rng, 0, P - 1)];
-    const Beam& bm = I.beams[rnd(rng, 0, (int)I.beams.size() - 1)];
-    if (r < 22 && !n.empty()) {                                        // shift a whole group
-        int gid = n[rnd(rng, 0, (int)n.size() - 1)].group;
-        int dx = rnd(rng, -any.W / 4, any.W / 4), dy = rnd(rng, -any.H / 4, any.H / 4);
-        for (auto& it : n) if (it.group == gid) { it.x += dx; it.y += dy; }
-    } else if (r < 28 && !n.empty()) {                                 // shift everything on one holder
+    const PressSpec& any = I.presses[rnd(rng, 0, P - 1)]; // Random press
+    const Beam& bm = I.beams[rnd(rng, 0, (int)I.beams.size() - 1)]; // Random beam
+
+    // Random operation: shift group, shift everything one holder, ...
+    if (r < 22 && !n.empty()) {
+        // shift a whole group
+        int gid = n[rnd(rng, 0, (int)n.size() - 1)].group; // Group id of random item
+        int dx = rnd(rng, -any.W / 4, any.W / 4);
+        int dy = rnd(rng, -any.H / 4, any.H / 4);
+
+        // Shifting all items in this group
+        for (auto& it : n) {
+            if (it.group == gid) {
+                it.x += dx;
+                it.y += dy;
+            }
+        }
+    } else if (r < 28 && !n.empty()) {
+        // shift everything on one holder
         int h = rnd(rng, 0, P - 1);
-        int dx = rnd(rng, -any.W / 4, any.W / 4), dy = rnd(rng, -any.H / 4, any.H / 4);
-        for (auto& it : n) if (it.holder == h) { it.x += dx; it.y += dy; }
-    } else if (r < 36 && !n.empty()) {                                 // shift a single punch
+        int dx = rnd(rng, -any.W / 4, any.W / 4);
+        int dy = rnd(rng, -any.H / 4, any.H / 4);
+
+        // Shift all items on holder h
+        for (auto& it : n) {
+            if (it.holder == h) {
+                it.x += dx;
+                it.y += dy;
+            }
+        }
+    } else if (r < 36 && !n.empty()) {
+        // shift a single punch
         Item& it = n[rnd(rng, 0, (int)n.size() - 1)];
         it.x += rnd(rng, -any.W / 8, any.W / 8);
         it.y += rnd(rng, -any.H / 4, any.H / 4);
-    } else if (r < 44 && !n.empty()) {                                 // move group to another holder
+    } else if (r < 44 && !n.empty()) {
+        // move group to another holder
         int gid = n[rnd(rng, 0, (int)n.size() - 1)].group;
         int to = rnd(rng, 0, P - 1);
-        for (auto& it : n) if (it.group == gid) it.holder = to;
-    } else if (r < 52 && !n.empty()) {                                 // clone group on another holder
+
+        for (auto& it : n) {
+            if (it.group == gid)
+                it.holder = to;
+        }
+    } else if (r < 52 && !n.empty()) {
+        // clone group on another holder
         int gid = n[rnd(rng, 0, (int)n.size() - 1)].group;
         int to = rnd(rng, 0, P - 1);
         ++maxGroup;
         Items add;
-        for (auto& it : n) if (it.group == gid && it.holder != to) { Item c = it; c.holder = to; c.group = maxGroup; add.push_back(c); }
+
+        for (auto& it : n) {
+            if (it.group == gid && it.holder != to) {
+                Item c = it;
+                c.holder = to;
+                c.group = maxGroup;
+                add.push_back(c);
+            }
+        }
         n.insert(n.end(), add.begin(), add.end());
-    } else if (r < 72 && !n.empty()) {                                 // add punch aligned to an existing one
+    } else if (r < 72 && !n.empty()) {
+        // add punch aligned to an existing one
         const Item& b = n[rnd(rng, 0, (int)n.size() - 1)];
-        vector<int> same;
-        for (int h = 0; h < (int)bm.holes.size(); ++h) if (bm.holes[h].d == b.d) same.push_back(h);
-        if (same.empty() || bm.holes.size() < 2) return false;
-        int h1 = same[rnd(rng, 0, (int)same.size() - 1)], h2 = rnd(rng, 0, (int)bm.holes.size() - 1);
-        if (h1 == h2) return false;
+        vector<int> same; // Holes with similar diameters as b
+
+        for (int h = 0; h < (int)bm.holes.size(); ++h)
+            if (bm.holes[h].d == b.d)
+                same.push_back(h);
+
+        if (same.empty() || bm.holes.size() < 2)
+            return false;
+
+        int h1 = same[rnd(rng, 0, (int)same.size() - 1)];
+        int h2 = rnd(rng, 0, (int)bm.holes.size() - 1);
+
+        if (h1 == h2)
+            return false;
+
         int to = rnd(rng, 0, 3) == 0 ? rnd(rng, 0, P - 1) : b.holder;
-        n.push_back({b.x + bm.holes[h2].x - bm.holes[h1].x, b.y + bm.holes[h2].y - bm.holes[h1].y, bm.holes[h2].d, to, b.group});
-    } else if (r < 76) {                                               // add random punch
+        n.push_back({
+            b.x + bm.holes[h2].x - bm.holes[h1].x,
+            b.y + bm.holes[h2].y - bm.holes[h1].y,
+            bm.holes[h2].d, to, b.group
+        });
+    } else if (r < 76) {
+        // add random punch
         int h = rnd(rng, 0, P - 1);
         ++maxGroup;
         int d = diams[rnd(rng, 0, (int)diams.size() - 1)];
-        n.push_back({rnd(rng, (d + 1) / 2, max((d + 1) / 2, I.presses[h].W - (d + 1) / 2)),
-                     rnd(rng, -(I.presses[h].H - d) / 2, (I.presses[h].H - d) / 2), d, h, maxGroup});
-    } else if (r < 84 && !n.empty()) {                                 // remove punch
+        n.push_back({
+            rnd(rng, (d + 1) / 2, max((d + 1) / 2, I.presses[h].W - (d + 1) / 2)),
+            rnd(rng, -(I.presses[h].H - d) / 2, (I.presses[h].H - d) / 2),
+            d, h, maxGroup
+        });
+    } else if (r < 84 && !n.empty()) {
+        // remove punch
         n.erase(n.begin() + rnd(rng, 0, (int)n.size() - 1));
-    } else if (r < 94 && n.size() >= 2) {                              // re-align one punch to another
-        int ia = rnd(rng, 0, (int)n.size() - 1), ib = rnd(rng, 0, (int)n.size() - 1);
-        if (ia == ib || bm.holes.size() < 2) return false;
+    } else if (r < 94 && n.size() >= 2) {
+        // re-align one punch to another
+        int ia = rnd(rng, 0, (int)n.size() - 1);
+        int ib = rnd(rng, 0, (int)n.size() - 1);
+
+        if (ia == ib || bm.holes.size() < 2)
+            return false;
+
         vector<int> s1, s2;
         for (int h = 0; h < (int)bm.holes.size(); ++h) {
             if (bm.holes[h].d == n[ib].d) s1.push_back(h);
             if (bm.holes[h].d == n[ia].d) s2.push_back(h);
         }
-        if (s1.empty() || s2.empty()) return false;
-        int h1 = s1[rnd(rng, 0, (int)s1.size() - 1)], h2 = s2[rnd(rng, 0, (int)s2.size() - 1)];
-        if (h1 == h2) return false;
+        if (s1.empty() || s2.empty())
+            return false;
+
+        int h1 = s1[rnd(rng, 0, (int)s1.size() - 1)];
+        int h2 = s2[rnd(rng, 0, (int)s2.size() - 1)];
+
+        if (h1 == h2)
+            return false;
+
         n[ia].holder = n[ib].holder;
         n[ia].x = n[ib].x + bm.holes[h2].x - bm.holes[h1].x;
         n[ia].y = n[ib].y + bm.holes[h2].y - bm.holes[h1].y;
-    } else if (r < 97 && n.size() >= 2) {                              // swap two punches' diameters
-        int ia = rnd(rng, 0, (int)n.size() - 1), ib = rnd(rng, 0, (int)n.size() - 1);
-        if (n[ia].d == n[ib].d) return false;
+    } else if (r < 97 && n.size() >= 2) {
+        // swap two punches' diameters
+        int ia = rnd(rng, 0, (int)n.size() - 1);
+        int ib = rnd(rng, 0, (int)n.size() - 1);
+
+        if (n[ia].d == n[ib].d)
+            return false;
         swap(n[ia].d, n[ib].d);
-    } else if (!n.empty()) {                                           // split a group
+    } else if (!n.empty()) {
+        // split a group
         ++maxGroup;
         n[rnd(rng, 0, (int)n.size() - 1)].group = maxGroup;
-        return false;                                                  // layout unchanged, only bookkeeping
+        // layout unchanged, only bookkeeping
+        return false;
     } else {
         return false;
     }
+
+    // Validate that the move is possible
     return itemsValid(I, n);
 }
 
@@ -239,32 +354,47 @@ Items anneal(const Instance& I, Items cur, TimePoint deadline, mt19937& rng, Eva
     Items best = cur;
     bestEval = curE;
     const ll initCycle = curE.cycle;
-    if (I.beams.empty()) return best;
+    if (I.beams.empty())
+        return best;
 
     vector<int> diams;
-    for (auto& b : I.beams) for (auto& h : b.holes) if (find(diams.begin(), diams.end(), h.d) == diams.end()) diams.push_back(h.d);
+    for (auto& b : I.beams) {
+        for (auto& h : b.holes) {
+            // If diameter of a hole not in the diams list, add it
+            if (find(diams.begin(), diams.end(), h.d) == diams.end())
+                diams.push_back(h.d);
+        }
+    }
 
     auto t0 = chrono::steady_clock::now();
     double total = chrono::duration<double>(deadline - t0).count();
     double T0 = max(100.0, 0.02 * curE.cost());
+
     int maxGroup = 0;
-    for (auto& it : cur) maxGroup = max(maxGroup, it.group);
+    for (auto& it : cur)
+        maxGroup = max(maxGroup, it.group);
 
     long iters = 0, accepted = 0;
     Items n;
     while (chrono::steady_clock::now() < deadline) {
         double prog = total > 0 ? chrono::duration<double>(chrono::steady_clock::now() - t0).count() / total : 1.0;
         double T = T0 * (1.0 - prog) + 1.0;
-        if (!propose(I, cur, n, diams, maxGroup, rng)) continue;
+        if (!propose(I, cur, n, diams, maxGroup, rng))
+            continue;
 
         Eval e = evaluateLayout(I, toLayout(I, n));
         ++iters;
-        double delta = e.cost() - curE.cost();
+        double delta = e.cost() - curE.cost(); // Gravity of the worsening of a move
+        // Acceptance of worse moves is exp(-delta / T)
         if (delta <= 0 || exp(-delta / T) > (double)(rng() % 1000000) / 1000000.0) {
             cur = n;
             ++accepted;
             curE = e;
-            if (curE.cost() < bestEval.cost()) { best = cur; bestEval = curE; }
+            // Save instant if best score
+            if (curE.cost() < bestEval.cost()) {
+                best = cur;
+                bestEval = curE;
+            }
         }
     }
     if (getenv("HPP_VERBOSE"))

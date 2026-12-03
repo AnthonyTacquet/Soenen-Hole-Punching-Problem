@@ -132,17 +132,35 @@ static int bestOverlay(const Instance& I, const Cluster& A, const Cluster& B, in
             if (coin == 0 || coin < best) continue;
             bool ok = true;
             for (size_t i = 0; i < added.size() && ok; ++i) {
-                for (const Pt& e : A.pts) if (d2(e.x, e.y, added[i].x, added[i].y) < g2) { ok = false; break; }
-                for (size_t j = i + 1; j < added.size() && ok; ++j)
-                    if (d2(added[j].x, added[j].y, added[i].x, added[i].y) < g2) ok = false;
+                for (const Pt& e : A.pts) {
+                    if (d2(e.x, e.y, added[i].x, added[i].y) < g2) {
+                        ok = false;
+                        break;
+                    }
+                }
+                for (size_t j = i + 1; j < added.size() && ok; ++j) {
+                    if (d2(added[j].x, added[j].y, added[i].x, added[i].y) < g2)
+                        ok = false;
+                }
             }
             if (!ok) continue;
-            for (auto& s : added) uni.push_back(s);
+            for (auto& s : added)
+                uni.push_back(s);
             int x0 = INT_MAX, x1 = INT_MIN, y0 = INT_MAX, y1 = INT_MIN;
-            for (auto& p : uni) { x0 = min(x0, p.x); x1 = max(x1, p.x); y0 = min(y0, p.y); y1 = max(y1, p.y); }
-            if (x1 - x0 > maxW || y1 - y0 > maxH) continue;
-            if (coin > best) { best = coin; ties = 1; out.pts = uni; }
-            else if (coin == best && rng() % (++ties) == 0) out.pts = uni;
+            for (auto& p : uni) {
+                x0 = min(x0, p.x);
+                x1 = max(x1, p.x);
+                y0 = min(y0, p.y);
+                y1 = max(y1, p.y);
+            }
+            if (x1 - x0 > maxW || y1 - y0 > maxH) // Check if merge creates out of holder bounds punches
+                continue;
+            if (coin > best) {
+                best = coin; ties = 1;
+                out.pts = uni;
+            }
+            else if (coin == best && rng() % (++ties) == 0)
+                out.pts = uni;
         }
     }
     out.weight = A.weight + B.weight;
@@ -162,11 +180,12 @@ vector<Cluster> mergePatterns(const Instance& I, vector<Cluster> v, mt19937& rng
         return bestOverlay(I, v[i], v[j], maxW, maxH, c, rng);
     };
     bool timeout = false;
-    for (size_t i = 0; i < n && !timeout; ++i)
+    for (size_t i = 0; i < n && !timeout; ++i) {
         for (size_t j = i + 1; j < n; ++j) {
             if (expired()) { timeout = true; break; }
             gain[i][j] = gain[j][i] = calc(i, j);
         }
+    }
     while (!timeout && !expired()) {
         int best = 0;
         size_t bi = 0, bj = 0;
@@ -187,6 +206,11 @@ vector<Cluster> mergePatterns(const Instance& I, vector<Cluster> v, mt19937& rng
         }
     }
     vector<Cluster> out;
-    for (size_t i = 0; i < n; ++i) if (alive[i]) { v[i].pts = normalized(v[i].pts); out.push_back(v[i]); }
+    for (size_t i = 0; i < n; ++i){
+        if (alive[i]) {
+            v[i].pts = normalized(v[i].pts);
+            out.push_back(v[i]);
+        }
+    }
     return out;
 }

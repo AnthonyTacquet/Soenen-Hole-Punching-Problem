@@ -102,7 +102,7 @@ int main(int argc, char** argv) {
         else if (a == "--ip-time") ipTime = stod(next());
         else if (a == "--no-ip") useIP = false;
     }
-    if (starts <= 0) starts = max(threads, 6);
+    if (starts <= 0) starts = max(threads, 4);
 
     Instance I;
     try {

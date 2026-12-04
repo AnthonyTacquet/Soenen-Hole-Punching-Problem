@@ -1,8 +1,7 @@
 // Press-configuration optimisation: punch layout (patterns + local search) and
 // stroke sequencing (heuristic inside the search, MILP for the final answer).
 //
-// usage: hole_punching <instance.json> [-o out.json] [--time minutes] [--threads n]
-//                      [--starts n] [--seed s] [--ip-time sec(total)] [--no-ip]
+// usage: hole_punching <instance.json> <out.json> <minutes> <seed>
 #include <atomic>
 #include <chrono>
 #include <climits>
@@ -81,25 +80,24 @@ json strokeJson(const Instance& I, const BeamSchedule& s) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc < 2) {
-        cerr << "usage: " << argv[0] << " <instance.json> [-o out.json] [--time minutes] [--threads n] "
-                "[--starts n] [--seed s] [--ip-time sec(total)] [--no-ip]\n";
+    if (argc < 5) {
+        cerr << "usage: " << argv[0] << " <instance.json> <out.json> <minutes> <seed>\n";
         return 1;
     }
     const auto startTime = chrono::steady_clock::now();
     string inPath = argv[1];
     string outPath = argv[2];
-    int minutes = stoi(argv[3]);
+    double minutes = stod(argv[3]);      // TOTAL time budget (layout search + IP phase)
     unsigned seed = (unsigned) stoul(argv[4]);
 
-    double ipTime = 1; // TODO Change to minutes
+    double ipTime = 2; // minutes, wall-clock budget of the whole IP phase
     int threads = 4;
     bool useIP = true;
     int starts = threads; // 2 * threads;
 
     if (minutes - ipTime <= 0) {
         useIP = false;
-        cerr << "Disabled IP, too little solving time reserved for IP (time should be > 1)" << endl;
+        cerr << "Disabled IP, too little solving time reserved for IP (time should be > " << ipTime << " minutes)" << endl;
     }
 
     Instance I;
@@ -112,8 +110,13 @@ int main(int argc, char** argv) {
     cout << "instance " << I.name << ": " << I.beams.size() << " beams, " << I.presses.size() << " presses\n";
 
     // ---- multi-start: patterns -> merge -> place -> local search (each start in a worker thread)
+    // the IP phase (only when built with Gurobi) is reserved out of the total time
+    double reserve = 0;
+#ifdef USE_GUROBI
+    if (useIP) reserve = ipTime;
+#endif
     int rounds = (starts + threads - 1) / threads;
-    double perStart = minutes / rounds;
+    double perStart = (minutes - reserve) / rounds;
     vector<Result> results(starts);
     atomic<int> counter(0);
     mutex io;
@@ -137,72 +140,77 @@ int main(int argc, char** argv) {
     sort(order.begin(), order.end(), [&](int a, int b) { return results[a].e.cost() < results[b].e.cost(); });
 
     // ---- final scheduling of the best layouts (MILP when available)
+    const int nCand = useIP ? min(starts, max(1, threads)) : 1;
+    const int nBeams = (int)I.beams.size();
+    vector<Layout> lay(nCand);
+    vector<vector<BeamSchedule>> sched(nCand, vector<BeamSchedule>(nBeams));
+    vector<char> ok(nCand, 1);
+    string why;
+
+    // 1. layout check + heuristic schedule for every beam (cheap, sequential)
+    for (int c = 0; c < nCand; ++c) {
+        lay[c] = toLayout(I, results[order[c]].items);
+        if (!layoutValid(I, lay[c], &why)) { cerr << "layout invalid: " << why << "\n"; ok[c] = 0; continue; }
+        for (int b = 0; b < nBeams && ok[c]; ++b) {
+            sched[c][b] = scheduleHeuristic(I, I.beams[b], lay[c]);
+            if (!sched[c][b].feasible) ok[c] = 0;
+        }
+    }
+
+#ifdef USE_GUROBI
+    // 2. MILP per (candidate, beam) in parallel
+    if (useIP) {
+        const int nTasks = nCand * nBeams;
+        const double perTask = ipTime * 60.0 * threads / max(1, nTasks);
+        const auto ipDeadline = chrono::steady_clock::now() + chrono::milliseconds((long)(ipTime * 60000));
+        atomic<int> next(0);
+        vector<thread> workers;
+        for (int t = 0; t < threads; ++t)
+            workers.emplace_back([&]() {
+                while (true) {
+                    int task = next++;                      // candidate-major: best layout first
+                    if (task >= nTasks) break;
+                    int c = task / nBeams, b = task % nBeams;
+                    if (!ok[c]) continue;
+                    double left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
+                    double tl = min(perTask, left);
+                    if (tl < 0.2) continue;                 // budget used up: keep heuristic
+                    BeamSchedule ip = scheduleIP(I, I.beams[b], lay[c], sched[c][b], tl, 1, 1);
+                    if (ip.feasible && ip.cycle < sched[c][b].cycle) {
+                        lock_guard<mutex> lk(io);
+                        cerr << "  MILP improved candidate " << c << " beam " << b << ": "
+                             << sched[c][b].cycle << " -> " << ip.cycle << "\n";
+                        sched[c][b] = ip;                   // each task owns its own slot
+                    }
+                }
+            });
+        for (auto& w : workers) w.join();
+    }
+#endif
+
+    // 3. validate and pick the best candidate
     Layout bestLayout;
     vector<BeamSchedule> bestSched;
     ll bestTotal = LLONG_MAX;
-    int polish = useIP ? min(starts, max(1, threads)) : 1;
-#ifdef USE_GUROBI
-    const auto ipDeadline = chrono::steady_clock::now() + chrono::milliseconds((long)(ipTime * 60000));
-    int ipCallsLeft = polish * (int)I.beams.size();
-#endif
-    for (int r = 0; r < polish; ++r) {
-        const Result& res = results[order[r]];
-        Layout Ly = toLayout(I, res.items);
-        string why;
-
-        if (!layoutValid(I, Ly, &why)) {
-            cerr << "layout invalid: " << why << "\n";
-            continue;
-        }
-        vector<BeamSchedule> sched;
+    for (int c = 0; c < nCand; ++c) {
+        if (!ok[c]) continue;
         ll total = 0;
-        bool ok = true;
-
-        for (const Beam& b : I.beams) {
-            BeamSchedule s = scheduleHeuristic(I, b, Ly);
-            if (!s.feasible) {
-                ok = false;
+        for (int b = 0; b < nBeams && ok[c]; ++b) {
+            if (!validateSchedule(I, I.beams[b], lay[c], sched[c][b], &why)) {
+                cerr << "invalid schedule: " << why << "\n";
+                ok[c] = 0;
                 break;
             }
-#ifdef USE_GUROBI
-            if (useIP) {
-                double left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
-                double tl = left / max(1, ipCallsLeft);            // fair share of what is left
-                --ipCallsLeft;
-                if (tl >= 0.2) {
-                    BeamSchedule ip = scheduleIP(I, b, Ly, s, tl, 1, 1);
-                    if (ip.feasible && ip.cycle < s.cycle) {
-                        cout << "Found IP schedule that was better than heuristic" << endl;
-                        s = ip;
-                    }
-                }
-            }
-#endif
-            if (!validateSchedule(I, b, Ly, s, &why)) {
-                cerr << "invalid schedule: " << why << "\n"; ok = false;
-                break;
-            }
-            total += s.cycle;
-            sched.push_back(s);
+            total += sched[c][b].cycle;
         }
-        if (!ok)
-            continue;
-        cout << "  candidate " << r << ": total cycle " << total << "\n";
-        if (total < bestTotal) {
-            bestTotal = total;
-            bestLayout = Ly;
-            bestSched = sched;
-        }
+        if (!ok[c]) continue;
+        cerr << "  candidate " << c << ": total cycle " << total << "\n";
+        if (total < bestTotal) { bestTotal = total; bestLayout = lay[c]; bestSched = sched[c]; }
     }
     if (bestTotal == LLONG_MAX) {
         cerr << "no feasible solution found (some hole cannot be punched with any layout found)\n";
         return 2;
     }
-#ifndef USE_GUROBI
-    if (useIP)
-        cerr << "note: built without Gurobi (USE_GUROBI) - sequencing is heuristic\n";
-#endif
-
     // ---- output (format of toy2_example-output.json; punch x/y are holder-CENTRED in the output)
     json out;
     out["instance"] = I.name;

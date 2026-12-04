@@ -60,7 +60,10 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& Ly, cons
     int S = N;
     if (warm.feasible) S = min<int>(N, (int)warm.stops.size() + extraSlots);
     const int E = (int)pairs.size();
-    if ((ll)E * S > 150000) return R;      // model too large for the time limit: keep the heuristic
+    //if ((ll)E * S > 150000) {
+    //    cerr << "Model too large for the time limit, continue using the heuristic" << endl;
+    //    return R;      // model too large for the time limit: keep the heuristic
+    //}
 
     try {
         GRBEnv env(true);
@@ -162,6 +165,33 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& Ly, cons
         }
 
         m.optimize();
+
+        int status = m.get(GRB_IntAttr_Status);
+
+        switch (status) {
+            case GRB_OPTIMAL:
+                std::cout << "Optimal solution found\n";
+                break;
+            case GRB_INFEASIBLE:
+                std::cout << "Model is infeasible\n";
+                break;
+            case GRB_INF_OR_UNBD:
+                std::cout << "Model is infeasible or unbounded\n";
+                break;
+            case GRB_UNBOUNDED:
+                std::cout << "Model is unbounded\n";
+                break;
+            case GRB_TIME_LIMIT:
+                std::cout << "Time limit reached\n";
+                break;
+            case GRB_INTERRUPTED:
+                std::cout << "Optimization interrupted\n";
+                break;
+            default:
+                std::cout << "Optimization status: " << status << '\n';
+                break;
+        }
+
         if (m.get(GRB_IntAttr_SolCount) == 0) return R;
 
         // rebuild an exact integer schedule from the assignment
@@ -172,20 +202,29 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& Ly, cons
                 if (x[e][s].get(GRB_DoubleAttr_X) > 0.5) perPress[pairs[e].i].push_back(e);
             if (perPress.empty()) continue;
             ll lo = 0, hi = LLONG_MAX;
-            for (auto& kv : perPress)
-                for (int e : kv.second) { lo = max(lo, pairs[e].lo); hi = min(hi, pairs[e].hi); }
-            if (lo > hi) return R;
+            for (auto& kv : perPress) {
+                for (int e : kv.second) {
+                    lo = max(lo, pairs[e].lo);
+                    hi = min(hi, pairs[e].hi);
+                }
+            }
+
+            if (lo > hi)
+                return R;
             ll a = (ll)llround(q[s].get(GRB_DoubleAttr_X));
             a = max(lo, min(hi, a));
             Stop st;
             st.a = a;
+
             for (auto& kv : perPress) {
                 PressStroke ps;
                 ps.press = kv.first;
                 ps.oy = pairs[kv.second[0]].sy;
                 ps.ox = a - I.presses[kv.first].base + pairs[kv.second[0]].sx;
+
                 for (int e : kv.second) {
-                    if (pairs[e].sy != ps.oy || a - I.presses[kv.first].base + pairs[e].sx != ps.ox) return R;
+                    if (pairs[e].sy != ps.oy || a - I.presses[kv.first].base + pairs[e].sx != ps.ox)
+                        return R;
                     ps.hp.push_back({pairs[e].h, pairs[e].p});
                 }
                 st.strokes.push_back(ps);
@@ -194,7 +233,11 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& Ly, cons
         }
         R.stops = stops;
         string why;
-        if (!validateSchedule(I, B, Ly, R, &why)) { R.feasible = false; return R; }
+        if (!validateSchedule(I, B, Ly, R, &why)) {
+            R.feasible = false;
+            return R;
+        }
+
         return R;
     } catch (GRBException& ex) {
         return BeamSchedule();

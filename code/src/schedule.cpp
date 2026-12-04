@@ -9,7 +9,9 @@
 
 using namespace std;
 
-static inline ll labs_(ll v) { return v < 0 ? -v : v; }
+static inline ll labs_(ll v) {
+    return v < 0 ? -v : v;
+}
 
 ll computeTimes(const Instance& I, vector<Stop>& st) {
     const int P = (int)I.presses.size();
@@ -105,11 +107,17 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
     for (int h = 0; h < N; ++h) {
         f[h] = I.holeForce(B, B.holes[h].d);
         bool fits = false;
-        for (int c : holeCands[h]) if (f[h] <= I.presses[cands[c].press].maxForce) fits = true;
-        if (!fits) dl[h] = -1;
-        if (dl[h] < 0) ++R.unreachable;
+        for (int c : holeCands[h]) {
+            if (f[h] <= I.presses[cands[c].press].maxForce)
+                fits = true;
+        }
+        if (!fits)
+            dl[h] = -1;
+        if (dl[h] < 0)
+            ++R.unreachable;
     }
-    if (R.unreachable > 0) return R;
+    if (R.unreachable > 0)
+        return R;
 
     vector<char> cov(N, 0);
     int remaining = N;
@@ -122,12 +130,17 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
     vector<ll> lastEnd(P, 0), lox(P, 0), loy(P, 0);
     vector<char> has(P, 0);
 
+    // Start time of a stroke, a is beam position at stroke,
     auto startTime = [&](ll a, const vector<array<ll, 3>>& st) {
         ll S = 0;
-        if (!first) S = prevStart + tau + (ll)I.feedPace * (a - prevA);
+        if (!first)
+            S = prevStart + tau + (ll)I.feedPace * (a - prevA);
+
         for (auto& s : st) {
             int i = (int)s[0];
-            if (has[i]) S = max(S, lastEnd[i] + (ll)I.holderPace * max(labs_(s[1] - lox[i]), labs_(s[2] - loy[i])));
+            // S is either time it takes for beam to move, or time it takes to move a holder for a stroke
+            if (has[i]) // labs_ for absolute value of ll
+                S = max(S, lastEnd[i] + (ll)I.holderPace * max(labs_(s[1] - lox[i]), labs_(s[2] - loy[i])));
         }
         return S;
     };
@@ -135,29 +148,45 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
     auto pick = [&](const Cand& c, const vector<char>& taken, int firstHole, vector<pair<int, int>>& out) {
         out.clear();
         ll budget = I.presses[c.press].maxForce, used = 0;
+        // Check if punch is already used in this stroke or not
         auto punchFree = [&](int p) {
-            for (auto& o : out) if (o.second == p) return false;
+            for (auto& o : out) {
+                if (o.second == p)
+                    return false;
+            }
             return true;
         };
+
+        // Pick punches to add to the stroke
         if (firstHole >= 0) {
             for (auto& pr : c.hp)
                 if (pr.first == firstHole) {
-                    if (f[firstHole] <= budget) { out.push_back(pr); used += f[firstHole]; }
+                    if (f[firstHole] <= budget) {
+                        out.push_back(pr);
+                        used += f[firstHole];
+                    }
                     break;
                 }
-            if (out.empty()) return;
+
+            if (out.empty())
+                return;
         }
         for (auto& pr : c.hp) {
             int h = pr.first;
-            if (h == firstHole || cov[h] || taken[h] || !punchFree(pr.second)) continue;
-            if (used + f[h] <= budget) { out.push_back(pr); used += f[h]; }
+            if (h == firstHole || cov[h] || taken[h] || !punchFree(pr.second))
+                continue;
+            if (used + f[h] <= budget) {
+                out.push_back(pr);
+                used += f[h];
+            }
         }
     };
 
     while (remaining > 0) {
         int hstar = -1;
         for (int h = 0; h < N; ++h)
-            if (!cov[h] && (hstar < 0 || dl[h] < dl[hstar])) hstar = h;
+            if (!cov[h] && (hstar < 0 || dl[h] < dl[hstar]))
+                hstar = h;
 
         bool haveBest = false;
         double bestScore = -1;
@@ -168,35 +197,50 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
             for (int variant = 0; variant < 2; ++variant) {
                 const Cand& A = cands[ci];
                 ll lo = max(A.lo, aCur), hi = A.hi;
-                if (lo > hi) continue;
+                if (lo > hi)
+                    continue;
+
                 vector<char> taken(N, 0);
                 Option opt;
                 vector<pair<int, int>> sel;
                 pick(A, taken, hstar, sel);
-                if (sel.empty()) continue;
-                for (auto& pr : sel) taken[pr.first] = 1;
+
+                if (sel.empty())
+                    continue;
+
+                for (auto& pr : sel)
+                    taken[pr.first] = 1;
+
                 opt.parts.push_back({ci, sel});
                 opt.newCount = (int)sel.size();
                 if (variant == 1) {
                     for (int q = 0; q < P; ++q) {
-                        if (q == A.press) continue;
+                        if (q == A.press)
+                            continue;
                         int bc = -1;
                         vector<pair<int, int>> bsel, s2;
                         for (int cj : pressCands[q]) {
                             const Cand& C = cands[cj];
-                            if (max(lo, C.lo) > min(hi, C.hi)) continue;
+                            if (max(lo, C.lo) > min(hi, C.hi))
+                                continue;
                             pick(C, taken, -1, s2);
-                            if (s2.size() > bsel.size()) { bsel = s2; bc = cj; }
+                            if (s2.size() > bsel.size()) {
+                                bsel = s2;
+                                bc = cj;
+                            }
                         }
                         if (bc >= 0) {
                             lo = max(lo, cands[bc].lo);
                             hi = min(hi, cands[bc].hi);
-                            for (auto& pr : bsel) taken[pr.first] = 1;
+                            for (auto& pr : bsel)
+                                taken[pr.first] = 1;
+
                             opt.newCount += (int)bsel.size();
                             opt.parts.push_back({bc, bsel});
                         }
                     }
-                    if (opt.parts.size() == 1) continue;   // identical to variant 0
+                    if (opt.parts.size() == 1)
+                        continue;   // identical to variant 0
                 }
                 // no remaining hole may become unreachable by moving the beam to a = lo
                 ll dmin = LLONG_MAX;

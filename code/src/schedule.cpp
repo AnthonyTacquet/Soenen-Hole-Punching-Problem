@@ -99,22 +99,32 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
 
     vector<ll> dl(N, -1), f(N);
     vector<vector<int>> holeCands(N);
+
+    for (int h = 0; h < N; ++h)
+    {
+        f[h] = I.holeForce(B,B.holes[h].d);
+    }
+
     for (int c = 0; c < (int)cands.size(); ++c)
-        for (auto& pr : cands[c].hp) {
-            dl[pr.first] = max(dl[pr.first], cands[c].hi);
-            holeCands[pr.first].push_back(c);
+    {
+        const Cand& cand = cands[c];
+        const ll maxForce = I.presses[cand.press].maxForce;
+
+        for (auto& pr : cand.hp) {
+            const int h = pr.first;
+            if (f[h] > maxForce) continue;
+
+            dl[h] = max(dl[h], cand.hi);
+            holeCands[h].push_back(c);
         }
-    for (int h = 0; h < N; ++h) {
-        f[h] = I.holeForce(B, B.holes[h].d);
-        bool fits = false;
-        for (int c : holeCands[h]) {
-            if (f[h] <= I.presses[cands[c].press].maxForce)
-                fits = true;
-        }
-        if (!fits)
-            dl[h] = -1;
+    }
+
+    for (int h = 0; h < N; ++h)
+    {
         if (dl[h] < 0)
+        {
             ++R.unreachable;
+        }
     }
     if (R.unreachable > 0)
         return R;

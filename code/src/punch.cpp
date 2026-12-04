@@ -15,7 +15,7 @@ punch::punch(punch *p) {
     this->holder = p->holder;
 }
 
-int punch::set_x(int x) {
+void punch::set_x(int x) {
     this->x = x;
 }
 
@@ -23,7 +23,7 @@ int punch::get_x() {
     return x;
 }
 
-int punch::set_y(int y) {
+void punch::set_y(int y) {
     this->y = y;
 }
 
@@ -39,6 +39,6 @@ int punch::get_holder() {
     return holder;
 }
 
-int punch::set_holder(int holder) {
+void punch::set_holder(int holder) {
     this->holder = holder;
 }

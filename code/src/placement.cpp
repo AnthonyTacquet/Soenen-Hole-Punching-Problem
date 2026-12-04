@@ -21,7 +21,7 @@ bool itemsValid(const Instance& I, const Items& items) {
     return layoutValid(I, toLayout(I, items));
 }
 
-static inline int rnd(mt19937& rng, int lo, int hi) {            // inclusive
+static int rnd(mt19937& rng, int lo, int hi) {            // inclusive
     if (hi <= lo) return lo;
     return lo + (int)(rng() % (unsigned)(hi - lo + 1));
 }

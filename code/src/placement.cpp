@@ -398,7 +398,7 @@ Items anneal(const Instance& I, Items cur, TimePoint deadline, mt19937& rng, Eva
         }
     }
     if (getenv("HPP_VERBOSE"))
-        fprintf(stderr, "    anneal: %ld evals, %ld accepted, init %lld best %lld\n", iters, accepted, (long long)initCycle, (long long)bestEval.cycle);
+        fprintf(stdout, "\t\tanneal: %ld evals, %ld accepted, init %lld best %lld\n", iters, accepted, (long long)initCycle, (long long)bestEval.cycle);
     return best;
 }
 
@@ -408,44 +408,73 @@ Items polish(const Instance& I, Items cur, TimePoint deadline, Eval& curE) {
     const int P = (int)I.presses.size();
     curE = evaluateLayout(I, toLayout(I, cur));
     int maxGroup = 0;
-    for (auto& it : cur) maxGroup = max(maxGroup, it.group);
+    for (auto& it : cur)
+        maxGroup = max(maxGroup, it.group);
     bool improved = true;
+
     while (improved && chrono::steady_clock::now() < deadline) {
         improved = false;
-        // (1) best-improvement over aligned additions
+        // (1) best-improvement over aligned additions, adding punches
         Items bestN;
         Eval bestE = curE;
         set<array<int, 4>> tried;
         for (size_t bi = 0; bi < cur.size() && chrono::steady_clock::now() < deadline; ++bi) {
             const Item& b = cur[bi];
-            for (const Beam& bm : I.beams)
+            for (const Beam& bm : I.beams) {
                 for (int h1 = 0; h1 < (int)bm.holes.size(); ++h1) {
-                    if (bm.holes[h1].d != b.d) continue;
+                    if (bm.holes[h1].d != b.d)
+                        continue;
+
                     for (int h2 = 0; h2 < (int)bm.holes.size(); ++h2) {
-                        if (h1 == h2) continue;
-                        int x = b.x + bm.holes[h2].x - bm.holes[h1].x, y = b.y + bm.holes[h2].y - bm.holes[h1].y;
+                        if (h1 == h2)
+                            continue;
+
+                        int x = b.x + bm.holes[h2].x - bm.holes[h1].x;
+                        int y = b.y + bm.holes[h2].y - bm.holes[h1].y;
                         for (int to = 0; to < P; ++to) {
-                            if (!fitsAt(I, cur, to, x, y, bm.holes[h2].d)) continue;
-                            if (!tried.insert({x, y, bm.holes[h2].d, to}).second) continue;
-                            if (chrono::steady_clock::now() >= deadline) goto timeUp;
+                            if (!fitsAt(I, cur, to, x, y, bm.holes[h2].d))
+                                continue;
+                            if (!tried.insert({x, y, bm.holes[h2].d, to}).second) // Check if key already in set
+                                continue;
+                            if (chrono::steady_clock::now() >= deadline)
+                                goto timeUp;
+
                             Items n = cur;
                             n.push_back({x, y, bm.holes[h2].d, to, b.group});
                             Eval e = evaluateLayout(I, toLayout(I, n));
-                            if (e.cost() < bestE.cost()) { bestE = e; bestN = n; }
+
+                            if (e.cost() < bestE.cost()) {
+                                bestE = e;
+                                bestN = n;
+                            }
                         }
                     }
                 }
+            }
         }
         timeUp:
-        if (chrono::steady_clock::now() >= deadline) break;
-        if (!bestN.empty()) { cur = bestN; curE = bestE; improved = true; continue; }
+        if (chrono::steady_clock::now() >= deadline)
+            break;
+        if (!bestN.empty()) {
+            cur = bestN;
+            curE = bestE;
+            improved = true;
+            continue;
+        }
         // (2) removals that do not hurt
         for (size_t i = 0; i < cur.size() && chrono::steady_clock::now() < deadline; ) {
             Items n = cur;
             n.erase(n.begin() + i);
             Eval e = evaluateLayout(I, toLayout(I, n));
-            if (e.cost() <= curE.cost()) { cur = n; curE = e; improved = true; }
-            else ++i;
+
+            if (e.cost() <= curE.cost()) {
+                cur = n;
+                curE = e;
+                improved = true;
+                // do not advance ++i now holds another punch
+            } else {
+                ++i;
+            }
         }
     }
     return cur;

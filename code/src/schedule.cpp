@@ -65,22 +65,31 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
     vector<vector<int>> pressCands(P);
     for (int i = 0; i < P; ++i) {
         const PressSpec& ps = I.presses[i];
+        // offset x and y of punch with regard to hole, mapped to a vector of hole and punch ids
         map<pair<int, int>, vector<pair<int, int>>> grp;
         for (int h = 0; h < N; ++h) {
             const HoleSpec& ho = B.holes[h];
             for (int p = 0; p < (int)Ly.p[i].size(); ++p) {
-                const Pt& pt = Ly.p[i][p];
-                if (pt.d != ho.d) continue;
-                int sx = ho.x - pt.x, sy = ho.y - pt.y;
-                if (2 * abs(sy) > ps.dy) continue;
+                const Pt& pt = Ly.p[i][p]; // Punch p in press i
+                if (pt.d != ho.d)
+                    continue;
+
+                int sx = ho.x - pt.x;
+                int sy = ho.y - pt.y;
+                if (2 * abs(sy) > ps.dy)
+                    continue;
                 grp[{sx, sy}].push_back({h, p});
             }
         }
         for (auto& kv : grp) {
-            ll lo = (ll)ps.base - kv.first.first - ps.dx / 2;
-            ll hi = (ll)ps.base - kv.first.first + ps.dx / 2;
-            if (lo < 0) lo = 0;
-            if (hi < lo) continue;
+            ll lo = (ll)ps.base - kv.first.first - ps.dx / 2; // Minimum position of the beam?
+            ll hi = (ll)ps.base - kv.first.first + ps.dx / 2; // Maximum position of the beam?
+
+            if (lo < 0)
+                lo = 0;
+            if (hi < lo)
+                continue;
+
             pressCands[i].push_back((int)cands.size());
             cands.push_back({i, kv.first.first, kv.first.second, lo, hi, kv.second});
         }

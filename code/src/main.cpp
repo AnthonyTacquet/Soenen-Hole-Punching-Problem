@@ -35,7 +35,7 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     const auto ms = [&](double frac) { return T0 + chrono::milliseconds((long)(minutes * 60000 * frac)); };
     auto lap = [&](const char* what) {
         if (getenv("HPP_VERBOSE"))
-            fprintf(stderr, "    [start %d] %-8s t=%.1fs\n", id, what, chrono::duration<double>(chrono::steady_clock::now() - T0).count());
+            fprintf(stdout, "\t=> [start %d] %-8s t=%.1fs\n", id, what, chrono::duration<double>(chrono::steady_clock::now() - T0).count());
     };
     mt19937 rng(seed + 7919u * (unsigned)id);
     // 1. patterns from the beams (different anchoring per start), 2. merge into compact patterns
@@ -86,23 +86,21 @@ int main(int argc, char** argv) {
                 "[--starts n] [--seed s] [--ip-time sec(total)] [--no-ip]\n";
         return 1;
     }
-    string inPath = argv[1], outPath = "solution.json";
-    double minutes = 20, ipTime = 60;   // --time in minutes (layout search), --ip-time in seconds (TOTAL for all MILP solves)
-    int threads = max(1u, thread::hardware_concurrency()), starts = 0;
-    unsigned seed = 12345;
+    const auto startTime = chrono::steady_clock::now();
+    string inPath = argv[1];
+    string outPath = argv[2];
+    int minutes = stoi(argv[3]);
+    unsigned seed = (unsigned) stoul(argv[4]);
+
+    double ipTime = 1; // TODO Change to minutes
+    int threads = 4;
     bool useIP = true;
-    for (int i = 2; i < argc; ++i) {
-        string a = argv[i];
-        auto next = [&]() { return string(i + 1 < argc ? argv[++i] : "0"); };
-        if (a == "-o") outPath = next();
-        else if (a == "--time") minutes = stod(next());
-        else if (a == "--threads") threads = stoi(next());
-        else if (a == "--starts") starts = stoi(next());
-        else if (a == "--seed") seed = (unsigned)stoul(next());
-        else if (a == "--ip-time") ipTime = stod(next());
-        else if (a == "--no-ip") useIP = false;
+    int starts = threads; // 2 * threads;
+
+    if (minutes - ipTime <= 0) {
+        useIP = false;
+        cerr << "Disabled IP, too little solving time reserved for IP (time should be > 1)" << endl;
     }
-    if (starts <= 0) starts = max(threads, 4);
 
     Instance I;
     try {
@@ -111,7 +109,7 @@ int main(int argc, char** argv) {
         cerr << "error: " << ex.what() << "\n";
         return 1;
     }
-    cerr << "instance " << I.name << ": " << I.beams.size() << " beams, " << I.presses.size() << " presses\n";
+    cout << "instance " << I.name << ": " << I.beams.size() << " beams, " << I.presses.size() << " presses\n";
 
     // ---- multi-start: patterns -> merge -> place -> local search (each start in a worker thread)
     int rounds = (starts + threads - 1) / threads;
@@ -127,14 +125,15 @@ int main(int argc, char** argv) {
                 if (id >= starts) break;
                 results[id] = runStart(I, id, seed, perStart);
                 lock_guard<mutex> lk(io);
-                cerr << "  start " << id << ": cycle " << results[id].e.cycle << " (unreachable "
+                cout << "=> start " << id << ": cycle " << results[id].e.cycle << " (unreachable "
                      << results[id].e.unreachable << "), " << results[id].items.size() << " punches\n";
             }
         });
     for (auto& th : pool) th.join();
 
     vector<int> order(starts);
-    for (int i = 0; i < starts; ++i) order[i] = i;
+    for (int i = 0; i < starts; ++i)
+        order[i] = i;
     sort(order.begin(), order.end(), [&](int a, int b) { return results[a].e.cost() < results[b].e.cost(); });
 
     // ---- final scheduling of the best layouts (MILP when available)
@@ -143,20 +142,28 @@ int main(int argc, char** argv) {
     ll bestTotal = LLONG_MAX;
     int polish = useIP ? min(starts, max(1, threads)) : 1;
 #ifdef USE_GUROBI
-    const auto ipDeadline = chrono::steady_clock::now() + chrono::milliseconds((long)(ipTime * 1000));
+    const auto ipDeadline = chrono::steady_clock::now() + chrono::milliseconds((long)(ipTime * 60000));
     int ipCallsLeft = polish * (int)I.beams.size();
 #endif
     for (int r = 0; r < polish; ++r) {
         const Result& res = results[order[r]];
         Layout Ly = toLayout(I, res.items);
         string why;
-        if (!layoutValid(I, Ly, &why)) { cerr << "layout invalid: " << why << "\n"; continue; }
+
+        if (!layoutValid(I, Ly, &why)) {
+            cerr << "layout invalid: " << why << "\n";
+            continue;
+        }
         vector<BeamSchedule> sched;
         ll total = 0;
         bool ok = true;
+
         for (const Beam& b : I.beams) {
             BeamSchedule s = scheduleHeuristic(I, b, Ly);
-            if (!s.feasible) { ok = false; break; }
+            if (!s.feasible) {
+                ok = false;
+                break;
+            }
 #ifdef USE_GUROBI
             if (useIP) {
                 double left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
@@ -164,24 +171,36 @@ int main(int argc, char** argv) {
                 --ipCallsLeft;
                 if (tl >= 0.2) {
                     BeamSchedule ip = scheduleIP(I, b, Ly, s, tl, 1, 1);
-                    if (ip.feasible && ip.cycle < s.cycle) s = ip;
+                    if (ip.feasible && ip.cycle < s.cycle) {
+                        cout << "Found IP schedule that was better than heuristic" << endl;
+                        s = ip;
+                    }
                 }
             }
 #endif
-            if (!validateSchedule(I, b, Ly, s, &why)) { cerr << "invalid schedule: " << why << "\n"; ok = false; break; }
+            if (!validateSchedule(I, b, Ly, s, &why)) {
+                cerr << "invalid schedule: " << why << "\n"; ok = false;
+                break;
+            }
             total += s.cycle;
             sched.push_back(s);
         }
-        if (!ok) continue;
-        cerr << "  candidate " << r << ": total cycle " << total << "\n";
-        if (total < bestTotal) { bestTotal = total; bestLayout = Ly; bestSched = sched; }
+        if (!ok)
+            continue;
+        cout << "  candidate " << r << ": total cycle " << total << "\n";
+        if (total < bestTotal) {
+            bestTotal = total;
+            bestLayout = Ly;
+            bestSched = sched;
+        }
     }
     if (bestTotal == LLONG_MAX) {
         cerr << "no feasible solution found (some hole cannot be punched with any layout found)\n";
         return 2;
     }
 #ifndef USE_GUROBI
-    if (useIP) cerr << "note: built without Gurobi (USE_GUROBI) - sequencing is heuristic\n";
+    if (useIP)
+        cerr << "note: built without Gurobi (USE_GUROBI) - sequencing is heuristic\n";
 #endif
 
     // ---- output (format of toy2_example-output.json; punch x/y are holder-CENTRED in the output)
@@ -206,9 +225,12 @@ int main(int argc, char** argv) {
     }
 
     ofstream f(outPath);
+    const auto stopTime = chrono::steady_clock::now();
+
     if (!f) { cerr << "error: could not open output file: " << outPath << "\n"; return 1; }
     f << out.dump(2) << "\n";
-    cerr << "total time " << bestTotal << " -> " << outPath << "\n";
+    cout << "total time " << bestTotal << " -> " << outPath << "\n";
+    cout << "total running time " << chrono::duration<double>(stopTime - startTime).count() << endl;
     cout << "DONE" << endl;
     return 0;
 }

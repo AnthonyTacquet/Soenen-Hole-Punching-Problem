@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph-Colouring + Set-Cover Solver — Algorithm &amp; Code Walkthrough</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1a202c; --mut:#5a6578; --side:#f4f6f9; --line:#dde2ea;
+    --acc:#2b6cb0; --acc2:#2f855a; --acc3:#b7791f; --code:#f1f3f7; --box:#ebf4ff;
+    --key:#e6fffa; --chip:#edf2f7;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#14171c; --fg:#e2e8f0; --mut:#9aa6b8; --side:#1b1f26; --line:#2d3440;
+      --acc:#63b3ed; --acc2:#68d391; --acc3:#f6ad55; --code:#222831; --box:#1d2a3b;
+      --key:#1d2a3b; --chip:#242a33;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--acc);text-decoration:none}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 96px}
+  header.hero{padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:28px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.3px}
+  .sub{color:var(--mut);font-size:14px;margin:0}
+  h2{font-size:20px;margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{background:var(--code);padding:1px 5px;border-radius:4px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre code{background:none;padding:0}
+  .cm{color:var(--mut);font-style:italic}
+  .kw{color:var(--acc)}
+  .fn{color:var(--acc2)}
+  .num{color:var(--acc3)}
+  .callout{border-left:3px solid var(--acc);background:var(--box);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0}
+  .callout.green{border-color:var(--acc2)}
+  .callout.amber{border-color:var(--acc3)}
+  .key{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--mut);margin:2px 2px 0 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--side)}
+  /* pipeline diagram */
+  .pipe{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+  .stage{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--side)}
+  .stage b{display:block;margin-bottom:4px}
+  .stage span{font-size:12.5px;color:var(--mut);display:block}
+  .arrow{align-self:center;font-size:18px;color:var(--mut)}
+  .tag{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--acc);margin-top:2px}
+  .muted{color:var(--mut)}
+  ul{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  .foot{margin-top:48px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Graph-Colouring + Set-Cover Solver</h1>
+  <p class="sub">Algorithm &amp; code walkthrough for <code>GraphColoringSolver</code> (<code>code/src/gc_solver.cpp</code>)</p>
+</header>
+
+<section id="problem">
+  <h2>1 · The problem in one paragraph</h2>
+  <p>
+    Design the punch layout of a two-press hole-punching machine (presses <b>PW</b> and <b>PWX</b>, distance
+    <code>L</code> apart), then, for every beam, assign each hole to a press + punch, group holes into strokes and
+    schedule the stops, minimising the <b>sum of beam cycle times</b>. A <b>stroke</b> is one press at one holder
+    offset punching a set of holes simultaneously; the beam only moves forward and the cycle time of a beam starts at
+    its first stroke.
+  </p>
+  <p class="muted">
+    The full problem is jointly NP-hard (layout × assignment × scheduling), so we decompose it: <b>colour the holes
+    to design the layout</b>, then <b>solve a set-cover to schedule</b>, then <b>refine with a MILP</b>.
+  </p>
+</section>
+
+<section id="geometry">
+  <h2>2 · Geometry: the one equation that matters</h2>
+  <p>
+    A punch <code>p</code> on holder <code>i</code> sits at holder coordinates
+    <code>(px, py)</code> (<code>px</code> from the left edge, <code>py</code> from the centre line). Press <code>i</code>
+    is at machine <code>x = base<sub>i</sub> = i·L</code>. A beam whose right edge is at machine <code>x = a</code>
+    punches hole <code>h</code> at beam coordinates <code>(x<sub>h</sub>, y<sub>h</sub>)</code> when the holder is at
+    offset <code>(ox, oy)</code> and:
+  </p>
+  <pre><code><span class="cm">// hole meets punch in the machine frame</span>
+x_h + a == base_i + ox + px
+y_h      ==         oy + py
+
+<span class="cm">// equivalently, define the SHIFT of a (hole, punch) pair</span>
+sx = x_h - px ,   sy = y_h - py
+<span class="cm">// then the holder offset and the feasible beam positions are</span>
+ox = a - base_i + sx ,   oy = sy
+a  ∈ [ base_i − sx − Δx_i/2 ,  base_i − sx + Δx_i/2 ]   <span class="cm">// and |2·oy| ≤ Δy_i</span></code></pre>
+  <p>
+    <b>Two holes share one stroke</b> iff they produce the <em>same</em> shift <code>(sx, sy)</code> on the same press
+    through <em>different</em> punches — i.e. the punch positions differ exactly by the holes' position difference.
+    This is the observation that turns both sub-problems into partitioning/colouring problems.
+  </p>
+</section>
+
+<section id="pipeline">
+  <h2>3 · High-level pipeline</h2>
+  <div class="pipe">
+    <div class="stage"><span class="tag">load</span><b>loadInstance</b><span>parse JSON → <code>Instance</code> (beams, holes, presses)</span></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="tag">colour</span><b>designLayout</b><span>graph colouring → punch layout</span></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="tag">schedule</span><b>per beam, 4 threads</b><span>set-cover MIP + heuristic + MILP</span></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="tag">validate</span><b>validateSchedule</b><span>check geometry, force, ordering</span></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="tag">output</span><b>JSON</b><span><code>instance / total_time / press_configs / beams</code></span></div>
+  </div>
+</section>
+
+<section id="layout">
+  <h2>4 · Stage 1 — layout design via <em>graph colouring</em></h2>
+
+  <h3>4.1 The conflict graph</h3>
+  <p>
+    Two holes <b>conflict</b> (cannot share a stroke) if their punches would collide or not fit one holder:
+  </p>
+  <pre><code><span class="kw">bool</span> <span class="fn">conflict</span>(<span class="kw">const</span> Instance&amp; I, <span class="kw">const</span> Pt3&amp; a, <span class="kw">const</span> Pt3&amp; b) {
+    ll dx = a.x - b.x, dy = a.y - b.y;
+    <span class="kw">if</span> (dx*dx + dy*dy &lt; (ll)I.g*I.g) <span class="kw">return true</span>;   <span class="cm">// clearance g</span>
+    <span class="kw">const</span> PressSpec&amp; ps = I.presses[<span class="num">0</span>];
+    <span class="kw">int</span> dmax = max(a.d, b.d);
+    <span class="kw">if</span> (labs_(dx) + dmax &gt; ps.W) <span class="kw">return true</span>;        <span class="cm">// x-span + diameter &gt; holder width</span>
+    <span class="kw">if</span> (labs_(dy) + dmax &gt; ps.H) <span class="kw">return true</span>;        <span class="cm">// y-span + diameter &gt; holder height</span>
+    <span class="kw">return false</span>;
+}</code></pre>
+
+  <h3>4.2 Greedy clique cover = colouring the complement</h3>
+  <p>
+    Colouring the <b>conflict</b> graph means "no two holes of the same colour conflict"; every colour class is a
+    <b>clique of the compatibility graph</b>, i.e. a set of holes one holder can punch in a single stroke. That clique
+    <em>is</em> a punch pattern — its relative positions are the punch positions.
+  </p>
+  <pre><code><span class="cm">// extractPatterns(): greedy colouring, anchor = leftmost uncovered hole,
+// extend in (x, y) order while the growing set stays a valid clique</span>
+<span class="kw">for</span> (<span class="kw">int</span> anchor : order) {
+    <span class="kw">if</span> (used[anchor]) <span class="kw">continue</span>;
+    vector&lt;<span class="kw">int</span>&gt; pat{anchor};
+    <span class="kw">for</span> (<span class="kw">int</span> h : order) {
+        <span class="kw">if</span> (used[h]) <span class="kw">continue</span>;
+        <span class="kw">bool</span> ok = <span class="kw">true</span>;
+        <span class="kw">for</span> (<span class="kw">const</span> Pt3&amp; q : pts) <span class="kw">if</span> (conflict(I, p, q)) ok = <span class="kw">false</span>;
+        <span class="kw">if</span> (!ok) <span class="kw">continue</span>;
+        pts.push_back(p);
+        <span class="cm">// re-verify the whole set fits one holder (span + diameter ≤ W / H)</span>
+        <span class="kw">if</span> ((x1−x0) + dmax &gt; ps.W || (y1−y0) + dmax &gt; ps.H) { pts.pop_back(); <span class="kw">continue</span>; }
+        pat.push_back(h); used[h] = <span class="num">1</span>;
+    }
+    patterns.push_back(pat);
+}</code></pre>
+  <p>
+    The colouring is <b>deterministic</b> (anchors are chosen leftmost-first), so identical hole geometry yields
+    identical patterns across beams — which is what lets punches be shared.
+  </p>
+
+  <h3>4.3 Canonicalisation &amp; merging</h3>
+  <p>
+    Each pattern is translated to a canonical form (sort by <code>(x, y, d)</code>, subtract the anchor) and keyed by
+    that signature, so patterns recurring across beams collapse into one <b>pattern type</b> with a usage count.
+    <code>bestOverlay</code> then overlays two patterns to maximise the number of <b>coinciding punches</b>, and
+    <code>mergePatterns</code> greedily fuses pairs (kept ≤ 6 punches) so shared punches are installed only once.
+  </p>
+
+  <h3>4.4 Placement &amp; the reachability guarantee</h3>
+  <p>
+    Before placing anything, one punch per diameter is added to <em>each</em> holder. This is the key safety net:
+    a single punch of diameter <code>d</code> reaches <em>every</em> <code>d</code>-hole (any y via the holder offset,
+    any x via the beam feed), so the layout is guaranteed to cover every hole. Patterns are then placed on top
+    (balanced between PW and PWX) to enable multi-hole strokes, and a repair pass adds singles for any hole still
+    unreachable.
+  </p>
+</section>
+
+<section id="schedule">
+  <h2>5 · Stage 2 — scheduling via <em>minimum set cover</em></h2>
+
+  <h3>5.1 Candidate strokes</h3>
+  <p>
+    <code>buildStrokeCandidates</code> groups every <code>(hole, punch)</code> pair by <code>(press, sx, sy)</code>.
+    Each group is one candidate stroke: a fixed holder offset that punches a whole set of holes at once, feasible for
+    beam positions <code>a ∈ [lo, hi]</code>.
+  </p>
+
+  <h3>5.2 Why "flow" becomes set cover</h3>
+  <p>
+    Picking the fewest strokes covering every hole looks like a
+    <code>source → stroke → hole → sink</code> <b>min-cost flow</b>. But a stroke's cost is a
+    <b>fixed charge</b> — 1 per stroke <em>used</em>, regardless of how many holes it punches. A flow pays edge cost
+    <em>per unit of flow</em> (per hole), so the objective collapses to <code>N</code> and it never groups. Minimising
+    the number of strokes is exactly <b>minimum set cover</b> (= minimum clique cover = colouring the complement graph),
+    which is NP-hard and needs an integer program.
+  </p>
+
+  <h3>5.3 The Gurobi ILP — <code>selectStrokesMIP</code></h3>
+  <pre><code><span class="cm">// variables</span>
+y_c ∈ {0,1}   <span class="cm">// stroke c is used</span>
+x_{c,h} ∈ {0,1} <span class="cm">// hole h is assigned to stroke c</span>
+
+<span class="cm">// objective: minimise the number of strokes</span>
+min  Σ_c y_c
+
+<span class="cm">// constraints</span>
+Σ_c x_{c,h} = 1                     <span class="cm">// every hole punched exactly once</span>
+x_{c,h} ≤ y_c                        <span class="cm">// a stroke is used iff it punches something</span>
+Σ_h force_h · x_{c,h} ≤ maxForce     <span class="cm">// tonnage budget per stroke</span>
+Σ_{c ∈ press i} y_c ≤ N/2 + 2        <span class="cm">// keep PW and PWX balanced (retry without if infeasible)</span></code></pre>
+  <p class="muted">
+    The balance constraint forces both presses to stay busy, so PW and PWX strokes can be merged into shared stops.
+    A defensive force split in <code>scheduleFlow</code> re-splits any stroke that still exceeds the tonnage budget.
+  </p>
+
+  <h3>5.4 From strokes to stops</h3>
+  <p>
+    PW strokes have a <b>fixed</b> beam position (<code>Δx₁ = 0 ⇒ lo = hi</code>); PWX strokes have an interval. The
+    chosen strokes are merged into <b>stops</b>: each PWX stroke is paired with a PW stroke whose fixed position lies
+    inside the PWX interval (greedy, nearest), unpaired strokes become their own stop. Stops are sorted by beam
+    position and timed with the existing <code>computeTimes</code> (feed and holder moves happen in parallel, a stroke
+    takes <code>punch_time</code>).
+  </p>
+</section>
+
+<section id="refine">
+  <h2>6 · Stage 3 — exact MILP refinement (<code>scheduleIP</code>)</h2>
+  <p>
+    The warm schedule (best of the set-cover result and the existing <code>scheduleHeuristic</code>) is handed to the
+    existing windowed Gurobi MILP <code>scheduleIP</code>, which re-optimises the stops between "full stops" exactly.
+    It never returns a worse cycle time, and the final answer is validated by <code>validateSchedule</code>.
+  </p>
+</section>
+
+<section id="threads">
+  <h2>7 · Parallelism &amp; budget</h2>
+  <p>
+    Beams are independent, so the per-beam loop runs in a worker pool over an atomic counter. The pool is capped at
+    <b>4 threads</b> (the assignment's limit), each running a <b>single-threaded</b> Gurobi solve
+    (<code>GRB_IntParam_Threads = 1</code> in both <code>selectStrokesMIP</code> and <code>scheduleIP</code>), so the
+    concurrency comes from the beam pool, not from inside Gurobi.
+  </p>
+  <pre><code><span class="kw">unsigned</span> nThreads = std::thread::hardware_concurrency();
+<span class="kw">if</span> (nThreads == <span class="num">0</span>) nThreads = <span class="num">4</span>;
+nThreads = min(nThreads, <span class="num">4</span>u);            <span class="cm">// hard cap: at most 4 worker threads</span>
+nThreads = max(<span class="num">1</span>u, min(nThreads, (<span class="kw">unsigned</span>)nBeams));</code></pre>
+</section>
+
+<section id="output">
+  <h2>8 · Output schema</h2>
+  <pre><code>{
+  <span class="kw">"instance"</span>: <span class="num">"instance0"</span>,
+  <span class="kw">"total_time"</span>: <span class="num">5408553</span>,
+  <span class="kw">"press_configs"</span>: [ { <span class="kw">"press_name"</span>: <span class="num">"PW"</span>, <span class="kw">"punches"</span>: [ {<span class="kw">"diameter"</span>, <span class="kw">"x"</span>, <span class="kw">"y"</span>}, … ] } , … ],
+  <span class="kw">"beams"</span>: [ { <span class="kw">"beam_time"</span>, <span class="kw">"strokes"</span>: [ {
+        <span class="kw">"start_time"</span>, <span class="kw">"press"</span>, <span class="kw">"beam_x"</span>,
+        <span class="kw">"holder_position"</span>: {<span class="kw">"x"</span>, <span class="kw">"y"</span>},
+        <span class="kw">"hits"</span>: [ {<span class="kw">"hole_id"</span>, <span class="kw">"punch_id"</span>}, … ] } , … ] } , … ]
+}</code></pre>
+  <p class="muted">
+    Punch <code>x</code> is emitted holder-centred (<code>p.x − W/2</code>), matching the original solver's validator.
+  </p>
+</section>
+
+<section id="map">
+  <h2>9 · File / function map</h2>
+  <table>
+    <tr><th>File</th><th>Responsibility</th></tr>
+    <tr><td><code>gc_solver.cpp</code></td><td>the whole new solver (colouring, merging, placement, set-cover MIP, scheduling, JSON)</td></tr>
+    <tr><td><code>gc_solver.h</code> / <code>gc_main.cpp</code></td><td>entry point <code>solveGC()</code>; CLI <code>&lt;instance&gt; &lt;out&gt; &lt;minutes&gt; &lt;seed&gt;</code></td></tr>
+    <tr><td><code>instance.{h,cpp}</code></td><td>data model + JSON loader (reused)</td></tr>
+    <tr><td><code>layout.{h,cpp}</code></td><td><code>Pt</code>/<code>Layout</code>, <code>punchInsideHolder</code>, <code>layoutValid</code>, <code>holeReachable</code> (reused)</td></tr>
+    <tr><td><code>schedule.{h,cpp}</code></td><td><code>computeTimes</code>, <code>validateSchedule</code>, <code>scheduleHeuristic</code> (reused)</td></tr>
+    <tr><td><code>ip_solver.cpp</code></td><td><code>scheduleIP</code> — the exact windowed MILP refinement (reused)</td></tr>
+  </table>
+  <div style="margin-top:14px">
+    <span class="key">extractPatterns</span><span class="key">conflict</span><span class="key">bestOverlay</span>
+    <span class="key">mergePatterns</span><span class="key">placeOnHolder</span><span class="key">buildStrokeCandidates</span>
+    <span class="key">selectStrokesMIP</span><span class="key">scheduleFlow</span><span class="key">designLayout</span>
+    <span class="key">solveGC</span>
+  </div>
+</section>
+
+<div class="foot">
+  Generated documentation for branch <code>graph-coloring</code> — the graph-colouring + set-cover/flow solver.
+  See also <code>docs/approach.md</code>.
+</div>
+
+</div>
+</body>
+</html>

@@ -240,6 +240,7 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& Ly, cons
 
         return R;
     } catch (GRBException& ex) {
+        std::cerr << "  [scheduleIP] Gurobi error: " << ex.getMessage() << "\n";
         return BeamSchedule();
     }
 }

@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/milo/Soenen-Hole-Punching-Problem/cmake-build-release/cmake_install.cmake",
+		"/home/milo/Soenen-Hole-Punching-Problem/cmake-build-release/_deps/json-build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -36,8 +36,8 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
         if (getenv("HPP_VERBOSE"))
         {
             auto elapsed = std::chrono::steady_clock::now() - T0;
-            long progress_minutes = (elapsed * 100/ 1min) / (long) minutes;
-            fprintf(stdout, "\t=> [start %d] %-8s progress=%.1ld%%\n", id, what, progress_minutes);
+            double progress = chrono::duration<double>(elapsed).count() * 100.0 / (60.0 * minutes);
+            fprintf(stdout, "\t=> [start %d] %-8s progress=%.1f%%\n", id, what, progress);
         }
     };
     mt19937 rng(seed + 7919u * (unsigned)id);
@@ -95,7 +95,9 @@ int main(int argc, char** argv) {
     unsigned seed = (unsigned) stoul(argv[4]);
 
     double ipTime = 2; // minutes, wall-clock budget of the whole IP phase
-    int threads = 4;
+    int threads = (int)std::thread::hardware_concurrency();
+    if (threads < 1) threads = 1;
+    if (const char* t = getenv("HPP_THREADS")) threads = max(1, atoi(t));
     bool useIP = true;
     int starts = threads; // 2 * threads;
 

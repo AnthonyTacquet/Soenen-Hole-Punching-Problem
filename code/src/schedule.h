@@ -34,7 +34,9 @@ struct BeamSchedule {
 ll computeTimes(const Instance& I, std::vector<Stop>& stops);
 
 // Fast constructive scheduler (deadline-driven greedy). Used inside the local search.
-BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L);
+// keepStops=false skips building the Stop list and only fills cycle/unreachable
+// (the local search throws the stops away, so this avoids their allocations).
+BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L, bool keepStops = true);
 
 // Independent feasibility checker; recomputes the cycle time of s (stored in s.cycle).
 bool validateSchedule(const Instance& I, const Beam& B, const Layout& L, BeamSchedule& s, std::string* why);

@@ -386,13 +386,19 @@ Items anneal(const Instance& I, Items cur, TimePoint deadline, mt19937& rng, Eva
 
     long iters = 0, accepted = 0;
     Items n;
+    static bool traceInit = (getenv("HPP_TRACE") != nullptr);
+    static long traceAggPropose = 0, traceAggEval = 0;
     while (chrono::steady_clock::now() < deadline) {
         double prog = total > 0 ? chrono::duration<double>(chrono::steady_clock::now() - t0).count() / total : 1.0;
         double T = T0 * (1.0 - prog) + 1.0;
+        const auto tP0 = chrono::steady_clock::now();
         if (!propose(I, cur, n, diams, maxGroup, rng))
             continue;
+        const auto tP1 = chrono::steady_clock::now();
+        if (traceInit) traceAggPropose += chrono::duration_cast<chrono::microseconds>(tP1 - tP0).count();
 
         Eval e = evaluateLayout(I, toLayout(I, n));
+        if (traceInit) traceAggEval += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - tP1).count();
         ++iters;
         double delta = e.cost() - curE.cost(); // Gravity of the worsening of a move
         // Acceptance of worse moves is exp(-delta / T)
@@ -409,6 +415,9 @@ Items anneal(const Instance& I, Items cur, TimePoint deadline, mt19937& rng, Eva
     }
     if (getenv("HPP_VERBOSE"))
         fprintf(stdout, "\t\tanneal: %ld evals, %ld accepted, init %lld best %lld\n", iters, accepted, (long long)initCycle, (long long)bestEval.cycle);
+    if (traceInit && iters > 0)
+        fprintf(stderr, "[anneal-trace] iters=%ld propose=%.3fms/eval evaluateLayout=%.3fms/eval\n",
+                iters, traceAggPropose / 1000.0 / iters, traceAggEval / 1000.0 / iters);
     return best;
 }
 

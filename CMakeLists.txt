@@ -6,6 +6,14 @@ project(Soenen_Hole_Punching_Problem LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# The solver spends its life in tight loops: even "Debug" builds should be optimised,
+# otherwise the same code runs ~10x slower. -march=native is safe here (binaries are
+# built and run on the same machine).
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set(CMAKE_CXX_FLAGS_DEBUG "-g -O2 -march=native")
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -march=native")
+endif()
+
 # Include directories
 include_directories(
         .

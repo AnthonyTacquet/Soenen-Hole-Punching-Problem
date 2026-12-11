@@ -11,6 +11,16 @@
 
 using namespace std;
 
+int chanceGroupMove = 33;
+int chanceShift1Holder = 5;
+int chanceShift1Punch = 36;
+int chanceCloneGroupToHolder = 52;
+int chanceAddAlignedPunch = 70;
+int chanceAddRandomPunch = 98;
+int chanceRemovePunch = 35;
+int chanceRealignPunch = 56;
+int chanceSwap2PunchDiameter = 2;
+
 Layout toLayout(const Instance& I, const Items& items) {
     Layout L(I.presses.size());
     for (const Item& it : items) L.p[it.holder].push_back({it.x, it.y, it.d});
@@ -207,7 +217,7 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
     const Beam& bm = I.beams[rnd(rng, 0, (int)I.beams.size() - 1)]; // Random beam
 
     // Random operation: shift group, shift everything one holder, ...
-    if (r < 22 && !n.empty()) {
+    if (r < chanceGroupMove && !n.empty()) {
         // shift a whole group
         int gid = n[rnd(rng, 0, (int)n.size() - 1)].group; // Group id of random item
         int dx = rnd(rng, -any.W / 4, any.W / 4);
@@ -220,7 +230,7 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
                 it.y += dy;
             }
         }
-    } else if (r < 28 && !n.empty()) {
+    } else if (r < chanceShift1Holder && !n.empty()) {
         // shift everything on one holder
         int h = rnd(rng, 0, P - 1);
         int dx = rnd(rng, -any.W / 4, any.W / 4);
@@ -233,7 +243,7 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
                 it.y += dy;
             }
         }
-    } else if (r < 36 && !n.empty()) {
+    } else if (r < chanceShift1Punch && !n.empty()) {
         // shift a single punch
         Item& it = n[rnd(rng, 0, (int)n.size() - 1)];
         it.x += rnd(rng, -any.W / 8, any.W / 8);
@@ -247,7 +257,7 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
             if (it.group == gid)
                 it.holder = to;
         }
-    } else if (r < 52 && !n.empty()) {
+    } else if (r < chanceCloneGroupToHolder && !n.empty()) {
         // clone group on another holder
         int gid = n[rnd(rng, 0, (int)n.size() - 1)].group;
         int to = rnd(rng, 0, P - 1);
@@ -263,7 +273,7 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
             }
         }
         n.insert(n.end(), add.begin(), add.end());
-    } else if (r < 72 && !n.empty()) {
+    } else if (r < chanceAddAlignedPunch && !n.empty()) {
         // add punch aligned to an existing one
         const Item& b = n[rnd(rng, 0, (int)n.size() - 1)];
         vector<int> same; // Holes with similar diameters as b
@@ -287,7 +297,7 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
             b.y + bm.holes[h2].y - bm.holes[h1].y,
             bm.holes[h2].d, to, b.group
         });
-    } else if (r < 76) {
+    } else if (r < chanceAddRandomPunch) {
         // add random punch
         int h = rnd(rng, 0, P - 1);
         ++maxGroup;
@@ -297,10 +307,10 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
             rnd(rng, -(I.presses[h].H - d) / 2, (I.presses[h].H - d) / 2),
             d, h, maxGroup
         });
-    } else if (r < 84 && !n.empty()) {
+    } else if (r < chanceRemovePunch && !n.empty()) {
         // remove punch
         n.erase(n.begin() + rnd(rng, 0, (int)n.size() - 1));
-    } else if (r < 94 && n.size() >= 2) {
+    } else if (r < chanceRealignPunch && n.size() >= 2) {
         // re-align one punch to another
         int ia = rnd(rng, 0, (int)n.size() - 1);
         int ib = rnd(rng, 0, (int)n.size() - 1);
@@ -325,7 +335,7 @@ bool propose(const Instance& I, const Items& cur, Items& n, const vector<int>& d
         n[ia].holder = n[ib].holder;
         n[ia].x = n[ib].x + bm.holes[h2].x - bm.holes[h1].x;
         n[ia].y = n[ib].y + bm.holes[h2].y - bm.holes[h1].y;
-    } else if (r < 97 && n.size() >= 2) {
+    } else if (r < chanceSwap2PunchDiameter && n.size() >= 2) {
         // swap two punches' diameters
         int ia = rnd(rng, 0, (int)n.size() - 1);
         int ib = rnd(rng, 0, (int)n.size() - 1);

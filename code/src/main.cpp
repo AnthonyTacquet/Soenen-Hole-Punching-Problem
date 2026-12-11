@@ -34,7 +34,11 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     const auto ms = [&](double frac) { return T0 + chrono::milliseconds((long)(minutes * 60000 * frac)); };
     auto lap = [&](const char* what) {
         if (getenv("HPP_VERBOSE"))
-            fprintf(stdout, "\t=> [start %d] %-8s t=%.1fs\n", id, what, chrono::duration<double>(chrono::steady_clock::now() - T0).count());
+        {
+            auto elapsed = std::chrono::steady_clock::now() - T0;
+            long progress_minutes = (elapsed * 100/ 1min) / (long) minutes;
+            fprintf(stdout, "\t=> [start %d] %-8s progress=%.1ld%%\n", id, what, progress_minutes);
+        }
     };
     mt19937 rng(seed + 7919u * (unsigned)id);
     // 1. patterns from the beams (different anchoring per start), 2. merge into compact patterns
@@ -49,7 +53,7 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     pool = mergePatterns(I, pool, rng, ms(0.25));
     lap("merge");
     // 3. place the patterns in the holders, 4. local search
-    Items items = placeClusters(I, pool, (id / 3) % 3, rng);
+    Items items = placeClusters(I, pool, 0, rng);
     repairCoverage(I, items, rng);
     lap("place");
     Result r;

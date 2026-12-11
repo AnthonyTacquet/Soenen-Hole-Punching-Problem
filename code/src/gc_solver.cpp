@@ -594,6 +594,7 @@ int solveGC(const std::string& inPath, const std::string& outPath, double /*minu
 
     unsigned nThreads = std::thread::hardware_concurrency();
     if (nThreads == 0) nThreads = 4;
+    nThreads = min(nThreads, 4u);            // hard cap: at most 4 worker threads active at once
     nThreads = max(1u, min(nThreads, (unsigned)nBeams));
     cout << "scheduling " << nBeams << " beams on " << nThreads << " threads\n";
 

@@ -39,4 +39,7 @@ Items anneal(const Instance& I, Items start, TimePoint deadline, std::mt19937& r
 // Deterministic hill climbing: best-improvement aligned punch additions, then removal of useless punches.
 Items polish(const Instance& I, Items start, TimePoint deadline, Eval& e);
 
+// Hill climbing on the diameter of single punches (see placement.cpp).
+Items refineDiameters(const Instance& I, Items start, TimePoint deadline, Eval& e);
+
 #endif

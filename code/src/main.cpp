@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iostream>
 #include <mutex>
+#include <unistd.h>
 #include <thread>
 
 #include <nlohmann/json.hpp>
@@ -22,6 +23,39 @@ using json = nlohmann::json;
 
 namespace {
 
+// ---- memory watchdog: if this process grows beyond HPP_MAX_RSS_MB (default 3000) it reports the phase and exits,
+// so that the OS never has to kill something else (CLion) instead.
+atomic<const char*> g_phase("start");
+long currentRssMB() {
+    FILE* f = fopen("/proc/self/status", "r");
+    if (!f) return -1;
+    char line[256];
+    long kb = -1;
+    while (fgets(line, sizeof line, f))
+        if (sscanf(line, "VmRSS: %ld kB", &kb) == 1) break;
+    fclose(f);
+    return kb < 0 ? -1 : kb / 1024;
+}
+void startWatchdog() {
+    const char* e = getenv("HPP_MAX_RSS_MB");
+    const long limit = e ? atol(e) : 3000;
+    thread([limit]() {
+        long peak = 0;
+        while (true) {
+            this_thread::sleep_for(chrono::milliseconds(100));
+            long r = currentRssMB();
+            if (r > peak) peak = r;
+            if (r > limit) {
+                fprintf(stderr, "\nMEMORY WATCHDOG: %ld MB > limit %ld MB in phase '%s' - exiting\n", r, limit, g_phase.load());
+                fflush(stderr);
+                _exit(3);
+            }
+            if (getenv("HPP_VERBOSE") && (peak == r) && r > 0 && r % 50 == 0)
+                fprintf(stderr, "[rss] %ld MB (phase %s)\n", r, g_phase.load());
+        }
+    }).detach();
+}
+
 struct Result {
     Items items;
     Eval e;
@@ -31,7 +65,9 @@ struct Result {
 // patterns+merge <= 25%, annealing until 85%, polish until 100%.
 Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     const auto T0 = chrono::steady_clock::now();
-    const auto ms = [&](double frac) { return T0 + chrono::milliseconds((long)(minutes * 60000 * frac)); };
+    const auto ms = [&](double frac) {
+        return T0 + chrono::milliseconds((long)(minutes * 60000 * frac));
+    };
     auto lap = [&](const char* what) {
         if (getenv("HPP_VERBOSE"))
             fprintf(stdout, "\t=> [start %d] %-8s t=%.1fs\n", id, what, chrono::duration<double>(chrono::steady_clock::now() - T0).count());
@@ -55,8 +91,14 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     Result r;
     r.items = anneal(I, items, ms(0.85), rng, r.e);
     lap("anneal");
-    r.items = polish(I, r.items, ms(1.0), r.e);
+    r.items = polish(I, r.items, ms(0.93), r.e);
     lap("polish");
+    {
+        const ll before = r.e.cycle;
+        r.items = refineDiameters(I, r.items, ms(1.0), r.e);
+        if (getenv("HPP_VERBOSE")) fprintf(stdout, "\t=> [start %d] diameter refinement %lld -> %lld\n", id, (long long)before, (long long)r.e.cycle);
+        lap("refine");
+    }
     return r;
 }
 
@@ -85,20 +127,16 @@ int main(int argc, char** argv) {
         return 1;
     }
     const auto startTime = chrono::steady_clock::now();
+    startWatchdog();
     string inPath = argv[1];
     string outPath = argv[2];
     double minutes = stod(argv[3]);      // TOTAL time budget (layout search + IP phase)
     unsigned seed = (unsigned) stoul(argv[4]);
 
-    double ipTime = 2; // minutes, wall-clock budget of the whole IP phase
+    double ipTime = min(2.0, 0.2 * minutes);
     int threads = 4;
     bool useIP = true;
     int starts = threads; // 2 * threads;
-
-    if (minutes - ipTime <= 0) {
-        useIP = false;
-        cerr << "Disabled IP, too little solving time reserved for IP (time should be > " << ipTime << " minutes)" << endl;
-    }
 
     Instance I;
     try {
@@ -109,11 +147,13 @@ int main(int argc, char** argv) {
     }
     cout << "instance " << I.name << ": " << I.beams.size() << " beams, " << I.presses.size() << " presses\n";
 
+    g_phase = "layout search";
     // ---- multi-start: patterns -> merge -> place -> local search (each start in a worker thread)
     // the IP phase (only when built with Gurobi) is reserved out of the total time
     double reserve = 0;
 #ifdef USE_GUROBI
-    if (useIP) reserve = ipTime;
+    if (useIP)
+        reserve = ipTime;
 #endif
     int rounds = (starts + threads - 1) / threads;
     double perStart = (minutes - reserve) / rounds;
@@ -125,11 +165,11 @@ int main(int argc, char** argv) {
         pool.emplace_back([&]() {
             while (true) {
                 int id = counter++;
-                if (id >= starts) break;
+                if (id >= starts)
+                    break;
                 results[id] = runStart(I, id, seed, perStart);
                 lock_guard<mutex> lk(io);
-                cout << "=> start " << id << ": cycle " << results[id].e.cycle << " (unreachable "
-                     << results[id].e.unreachable << "), " << results[id].items.size() << " punches\n";
+                cout << "=> start " << id << ": cycle " << results[id].e.cycle << " (unreachable " << results[id].e.unreachable << "), " << results[id].items.size() << " punches\n";
             }
         });
     for (auto& th : pool) th.join();
@@ -147,18 +187,25 @@ int main(int argc, char** argv) {
     vector<char> ok(nCand, 1);
     string why;
 
+    g_phase = "heuristic scheduling";
     // 1. layout check + heuristic schedule for every beam (cheap, sequential)
     for (int c = 0; c < nCand; ++c) {
         lay[c] = toLayout(I, results[order[c]].items);
-        if (!layoutValid(I, lay[c], &why)) { cerr << "layout invalid: " << why << "\n"; ok[c] = 0; continue; }
+        if (!layoutValid(I, lay[c], &why)) {
+            cerr << "layout invalid: " << why << "\n";
+            ok[c] = 0;
+            continue;
+        }
         for (int b = 0; b < nBeams && ok[c]; ++b) {
             sched[c][b] = scheduleHeuristic(I, I.beams[b], lay[c]);
-            if (!sched[c][b].feasible) ok[c] = 0;
+            if (!sched[c][b].feasible)
+                ok[c] = 0;
         }
     }
 
 #ifdef USE_GUROBI
     // 2. MILP per (candidate, beam) in parallel
+    g_phase = "IP (windows)";
     if (useIP) {
         const int nTasks = nCand * nBeams;
         const double perTask = ipTime * 60.0 * threads / max(1, nTasks);
@@ -169,25 +216,42 @@ int main(int argc, char** argv) {
             workers.emplace_back([&]() {
                 while (true) {
                     int task = next++;                      // candidate-major: best layout first
-                    if (task >= nTasks) break;
+                    if (task >= nTasks)
+                        break;
                     int c = task / nBeams, b = task % nBeams;
-                    if (!ok[c]) continue;
+                    if (!ok[c])
+                        continue;
                     double left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
                     double tl = min(perTask, left);
-                    if (tl < 0.2) continue;                 // budget used up: keep heuristic
-                    BeamSchedule ip = scheduleIP(I, I.beams[b], lay[c], sched[c][b], tl, 1, 1);
+                    if (tl < 0.2) {
+                        cerr << "IP budget used up, keep heuristic" << endl;
+                        continue;                 // budget used up: keep heuristics
+                    }
+                    cout << "Timelimit for current IP is " << tl << " seconds" << endl;
+                    IPOptions ipo;
+                    ipo.totalTime = tl;            // seconds for this beam (windows share it)
+                    ipo.threads = 1;               // parallelism is across (candidate, beam) tasks
+                    // tuning without recompiling:  HPP_IP_WINDOW (stops per window), HPP_IP_EDGE_STOPS (max size of the first/last
+                    // window), HPP_IP_EDGE_TIME (seconds for them), HPP_IP_EDGE_INNER (no cut within this many stops of the ends)
+                    if (const char* e = getenv("HPP_IP_WINDOW")) ipo.windowStops = max(2, atoi(e));
+                    if (const char* e = getenv("HPP_IP_EDGE_STOPS")) ipo.maxEdgeStops = max(1, atoi(e));
+                    if (const char* e = getenv("HPP_IP_EDGE_TIME")) ipo.edgeTime = max(0.1, atof(e));
+                    if (const char* e = getenv("HPP_IP_EDGE_INNER")) ipo.edgeInner = max(0, atoi(e));
+                    BeamSchedule ip = scheduleIP(I, I.beams[b], lay[c], sched[c][b], ipo);
+                    cerr << "IP cycle: " << ip.cycle << " Heuristic: " << sched[c][b].cycle << endl;
                     if (ip.feasible && ip.cycle < sched[c][b].cycle) {
                         lock_guard<mutex> lk(io);
-                        cerr << "  MILP improved candidate " << c << " beam " << b << ": "
-                             << sched[c][b].cycle << " -> " << ip.cycle << "\n";
+                        cerr << "  MILP improved candidate " << c << " beam " << b << ": " << sched[c][b].cycle << " -> " << ip.cycle << "\n";
                         sched[c][b] = ip;                   // each task owns its own slot
                     }
                 }
             });
-        for (auto& w : workers) w.join();
+        for (auto& w : workers)
+            w.join();
     }
 #endif
 
+    g_phase = "validate/output";
     // 3. validate and pick the best candidate
     Layout bestLayout;
     vector<BeamSchedule> bestSched;
@@ -203,7 +267,8 @@ int main(int argc, char** argv) {
             }
             total += sched[c][b].cycle;
         }
-        if (!ok[c]) continue;
+        if (!ok[c])
+            continue;
         cerr << "  candidate " << c << ": total cycle " << total << "\n";
         if (total < bestTotal) { bestTotal = total; bestLayout = lay[c]; bestSched = sched[c]; }
     }
@@ -211,7 +276,7 @@ int main(int argc, char** argv) {
         cerr << "no feasible solution found (some hole cannot be punched with any layout found)\n";
         return 2;
     }
-    // ---- output (format of toy2_example-output.json; punch x/y are holder-CENTRED in the output)
+    // ---- output (punch x/y are holder-CENTRED in the output)
     json out;
     out["instance"] = I.name;
     out["total_time"] = bestTotal;

@@ -46,8 +46,38 @@ struct Eval {
 };
 Eval evaluateLayout(const Instance& I, const Layout& L);
 
+// ---- preprocessing shared by the heuristic and the MILP: hole -> (press, punch, shift) mapping, candidate strokes.
+// One candidate = all (hole, punch) pairs of one press with the same shift (hole - punch): one rigid holder placement.
+struct StrokeCand {
+    int press;
+    ll sx, sy;                                  // shift; holder offset = (a - base + sx, sy)
+    ll lo, hi;                                  // beam positions at which the stroke is possible
+    std::vector<std::pair<int, int>> hp;        // (hole, punch)
+};
+struct StrokeCatalog {
+    std::vector<StrokeCand> cands;
+    std::vector<ll> force;                      // force per hole
+    bool covered = true;                        // every hole has at least one candidate
+};
+StrokeCatalog buildCatalog(const Instance& I, const Beam& B, const Layout& L);
+
 #ifdef USE_GUROBI
-// Exact sequencing with a MILP (Gurobi). `warm` is used as MIP start and slot bound.
+struct IPOptions {
+    int windowStops = 6;        // minimum number of stops between two cut points (bigger = better, slower)
+    int maxFreeStops = 14;      // never build a window MILP with more free stops than this
+    int maxEdgeStops = 30;      // same limit for the first / last window of a beam (no full stop at one side => often long)
+    int edgeInner = 0;          // >0: no cut point within this many stops of the beam start/end => the first and last window reach
+                                // further inward and may move holes between PW and PWX across the one-press-idle part
+    double edgeTime = 10.0;     // seconds for such an edge window (they hold the one-press-idle start / end of the beam)
+    int passes = 4;             // passes with shifted cut points (stops early when a pass gives nothing)
+    double windowTime = 5.0;    // seconds per window MILP
+    double totalTime = 60.0;    // seconds for the whole beam
+    int threads = 1;
+};
+// Exact window re-optimisation of `warm` (never returns something worse). `catalog` may be nullptr.
+BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& L, const BeamSchedule& warm,
+                        const IPOptions& opt, const StrokeCatalog* catalog = nullptr);
+// backwards compatible wrapper
 BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& L,
                         const BeamSchedule& warm, double timeLimit, int extraSlots, int threads);
 #endif

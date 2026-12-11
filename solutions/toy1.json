@@ -1,53 +1,53 @@
 {
   "beams": [
     {
-      "beam_time": 18211,
+      "beam_time": 18200,
       "strokes": [
         {
-          "beam_x": 20367,
+          "beam_x": 20370,
           "hits": [
             {
               "hole_id": 3,
-              "punch_id": 5
+              "punch_id": 1
             },
             {
               "hole_id": 4,
-              "punch_id": 3
+              "punch_id": 2
             },
             {
               "hole_id": 5,
-              "punch_id": 4
+              "punch_id": 0
             }
           ],
           "holder_position": {
-            "x": -395,
-            "y": 252
+            "x": -400,
+            "y": 328
           },
           "press": "PWX",
           "start_time": 0
         },
         {
-          "beam_x": 23578,
+          "beam_x": 23570,
           "hits": [
             {
               "hole_id": 0,
-              "punch_id": 0
+              "punch_id": 3
             },
             {
               "hole_id": 1,
-              "punch_id": 1
+              "punch_id": 5
             },
             {
               "hole_id": 2,
-              "punch_id": 2
+              "punch_id": 4
             }
           ],
           "holder_position": {
             "x": -2000,
-            "y": -177
+            "y": -323
           },
           "press": "PWX",
-          "start_time": 10711
+          "start_time": 10700
         }
       ]
     }
@@ -63,36 +63,36 @@
       "punches": [
         {
           "diameter": 100,
-          "x": -2592,
-          "y": 177
+          "x": 2600,
+          "y": -328
         },
         {
           "diameter": 100,
-          "x": -592,
-          "y": 177
+          "x": -1400,
+          "y": -328
         },
         {
           "diameter": 100,
-          "x": 1408,
-          "y": 177
+          "x": 600,
+          "y": -328
         },
         {
           "diameter": 100,
-          "x": 592,
-          "y": -252
+          "x": -2600,
+          "y": 323
         },
         {
           "diameter": 100,
-          "x": 2592,
-          "y": -252
+          "x": 1400,
+          "y": 323
         },
         {
           "diameter": 100,
-          "x": -1408,
-          "y": -252
+          "x": -600,
+          "y": 323
         }
       ]
     }
   ],
-  "total_time": 18211
+  "total_time": 18200
 }

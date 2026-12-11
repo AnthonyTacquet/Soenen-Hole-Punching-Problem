@@ -57,7 +57,190 @@ struct Option {
 
 }  // namespace
 
-BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& Ly) {
+// ------------------------------------------------------------------------------------------------
+// Balanced scheduler: choose the strokes for the whole beam first (alternating between the presses so that both
+// get an equal share of dense strokes), then pair PW and PWX strokes into stops by interval matching.
+// The plain greedy always lets PW take the hole that is about to leave its window first, so PWX only gets what PW
+// cannot punch; this one shares the work, so both presses can be busy from the first to the last stroke.
+// ------------------------------------------------------------------------------------------------
+BeamSchedule scheduleBalanced(const Instance& I, const Beam& B, const Layout& Ly, double ratio, ll startLimit, ll endLimit) {
+    BeamSchedule R;
+    const int P = (int)I.presses.size();
+    const int N = (int)B.holes.size();
+    if (P != 2) { R.unreachable = N; return R; }
+
+    vector<Cand> cands;
+    vector<vector<int>> pressCands(P);
+    for (int i = 0; i < P; ++i) {
+        const PressSpec& ps = I.presses[i];
+        map<pair<int, int>, vector<pair<int, int>>> grp;
+        for (int h = 0; h < N; ++h)
+            for (int p = 0; p < (int)Ly.p[i].size(); ++p) {
+                const Pt& pt = Ly.p[i][p];
+                if (pt.d != B.holes[h].d) continue;
+                int sx = B.holes[h].x - pt.x, sy = B.holes[h].y - pt.y;
+                if (2 * abs(sy) > ps.dy) continue;
+                grp[{sx, sy}].push_back({h, p});
+            }
+        for (auto& kv : grp) {
+            ll lo = (ll)ps.base - kv.first.first - ps.dx / 2, hi = (ll)ps.base - kv.first.first + ps.dx / 2;
+            if (lo < 0) lo = 0;
+            if (hi < lo) continue;
+            pressCands[i].push_back((int)cands.size());
+            cands.push_back({i, kv.first.first, kv.first.second, lo, hi, kv.second});
+        }
+    }
+    vector<ll> f(N);
+    vector<char> coverable(N, 0);
+    for (int h = 0; h < N; ++h) f[h] = I.holeForce(B, B.holes[h].d);
+    for (const Cand& c : cands)
+        for (auto& pr : c.hp)
+            if (f[pr.first] <= I.presses[c.press].maxForce) coverable[pr.first] = 1;
+    for (int h = 0; h < N; ++h) if (!coverable[h]) ++R.unreachable;
+    if (R.unreachable > 0) return R;
+
+    // ---- 0. keep both presses busy at the two ends of the beam:
+    //   PW strokes that must happen before PWX can reach the beam (beam position < startLimit) are left to PWX,
+    //   PWX strokes that can only happen after PW is past the beam (position > endLimit) are left to PW,
+    //   as long as every hole keeps at least one stroke that can punch it.
+    if (startLimit > 0 || endLimit < LLONG_MAX) {
+        vector<char> drop(cands.size(), 0);
+        for (size_t ci = 0; ci < cands.size(); ++ci) {
+            const Cand& c = cands[ci];
+            if ((c.press == 0 && c.hi < startLimit) || (c.press == 1 && c.lo > endLimit)) drop[ci] = 1;
+        }
+        vector<int> alive(N, 0);
+        for (size_t ci = 0; ci < cands.size(); ++ci)
+            if (!drop[ci])
+                for (auto& pr : cands[ci].hp)
+                    if (f[pr.first] <= I.presses[cands[ci].press].maxForce) alive[pr.first] = 1;
+        for (size_t ci = 0; ci < cands.size(); ++ci)           // give back dropped strokes that are the only way to punch some hole
+            if (drop[ci])
+                for (auto& pr : cands[ci].hp)
+                    if (!alive[pr.first] && f[pr.first] <= I.presses[cands[ci].press].maxForce) { drop[ci] = 0; break; }
+        for (int i = 0; i < P; ++i) {
+            vector<int> kept;
+            for (int ci : pressCands[i]) if (!drop[ci]) kept.push_back(ci);
+            pressCands[i] = kept;
+        }
+    }
+
+    // ---- 1. choose strokes, alternating between the presses
+    struct Chosen { int cand; vector<pair<int, int>> pairs; };
+    vector<Chosen> chosen;
+    vector<char> cov(N, 0);
+    int remaining = N;
+    int cnt[2] = {0, 0};
+    // lazy greedy: the size of a stroke only shrinks while holes get covered, so keep stale sizes in a heap and refresh on demand
+    struct HeapItem { int size; ll lo; int ci; };
+    auto heapLess = [](const HeapItem& x, const HeapItem& y) { return x.size != y.size ? x.size < y.size : x.lo > y.lo; };
+    vector<HeapItem> heap[2];
+    auto select = [&](int ci, vector<pair<int, int>>& sel) {
+        const Cand& c = cands[ci];
+        sel.clear();
+        ll used = 0, budget = I.presses[c.press].maxForce;
+        static thread_local vector<int> usedPunch;
+        usedPunch.clear();
+        for (auto& pr : c.hp) {
+            const int h = pr.first;
+            if (cov[h] || used + f[h] > budget) continue;
+            bool dup = false;
+            for (int q : usedPunch) if (q == pr.second) { dup = true; break; }
+            if (dup) continue;
+            sel.push_back(pr); used += f[h]; usedPunch.push_back(pr.second);
+        }
+    };
+    for (int i = 0; i < 2; ++i) {
+        for (int ci : pressCands[i]) heap[i].push_back({(int)cands[ci].hp.size(), cands[ci].lo, ci});
+        make_heap(heap[i].begin(), heap[i].end(), heapLess);
+    }
+    auto bestStroke = [&](int press, Chosen& out) -> int {
+        auto& hp = heap[press];
+        vector<pair<int, int>> sel;
+        while (!hp.empty()) {
+            HeapItem top = hp.front();
+            select(top.ci, sel);
+            const int sz = (int)sel.size();
+            pop_heap(hp.begin(), hp.end(), heapLess);
+            hp.pop_back();
+            if (sz == 0) continue;
+            top.size = sz;
+            if (hp.empty() || !heapLess(top, hp.front())) {       // still at least as good as every stale entry
+                hp.push_back(top);
+                push_heap(hp.begin(), hp.end(), heapLess);
+                out.cand = top.ci; out.pairs = sel;
+                return sz;
+            }
+            hp.push_back(top);
+            push_heap(hp.begin(), hp.end(), heapLess);
+        }
+        return 0;
+    };
+    while (remaining > 0) {
+        const int pref = ((double)cnt[0] <= ratio * (double)cnt[1]) ? 0 : 1;
+        Chosen ch, other;
+        int sz = bestStroke(pref, ch);
+        int press = pref;
+        if (sz == 0) { sz = bestStroke(1 - pref, ch); press = 1 - pref; }
+        if (sz == 0) { R.unreachable = remaining; return R; }
+        // a clearly worse stroke of the preferred press (single hole) vs a dense one of the other press: take the denser one
+        if (sz == 1 && press == pref && bestStroke(1 - pref, other) >= 2) { ch = other; press = 1 - pref; }
+        for (auto& pr : ch.pairs) { cov[pr.first] = 1; --remaining; }
+        ++cnt[press];
+        chosen.push_back(ch);
+    }
+
+    // ---- 2. pair PWX strokes with PW stops (interval <-> point matching, optimal greedy)
+    vector<int> W, X;
+    for (int k = 0; k < (int)chosen.size(); ++k) (cands[chosen[k].cand].press == 0 ? W : X).push_back(k);
+    sort(W.begin(), W.end(), [&](int a, int b) { return cands[chosen[a].cand].lo < cands[chosen[b].cand].lo; });
+    sort(X.begin(), X.end(), [&](int a, int b) { return cands[chosen[a].cand].hi < cands[chosen[b].cand].hi; });
+    vector<char> wUsed(W.size(), 0);
+    vector<int> partner(chosen.size(), -1);                       // PWX stroke -> PW stroke
+    for (int x : X) {
+        const Cand& cx = cands[chosen[x].cand];
+        for (size_t j = 0; j < W.size(); ++j) {
+            if (wUsed[j]) continue;
+            const Cand& cw = cands[chosen[W[j]].cand];
+            const ll a = max(cw.lo, cx.lo);                        // common beam position
+            if (a > min(cw.hi, cx.hi)) { if (cw.lo > cx.hi) break; continue; }
+            wUsed[j] = 1; partner[x] = W[j]; break;
+        }
+    }
+    struct StopDraft { ll a; int w, x; };
+    vector<StopDraft> drafts;
+    vector<int> wToX(chosen.size(), -1);
+    for (int x : X) if (partner[x] >= 0) wToX[partner[x]] = x;
+    for (int w : W) {
+        const Cand& cw = cands[chosen[w].cand];
+        if (wToX[w] >= 0) drafts.push_back({max(cw.lo, cands[chosen[wToX[w]].cand].lo), w, wToX[w]});
+        else drafts.push_back({cw.lo, w, -1});
+    }
+    for (int x : X) if (partner[x] < 0) drafts.push_back({cands[chosen[x].cand].lo, -1, x});
+    stable_sort(drafts.begin(), drafts.end(), [](const StopDraft& p, const StopDraft& q) { return p.a < q.a; });
+
+    // ---- 3. build the stops
+    for (const StopDraft& d : drafts) {
+        Stop s;
+        s.a = d.a;
+        for (int k : {d.w, d.x}) {
+            if (k < 0) continue;
+            const Cand& c = cands[chosen[k].cand];
+            PressStroke ps;
+            ps.press = c.press;
+            ps.ox = d.a - I.presses[c.press].base + c.sx;
+            ps.oy = c.sy;
+            ps.hp = chosen[k].pairs;
+            s.strokes.push_back(ps);
+        }
+        R.stops.push_back(s);
+    }
+    R.cycle = computeTimes(I, R.stops);
+    R.feasible = true;
+    return R;
+}
+
+static BeamSchedule scheduleGreedy(const Instance& I, const Beam& B, const Layout& Ly) {
     BeamSchedule R;
     const int P = (int)I.presses.size();
     const int N = (int)B.holes.size();
@@ -349,6 +532,42 @@ bool validateSchedule(const Instance& I, const Beam& B, const Layout& Ly, BeamSc
     s.cycle = computeTimes(I, s.stops);
     s.feasible = true;
     return true;
+}
+
+// Best of the plain greedy (PW leads, PWX takes what is left) and the balanced scheduler (strokes shared between the
+// presses, paired into stops, with the beam ends kept busy). Layouts with two similar holders profit from the second,
+// specialist layouts from the first. This cheap version is what the layout search calls.
+// HPP_NO_BALANCE=1 switches the balanced scheduler off (to compare).
+static ll pwLastPosition(const Instance& I, const Beam& B) {      // last beam position at which PW can still reach a hole
+    int xmin = INT_MAX;
+    for (const HoleSpec& h : B.holes) xmin = min(xmin, h.x);
+    return (ll)(-xmin) + I.presses[0].W;
+}
+
+BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& Ly) {
+    static const bool useBalanced = getenv("HPP_NO_BALANCE") == nullptr;
+    BeamSchedule best = scheduleGreedy(I, B, Ly);
+    if (!useBalanced) return best;
+    const ll te = pwLastPosition(I, B);
+    for (double r : {1.0, 1.25}) {
+        BeamSchedule s = scheduleBalanced(I, B, Ly, r, 12000, te);
+        if (s.feasible && (!best.feasible || s.cycle < best.cycle)) best = s;
+    }
+    return best;
+}
+
+// Same, with a grid over the balance ratio and the start / end limits. Used for the final schedules (a few hundred ms).
+BeamSchedule scheduleThorough(const Instance& I, const Beam& B, const Layout& Ly) {
+    BeamSchedule best = scheduleHeuristic(I, B, Ly);
+    if (getenv("HPP_NO_BALANCE")) return best;
+    const ll te = pwLastPosition(I, B);
+    for (double r : {0.8, 1.0, 1.25, 1.6})
+        for (ll ts : {0LL, 6000LL, 9000LL, 12000LL, 14000LL, 16000LL})
+            for (ll e : {(ll)LLONG_MAX, te, te - 3000, te - 7000, te - 11000}) {
+                BeamSchedule s = scheduleBalanced(I, B, Ly, r, ts, e);
+                if (s.feasible && (!best.feasible || s.cycle < best.cycle)) best = s;
+            }
+    return best;
 }
 
 Eval evaluateLayout(const Instance& I, const Layout& L) {

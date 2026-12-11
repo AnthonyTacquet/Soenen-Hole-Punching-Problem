@@ -61,3 +61,31 @@ target_link_libraries(Soenen_Hole_Punching_Problem PRIVATE
 target_include_directories(Soenen_Hole_Punching_Problem PRIVATE
         ${GUROBI_INCLUDE_DIRS}
 )
+
+# Graph-colouring layout + network-flow scheduling solver (new approach).
+add_executable(GraphColoringSolver
+        code/src/gc_main.cpp
+        code/src/gc_solver.cpp
+        code/src/gc_solver.h
+        code/src/instance.cpp
+        code/src/instance.h
+        code/src/layout.cpp
+        code/src/layout.h
+        code/src/schedule.cpp
+        code/src/schedule.h
+        code/src/ip_solver.cpp
+        code/src/ip_solver.h
+)
+
+set_target_properties(GraphColoringSolver PROPERTIES CXX_STANDARD 17)
+
+# The exact Gurobi MILP (scheduleIP) is reused to refine the flow/heuristic schedules.
+target_compile_definitions(GraphColoringSolver PRIVATE USE_GUROBI)
+
+target_link_libraries(GraphColoringSolver PRIVATE
+        nlohmann_json::nlohmann_json
+        ${GUROBI_CXX_LIBRARY}
+        ${GUROBI_LIBRARY}
+)
+
+target_include_directories(GraphColoringSolver PRIVATE ${GUROBI_INCLUDE_DIRS})

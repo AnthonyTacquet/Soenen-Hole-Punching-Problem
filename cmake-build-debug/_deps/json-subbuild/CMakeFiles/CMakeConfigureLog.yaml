@@ -1,0 +1,79 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:16 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/home/antwaan/.opencode/bin/"
+      - "/opt/gurobi1400/linux64/bin/"
+      - "/home/antwaan/.cargo/bin/"
+      - "/home/antwaan/.local/bin/"
+      - "/home/antwaan/bin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/antwaan/Android/Sdk/emulator/"
+      - "/home/antwaan/Android/Sdk/platform-tools/"
+      - "/home/antwaan/Android/Sdk/cmdline-tools/latest/bin/"
+      - "/home/antwaan/.local/share/JetBrains/Toolbox/scripts/"
+      - "/bin/"
+    searched_directories:
+      - "/home/antwaan/.opencode/bin/uname"
+      - "/opt/gurobi1400/linux64/bin/uname"
+      - "/home/antwaan/.cargo/bin/uname"
+      - "/home/antwaan/.local/bin/uname"
+      - "/home/antwaan/bin/uname"
+      - "/usr/local/bin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/home/antwaan/.opencode/bin"
+        - "/opt/gurobi1400/linux64/bin"
+        - "/opt/gurobi1400/linux64/bin"
+        - "/home/antwaan/.cargo/bin"
+        - "/home/antwaan/.local/bin"
+        - "/home/antwaan/bin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/antwaan/Android/Sdk/emulator"
+        - "/home/antwaan/Android/Sdk/platform-tools"
+        - "/home/antwaan/Android/Sdk/cmdline-tools/latest/bin"
+        - "/home/antwaan/.local/share/JetBrains/Toolbox/scripts"
+        - "/home/antwaan/Android/Sdk/emulator"
+        - "/home/antwaan/Android/Sdk/platform-tools"
+        - "/home/antwaan/Android/Sdk/cmdline-tools/latest/bin"
+        - "/usr/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:212 (message)"
+      - "CMakeLists.txt:16 (project)"
+    message: |
+      The system is: Linux - 7.3.6-300.fc45.x86_64 - x86_64
+...
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/home/antwaan/.local/share/JetBrains/Toolbox/apps/clion/bin/cmake/linux/x64/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:218 (message)"
+      - "CMakeLists.txt:16 (project)"
+    message: |
+      The system is: Linux - 7.3.6-300.fc45.x86_64 - x86_64
+...

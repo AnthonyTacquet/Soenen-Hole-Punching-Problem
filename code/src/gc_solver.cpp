@@ -2,14 +2,16 @@
 #include "gc_solver.h"
 
 #include <algorithm>
+#include <atomic>
 #include <climits>
 #include <cstdlib>
-#include <deque>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <mutex>
 #include <set>
 #include <sstream>
+#include <thread>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -581,40 +583,74 @@ int solveGC(const std::string& inPath, const std::string& outPath, double /*minu
         }
     }
 
-    vector<BeamSchedule> sched(I.beams.size());
-    ll total = 0;
-    for (size_t b = 0; b < I.beams.size(); ++b) {
-        BeamSchedule flow = scheduleFlow(I, I.beams[b], L);
-        BeamSchedule heur = scheduleHeuristic(I, I.beams[b], L);
+    // schedule every beam independently, in parallel across all cores. Each Gurobi call
+    // (the set-cover MIP and the scheduleIP refinement) keeps a single thread; the
+    // parallelism is across beams, exactly like the original solver's worker pool.
+    const int nBeams = (int)I.beams.size();
+    vector<BeamSchedule> sched(nBeams);
+    vector<ll> beamTime(nBeams, 0);
+    vector<string> beamErr(nBeams);
+    vector<char> beamOk(nBeams, 1);
 
-        BeamSchedule best;
-        if (flow.feasible && heur.feasible) best = (flow.cycle <= heur.cycle) ? flow : heur;
-        else if (flow.feasible) best = flow;
-        else best = heur;
+    unsigned nThreads = std::thread::hardware_concurrency();
+    if (nThreads == 0) nThreads = 4;
+    nThreads = max(1u, min(nThreads, (unsigned)nBeams));
+    cout << "scheduling " << nBeams << " beams on " << nThreads << " threads\n";
+
+    atomic<int> next(0);
+    mutex io;
+    vector<thread> workers;
+    for (unsigned t = 0; t < nThreads; ++t)
+        workers.emplace_back([&]() {
+            while (true) {
+                int b = next++;
+                if (b >= nBeams) break;
+                BeamSchedule flow = scheduleFlow(I, I.beams[b], L);
+                BeamSchedule heur = scheduleHeuristic(I, I.beams[b], L);
+
+                BeamSchedule best;
+                if (flow.feasible && heur.feasible) best = (flow.cycle <= heur.cycle) ? flow : heur;
+                else if (flow.feasible) best = flow;
+                else best = heur;
 
 #ifdef USE_GUROBI
-        // exact Gurobi MILP refinement of the warm start (never returns something worse)
-        IPOptions ipo;
-        ipo.totalTime = 2.0;     // seconds for this beam
-        ipo.windowTime = 1.0;
-        ipo.threads = 1;
-        BeamSchedule ip = scheduleIP(I, I.beams[b], L, best, ipo);
-        if (ip.feasible && ip.cycle < best.cycle) best = ip;
+                // exact Gurobi MILP refinement of the warm start (never returns something worse)
+                IPOptions ipo;
+                ipo.totalTime = 2.0;     // seconds for this beam
+                ipo.windowTime = 1.0;
+                ipo.threads = 1;
+                BeamSchedule ip = scheduleIP(I, I.beams[b], L, best, ipo);
+                if (ip.feasible && ip.cycle < best.cycle) best = ip;
 #endif
 
-        if (!best.feasible) {
-            cerr << "beam " << I.beams[b].name << " infeasible (" << best.unreachable << " unreachable)\n";
+                if (!best.feasible) {
+                    beamOk[b] = 0;
+                    beamErr[b] = "infeasible (" + to_string(best.unreachable) + " unreachable)";
+                } else {
+                    string why2;
+                    if (!validateSchedule(I, I.beams[b], L, best, &why2)) {
+                        beamOk[b] = 0;
+                        beamErr[b] = "invalid schedule: " + why2;
+                    } else {
+                        sched[b] = best;
+                        beamTime[b] = best.cycle;
+                    }
+                }
+                lock_guard<mutex> lk(io);
+                cout << "  beam " << I.beams[b].name << ": cycle " << best.cycle
+                     << " (flow " << (flow.feasible ? to_string(flow.cycle) : string("-"))
+                     << ", heur " << (heur.feasible ? to_string(heur.cycle) : string("-")) << ")\n";
+            }
+        });
+    for (auto& w : workers) w.join();
+
+    ll total = 0;
+    for (int b = 0; b < nBeams; ++b) {
+        if (!beamOk[b]) {
+            cerr << "beam " << I.beams[b].name << " " << beamErr[b] << "\n";
             return 2;
         }
-        if (!validateSchedule(I, I.beams[b], L, best, &why)) {
-            cerr << "beam " << I.beams[b].name << " invalid schedule: " << why << "\n";
-            return 2;
-        }
-        sched[b] = best;
-        total += best.cycle;
-        cout << "  beam " << I.beams[b].name << ": cycle " << best.cycle
-             << " (flow " << (flow.feasible ? to_string(flow.cycle) : string("-"))
-             << ", heur " << (heur.feasible ? to_string(heur.cycle) : string("-")) << ")\n";
+        total += beamTime[b];
     }
 
     json out;

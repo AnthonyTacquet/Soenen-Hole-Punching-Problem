@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/antwaan/Documents/School/1MA/Optimization Techniques/Project/Soenen-Hole-Punching-Problem/cmake-build-debug/cmake_install.cmake",
-		"/home/antwaan/Documents/School/1MA/Optimization Techniques/Project/Soenen-Hole-Punching-Problem/cmake-build-debug/_deps/json-build/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

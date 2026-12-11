@@ -1,5 +1,0 @@
-/home/antwaan/Documents/School/1MA/Optimization Techniques/Project/Soenen-Hole-Punching-Problem/cmake-build-debug/CMakeFiles/Soenen_Hole_Punching_Problem.dir
-/home/antwaan/Documents/School/1MA/Optimization Techniques/Project/Soenen-Hole-Punching-Problem/cmake-build-debug/CMakeFiles/edit_cache.dir
-/home/antwaan/Documents/School/1MA/Optimization Techniques/Project/Soenen-Hole-Punching-Problem/cmake-build-debug/CMakeFiles/rebuild_cache.dir
-/home/antwaan/Documents/School/1MA/Optimization Techniques/Project/Soenen-Hole-Punching-Problem/cmake-build-debug/_deps/json-build/CMakeFiles/edit_cache.dir
-/home/antwaan/Documents/School/1MA/Optimization Techniques/Project/Soenen-Hole-Punching-Problem/cmake-build-debug/_deps/json-build/CMakeFiles/rebuild_cache.dir

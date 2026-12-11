@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <climits>
 #include <cstdlib>
 #include <fstream>
@@ -398,7 +399,7 @@ bool selectStrokesMIP(const Instance& I, const Beam& B, const vector<Cand>& cand
 #endif
 }
 
-BeamSchedule scheduleFlow(const Instance& I, const Beam& B, const Layout& L) {
+BeamSchedule scheduleFlow(const Instance& I, const Beam& B, const Layout& L, double mipTime) {
     BeamSchedule R;
     const int N = (int)B.holes.size();
     vector<Cand> cands = buildStrokeCandidates(I, B, L);
@@ -410,8 +411,8 @@ BeamSchedule scheduleFlow(const Instance& I, const Beam& B, const Layout& L) {
 
     vector<Rec> recs;
     // try balanced first, then fall back to unbounded per-press capacity
-    if (!selectStrokesMIP(I, B, cands, N / 2 + 2, 2.0, recs))
-        if (!selectStrokesMIP(I, B, cands, N, 2.0, recs)) { R.unreachable = N; return R; }
+    if (!selectStrokesMIP(I, B, cands, N / 2 + 2, mipTime, recs))
+        if (!selectStrokesMIP(I, B, cands, N, mipTime, recs)) { R.unreachable = N; return R; }
 
     // defensive force split (the MIP already enforces the force budget)
     vector<Rec> split;
@@ -556,7 +557,9 @@ json strokeJson(const Instance& I, const BeamSchedule& s) {
 // ------------------------------------------------------------------------------------------------
 // top-level solver
 // ------------------------------------------------------------------------------------------------
-int solveGC(const std::string& inPath, const std::string& outPath, double /*minutes*/, unsigned /*seed*/) {
+int solveGC(const std::string& inPath, const std::string& outPath, double minutes, unsigned /*seed*/) {
+    const auto tStart = chrono::steady_clock::now();
+    const double budgetSec = minutes * 60.0;
     Instance I;
     try {
         I = loadInstance(inPath);
@@ -598,6 +601,19 @@ int solveGC(const std::string& inPath, const std::string& outPath, double /*minu
     nThreads = max(1u, min(nThreads, (unsigned)nBeams));
     cout << "scheduling " << nBeams << " beams on " << nThreads << " threads\n";
 
+    // Per-beam time budget from the remaining wall-clock budget, so a longer run actually
+    // spends its time refining the IP instead of finishing early. Each beam gets its share
+    // of the (CPU-seconds = wall-clock * threads) budget; the set-cover MIP gets a fraction
+    // and the scheduleIP windowed MILP gets the rest.
+    const double layoutSec = chrono::duration<double>(chrono::steady_clock::now() - tStart).count();
+    const double schedSec = max(1.0, budgetSec - layoutSec);
+    double perBeam = schedSec * (double)nThreads / max(1, nBeams);
+    perBeam = max(0.5, min(perBeam, 60.0));
+    const double mipTime = min(perBeam * 0.15, 6.0);   // set-cover MIP (may run twice)
+    const double ipTime = perBeam * 0.65;               // scheduleIP windowed MILP
+    const auto globalDeadline = tStart + chrono::milliseconds((long)(budgetSec * 1000.0));
+    cout << "per-beam budget: " << perBeam << "s (set-cover " << mipTime << "s, IP " << ipTime << "s)\n";
+
     atomic<int> next(0);
     mutex io;
     vector<thread> workers;
@@ -606,7 +622,7 @@ int solveGC(const std::string& inPath, const std::string& outPath, double /*minu
             while (true) {
                 int b = next++;
                 if (b >= nBeams) break;
-                BeamSchedule flow = scheduleFlow(I, I.beams[b], L);
+                BeamSchedule flow = scheduleFlow(I, I.beams[b], L, mipTime);
                 BeamSchedule heur = scheduleHeuristic(I, I.beams[b], L);
 
                 BeamSchedule best;
@@ -616,12 +632,14 @@ int solveGC(const std::string& inPath, const std::string& outPath, double /*minu
 
 #ifdef USE_GUROBI
                 // exact Gurobi MILP refinement of the warm start (never returns something worse)
-                IPOptions ipo;
-                ipo.totalTime = 2.0;     // seconds for this beam
-                ipo.windowTime = 1.0;
-                ipo.threads = 1;
-                BeamSchedule ip = scheduleIP(I, I.beams[b], L, best, ipo);
-                if (ip.feasible && ip.cycle < best.cycle) best = ip;
+                if (chrono::steady_clock::now() < globalDeadline) {
+                    IPOptions ipo;
+                    ipo.totalTime = ipTime;              // seconds for this beam
+                    ipo.windowTime = min(ipTime, 5.0);
+                    ipo.threads = 1;
+                    BeamSchedule ip = scheduleIP(I, I.beams[b], L, best, ipo);
+                    if (ip.feasible && ip.cycle < best.cycle) best = ip;
+                }
 #endif
 
                 if (!best.feasible) {

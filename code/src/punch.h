@@ -13,13 +13,13 @@ public:
     punch(int d);
     punch(int x, int y, int d, int holder);
     punch(punch* punch);
-    int set_x(int x);
+    void set_x(int x);
     int get_x();
-    int set_y(int y);
+    void set_y(int y);
     int get_y();
     int get_d();
     int get_holder();
-    int set_holder(int holder);
+    void set_holder(int holder);
 };
 
 

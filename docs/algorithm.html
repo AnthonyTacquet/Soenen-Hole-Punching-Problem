@@ -107,7 +107,9 @@ a  ∈ [ base_i − sx − Δx_i/2 ,  base_i − sx + Δx_i/2 ]   <span class="c
   <div class="pipe">
     <div class="stage"><span class="tag">load</span><b>loadInstance</b><span>parse JSON → <code>Instance</code> (beams, holes, presses)</span></div>
     <div class="arrow">→</div>
-    <div class="stage"><span class="tag">colour</span><b>designLayout</b><span>graph colouring → punch layout</span></div>
+    <div class="stage"><span class="tag">colour</span><b>designLayout</b><span>graph colouring → punch layout seed</span></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="tag">local search</span><b>anneal / polish / refine</b><span>simulated annealing on the colouring seed</span></div>
     <div class="arrow">→</div>
     <div class="stage"><span class="tag">schedule</span><b>per beam, 4 threads</b><span>set-cover MIP + heuristic + MILP</span></div>
     <div class="arrow">→</div>
@@ -115,6 +117,11 @@ a  ∈ [ base_i − sx − Δx_i/2 ,  base_i − sx + Δx_i/2 ]   <span class="c
     <div class="arrow">→</div>
     <div class="stage"><span class="tag">output</span><b>JSON</b><span><code>instance / total_time / press_configs / beams</code></span></div>
   </div>
+  <p class="muted">
+    The colouring produces a dense starting layout; then <b>4 independent simulated-annealing starts</b> run in
+    parallel (the original solver's <code>anneal</code>), the best is kept, and deterministic <code>polish</code> +
+    diameter <code>refineDiameters</code> close the remaining gap (instance0 drops 34 → ~27 punches and 4.94M → ~4.5M).
+  </p>
 </section>
 
 <section id="layout">
@@ -244,6 +251,12 @@ x_{c,h} ≤ y_c                        <span class="cm">// a stroke is used iff 
     <b>4 threads</b> (the assignment's limit), each running a <b>single-threaded</b> Gurobi solve
     (<code>GRB_IntParam_Threads = 1</code> in both <code>selectStrokesMIP</code> and <code>scheduleIP</code>), so the
     concurrency comes from the beam pool, not from inside Gurobi.
+  </p>
+  <p>
+    The <code>minutes</code> budget is split across beams: after the (single-threaded) layout phase, the remaining
+    wall-clock budget × threads is divided by the number of beams to get a per-beam CPU budget, of which the set-cover
+    MIP takes ~15% and <code>scheduleIP</code> ~65%. A global deadline is a backstop. So a 10-minute run actually
+    spends its time refining the MILPs instead of finishing early with a fixed 2 s/beam cap.
   </p>
   <pre><code><span class="kw">unsigned</span> nThreads = std::thread::hardware_concurrency();
 <span class="kw">if</span> (nThreads == <span class="num">0</span>) nThreads = <span class="num">4</span>;

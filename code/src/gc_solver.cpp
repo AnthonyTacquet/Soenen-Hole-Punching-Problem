@@ -588,22 +588,38 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
         }
     }
 
-    // ---- local search on the colouring seed: reuse the original solver's anneal / polish /
-    //      diameter refinement so the one-shot greedy layout is polished competitively ----
+    // ---- local search on the colouring seed: multi-start simulated annealing (4 independent
+    //      seeds in parallel), then deterministic polish + diameter refinement on the best ----
     {
-        Items items;
+        Items seedItems;
         for (size_t i = 0; i < L.p.size(); ++i)
             for (const Pt& p : L.p[i])
-                items.push_back({p.x, p.y, p.d, (int)i, (int)items.size()});   // each punch = its own group
+                seedItems.push_back({p.x, p.y, p.d, (int)i, (int)seedItems.size()});   // each punch = its own group
 
-        mt19937 rng(seed * 2654435761u + 1);
         auto at = [&](double frac) {
             return tStart + chrono::milliseconds((long)(budgetSec * frac * 1000.0));
         };
-        Eval eval;
-        items = anneal(I, items, at(0.35), rng, eval);
+
+        const int NSTARTS = 4;
+        vector<Items> cand(NSTARTS);
+        vector<Eval> candEval(NSTARTS);
+        vector<thread> ws;
+        for (int s = 0; s < NSTARTS; ++s)
+            ws.emplace_back([&, s]() {
+                mt19937 rng2(seed * 2654435761u + (unsigned)s * 1013904223u + 1);
+                cand[s] = anneal(I, seedItems, at(0.35), rng2, candEval[s]);
+            });
+        for (auto& w : ws) w.join();
+
+        int best = 0;
+        for (int s = 1; s < NSTARTS; ++s)
+            if (candEval[s].cost() < candEval[best].cost()) best = s;
+
+        Items items = cand[best];
+        Eval eval = candEval[best];
         items = polish(I, items, at(0.40), eval);
         items = refineDiameters(I, items, at(0.42), eval);
+        mt19937 rng(seed * 2654435761u + 1);
         repairCoverage(I, items, rng);
         L = toLayout(I, items);
         if (!layoutValid(I, L, &why)) {
@@ -611,7 +627,7 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
             return 2;
         }
         cout << "layout after refine: " << L.p[0].size() << " punches on PW, "
-             << L.p[1].size() << " on PWX\n";
+             << L.p[1].size() << " on PWX (best of " << NSTARTS << " starts)\n";
     }
 
     // schedule every beam independently, in parallel across all cores. Each Gurobi call

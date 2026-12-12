@@ -10,6 +10,7 @@
 #include <iostream>
 #include <map>
 #include <mutex>
+#include <random>
 #include <set>
 #include <sstream>
 #include <thread>
@@ -19,6 +20,7 @@
 
 #include "instance.h"
 #include "layout.h"
+#include "placement.h"
 #include "schedule.h"
 
 #ifdef USE_GUROBI
@@ -557,7 +559,7 @@ json strokeJson(const Instance& I, const BeamSchedule& s) {
 // ------------------------------------------------------------------------------------------------
 // top-level solver
 // ------------------------------------------------------------------------------------------------
-int solveGC(const std::string& inPath, const std::string& outPath, double minutes, unsigned /*seed*/) {
+int solveGC(const std::string& inPath, const std::string& outPath, double minutes, unsigned seed) {
     const auto tStart = chrono::steady_clock::now();
     const double budgetSec = minutes * 60.0;
     Instance I;
@@ -586,6 +588,32 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
         }
     }
 
+    // ---- local search on the colouring seed: reuse the original solver's anneal / polish /
+    //      diameter refinement so the one-shot greedy layout is polished competitively ----
+    {
+        Items items;
+        for (size_t i = 0; i < L.p.size(); ++i)
+            for (const Pt& p : L.p[i])
+                items.push_back({p.x, p.y, p.d, (int)i, (int)items.size()});   // each punch = its own group
+
+        mt19937 rng(seed * 2654435761u + 1);
+        auto at = [&](double frac) {
+            return tStart + chrono::milliseconds((long)(budgetSec * frac * 1000.0));
+        };
+        Eval eval;
+        items = anneal(I, items, at(0.35), rng, eval);
+        items = polish(I, items, at(0.40), eval);
+        items = refineDiameters(I, items, at(0.42), eval);
+        repairCoverage(I, items, rng);
+        L = toLayout(I, items);
+        if (!layoutValid(I, L, &why)) {
+            cerr << "layout invalid after refine: " << why << "\n";
+            return 2;
+        }
+        cout << "layout after refine: " << L.p[0].size() << " punches on PW, "
+             << L.p[1].size() << " on PWX\n";
+    }
+
     // schedule every beam independently, in parallel across all cores. Each Gurobi call
     // (the set-cover MIP and the scheduleIP refinement) keeps a single thread; the
     // parallelism is across beams, exactly like the original solver's worker pool.
@@ -608,7 +636,9 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
     const double layoutSec = chrono::duration<double>(chrono::steady_clock::now() - tStart).count();
     const double schedSec = max(1.0, budgetSec - layoutSec);
     double perBeam = schedSec * (double)nThreads / max(1, nBeams);
-    perBeam = max(0.5, min(perBeam, 60.0));
+    // perBeam <= schedSec already (nThreads <= nBeams), so no extra cap is needed;
+    // the 0.5s floor only guards against absurdly small budgets.
+    perBeam = max(0.5, perBeam);
     const double mipTime = min(perBeam * 0.15, 6.0);   // set-cover MIP (may run twice)
     const double ipTime = perBeam * 0.65;               // scheduleIP windowed MILP
     const auto globalDeadline = tStart + chrono::milliseconds((long)(budgetSec * 1000.0));

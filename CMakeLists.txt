@@ -75,6 +75,8 @@ add_executable(GraphColoringSolver
         code/src/schedule.h
         code/src/ip_solver.cpp
         code/src/ip_solver.h
+        code/src/placement.cpp
+        code/src/placement.h
 )
 
 set_target_properties(GraphColoringSolver PROPERTIES CXX_STANDARD 17)

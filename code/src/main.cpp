@@ -33,23 +33,33 @@ struct Result {
     Eval e;
 };
 
-// One start. `minutes` is a HARD budget for the whole start (every phase
-// respects its deadline): patterns+merge <= 25%, annealing until 85%, polish
-// until 100%.
-Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
-    const auto T0 = chrono::steady_clock::now();
-    const auto ms = [&](double frac) { return T0 + chrono::milliseconds((long)(minutes * 60000 * frac)); };
+// Fixed annealing effort: number of layout evaluations per minute of layout
+// budget. A fixed (rather than wall-clock) evaluation count keeps the result
+// deterministic — the same seed always yields the same result.
+constexpr double ANNEAL_EVALS_PER_MINUTE = 1000.0;
+constexpr double ANNEAL_BUDGET_FRACTION = 0.35;   // annealing's share of the layout budget
+// Fixed upper bound on polish evaluations (a safety cap; polish usually
+// converges well below it).
+constexpr double POLISH_EVALS_PER_MINUTE = 1000.0;
+
+// One start. The layout search runs a FIXED number of iterations (derived from
+// the budget), so the result depends only on the seed and not on wall-clock
+// timing. `minutes` is the layout budget for this start; `globalStart` and
+// `totalBudgetSeconds` are the whole-run clock and budget, used only to report
+// progress as a percentage of the total time limit.
+Result runStart(const Instance& I, int id, unsigned seed, double minutes,
+                chrono::steady_clock::time_point globalStart, double totalBudgetSeconds) {
     auto lap = [&](const char* what) {
-        if (getenv("HPP_VERBOSE")) {
-            auto elapsed = std::chrono::steady_clock::now() - T0;
-            double progress = chrono::duration<double>(elapsed).count() * 100.0 / (60.0 * minutes);
-            fprintf(stdout, "\t=> [start %d] %-8s progress=%.1f%%\n", id, what, progress);
-        }
+        double elapsed = chrono::duration<double>(chrono::steady_clock::now() - globalStart).count();
+        double pct = 100.0 * elapsed / totalBudgetSeconds;
+        double remaining = totalBudgetSeconds - elapsed;
+        fprintf(stdout, "\t=> [start %d] %-8s  elapsed %6.1fs  (%5.1f%% used, %6.1fs left)\n",
+                id, what, elapsed, pct, remaining < 0 ? 0.0 : remaining);
     };
     mt19937 rng(seed + 7919u * (unsigned)id);
 
     // 1. Extract patterns from the beams (different anchoring per start), then
-    // 2. merge them into compact patterns.
+    // 2. merge them into compact patterns (runs to convergence).
     vector<Pattern> pool;
     int variant = id % 3;
     for (const Beam& b : I.beams) {
@@ -58,18 +68,20 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     }
     pool = dedupePatterns(pool);
     lap("extract");
-    pool = mergePatterns(I, pool, rng, ms(0.25));
-    lap("merge");
-
-    // 3. Place the patterns in the holders, then 4. run the local search.
+    pool = mergePatterns(I, pool, rng);
+    lap("merge");    // 3. Place the patterns in the holders, then 4. run the local search.
     Items items = placePatterns(I, pool, 0, rng);
     repairCoverage(I, items, rng);
     lap("place");
 
+    // Annealing runs a fixed number of layout evaluations (deterministic), then
+    // polish runs until convergence (capped by a fixed evaluation budget).
+    long annealEvals = (long)(minutes * ANNEAL_EVALS_PER_MINUTE * ANNEAL_BUDGET_FRACTION);
+    long polishEvals = (long)(minutes * POLISH_EVALS_PER_MINUTE);
     Result r;
-    r.items = anneal(I, items, ms(0.85), rng, r.e);
+    r.items = anneal(I, items, annealEvals, rng, r.e);
     lap("anneal");
-    r.items = polish(I, r.items, ms(1.0), r.e);
+    r.items = polish(I, r.items, polishEvals, r.e);
     lap("polish");
     return r;
 }
@@ -103,11 +115,35 @@ int main(int argc, char** argv) {
     const auto startTime = chrono::steady_clock::now();
     string inPath = argv[1];
     string outPath = argv[2];
-    double minutes = stod(argv[3]);      // TOTAL time budget (layout search + IP phase)
+    double minutes = stod(argv[3]);      // total effort budget (layout search + MILP phase)
     unsigned seed = (unsigned)stoul(argv[4]);
 
-    double ipTime = 2; // minutes, wall-clock budget of the whole IP phase
-    int threads = (int)std::thread::hardware_concurrency();
+    // Print elapsed time / percentage of the total budget at key checkpoints.
+    const double totalBudgetSeconds = minutes * 60.0;
+    auto progress = [&](const char* what) {
+        double elapsed = chrono::duration<double>(chrono::steady_clock::now() - startTime).count();
+        double pct = 100.0 * elapsed / totalBudgetSeconds;
+        double remaining = totalBudgetSeconds - elapsed;
+        fprintf(stdout, "[progress] %-22s %7.1fs elapsed (%5.1f%%)  %7.1fs remaining\n",
+                what, elapsed, pct, remaining < 0 ? 0.0 : remaining);
+    };
+
+    // Split the total budget between the layout search and the exact MILP
+    // phase. The MILP is the bottleneck, so it gets a fixed fraction of the
+    // total (configurable) rather than a hard-coded number of minutes.
+    double ipFraction = 0.6;   // fraction of the budget reserved for the MILP phase
+    if (const char* f = getenv("HPP_IP_FRACTION")) ipFraction = atof(f);
+    if (ipFraction < 0.05) ipFraction = 0.05;
+    if (ipFraction > 0.8) ipFraction = 0.8;
+    double ipTime = minutes * ipFraction;   // minutes, wall-clock budget of the IP phase
+
+    // How many of the best heuristic candidates to re-sequence with the MILP.
+    // Solving all of them would spread the IP budget too thinly over many beams
+    // (each beam would get too little solver time to improve anything).
+    int ipCandidates = 1;
+    if (const char* c = getenv("HPP_IP_CANDIDATES")) ipCandidates = max(1, atoi(c));
+
+    int threads = 4;   // preferred: only use 4 threads (HPP_THREADS can override)
     if (threads < 1) threads = 1;
     if (const char* t = getenv("HPP_THREADS")) threads = max(1, atoi(t));
     bool useIP = true;
@@ -146,13 +182,14 @@ int main(int argc, char** argv) {
             while (true) {
                 int id = counter++;
                 if (id >= starts) break;
-                results[id] = runStart(I, id, seed, perStart);
+                results[id] = runStart(I, id, seed, perStart, startTime, totalBudgetSeconds);
                 lock_guard<mutex> lk(io);
                 cout << "=> start " << id << ": cycle " << results[id].e.cycle << " (unreachable "
                      << results[id].e.unreachable << "), " << results[id].items.size() << " punches\n";
             }
         });
     for (auto& th : pool) th.join();
+    progress("layout search done");
 
     // Rank the starts from best to worst.
     vector<int> order(starts);
@@ -161,7 +198,7 @@ int main(int argc, char** argv) {
     sort(order.begin(), order.end(), [&](int a, int b) { return results[a].e.cost() < results[b].e.cost(); });
 
     // ---- Final scheduling of the best layouts (MILP when available).
-    const int candidateCount = useIP ? min(starts, max(1, threads)) : 1;
+    const int candidateCount = useIP ? min(starts, ipCandidates) : 1;
     const int beamCount = (int)I.beams.size();
     vector<Layout> layouts(candidateCount);
     vector<vector<BeamSchedule>> schedules(candidateCount, vector<BeamSchedule>(beamCount));
@@ -183,11 +220,13 @@ int main(int argc, char** argv) {
     }
 
 #ifdef USE_GUROBI
-    // 2. MILP per (candidate, beam) in parallel.
+    // 2. MILP per (candidate, beam) in parallel. Each solve gets a FIXED time
+    //    limit and a fixed seed, so the whole phase is deterministic (the result
+    //    depends only on the run seed, not on wall-clock scheduling).
     if (useIP) {
         const int taskCount = candidateCount * beamCount;
         const double perTask = ipTime * 60.0 * threads / max(1, taskCount);
-        const auto ipDeadline = chrono::steady_clock::now() + chrono::milliseconds((long)(ipTime * 60000));
+        progress("MILP: start");
         atomic<int> nextTask(0);
         vector<thread> workers;
         for (int t = 0; t < threads; ++t)
@@ -198,11 +237,8 @@ int main(int argc, char** argv) {
                     int c = task / beamCount, b = task % beamCount;
                     if (!candidateValid[c]) continue;
 
-                    double left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
-                    double tl = min(perTask, left);
-                    if (tl < 0.2) continue;                     // budget used up: keep heuristic
-
-                    BeamSchedule ip = scheduleIP(I, I.beams[b], layouts[c], schedules[c][b], tl, 1, 1);
+                    cout << "Set time limit: " << perTask << endl;
+                    BeamSchedule ip = scheduleIP(I, I.beams[b], layouts[c], schedules[c][b], perTask, 1, 1, seed);
                     if (ip.feasible && ip.cycle < schedules[c][b].cycle) {
                         lock_guard<mutex> lk(io);
                         cerr << "  MILP improved candidate " << c << " beam " << b << ": "
@@ -212,12 +248,14 @@ int main(int argc, char** argv) {
                 }
             });
         for (auto& w : workers) w.join();
+        progress("MILP: done");
     }
 #endif
 
     // 3. Validate and pick the best candidate.
     Layout bestLayout;
     vector<BeamSchedule> bestSchedules;
+    Items bestItems;
     ll bestTotalTime = LLONG_MAX;
     for (int c = 0; c < candidateCount; ++c) {
         if (!candidateValid[c]) continue;
@@ -238,6 +276,7 @@ int main(int argc, char** argv) {
             bestTotalTime = total;
             bestLayout = layouts[c];
             bestSchedules = schedules[c];
+            bestItems = results[order[c]].items;
         }
     }
     if (bestTotalTime == LLONG_MAX) {
@@ -245,8 +284,48 @@ int main(int argc, char** argv) {
         return 2;
     }
 
+    // ---- Time filling: if the MILP phase ended (or was skipped) before the
+    //      total budget was used up, spend the remaining time on extra
+    //      heuristic layout search (anneal + polish), re-scheduling each round
+    //      and keeping improvements. A small, fixed evaluation budget per round
+    //      keeps the loop running until the wall-clock deadline is reached,
+    //      regardless of how fast/slow the evaluations are on this instance.
+    {
+        const auto totalDeadline = startTime + chrono::milliseconds((long)(minutes * 60000));
+        mt19937 extraRng(seed ^ 0x9e3779b9u);   // separate RNG stream for the extra search
+        const long evalsPerRound = 200;
+        while (chrono::steady_clock::now() < totalDeadline) {
+            Eval e;
+            Items improved = anneal(I, bestItems, evalsPerRound, extraRng, e);
+            improved = polish(I, improved, evalsPerRound, e);
+
+            // Re-schedule the improved layout heuristically and adopt if better.
+            Layout L = toLayout(I, improved);
+            if (!layoutValid(I, L, &errorReason)) break;
+            ll total = 0;
+            bool ok = true;
+            vector<BeamSchedule> sched(beamCount);
+            for (int b = 0; b < beamCount; ++b) {
+                sched[b] = scheduleHeuristic(I, I.beams[b], L);
+                if (!sched[b].feasible) { ok = false; break; }
+                total += sched[b].cycle;
+            }
+            if (!ok) break;
+
+            if (total < bestTotalTime) {
+                bestTotalTime = total;
+                bestLayout = L;
+                bestSchedules = sched;
+                bestItems = improved;
+                cerr << "  extra search improved to " << total << "\n";
+            }
+        }
+        progress("extra search done");
+    }
+
     // ---- Output (format of toy2_example-output.json; punch x/y are
     //      holder-CENTRED in the output).
+    progress("validation + output");
     json out;
     out["instance"] = I.name;
     out["total_time"] = bestTotalTime;

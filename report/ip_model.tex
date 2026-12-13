@@ -1,0 +1,283 @@
+% ============================================================================
+%  Soenen Hole Punching Problem -- Integer Programming model for the stroke
+%  sequencing subproblem (schedule/scheduleIP, compiled only with USE_GUROBI).
+%
+%  This file documents the MILP that, for ONE beam and a FIXED punch layout,
+%  finds the optimal order of the strokes. It is a companion to main.tex and
+%  is written to be compilable on its own (pdflatex ip_model.tex).
+% ============================================================================
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[
+	top=2.4cm,
+	bottom=2.4cm,
+	left=2.2cm,
+	right=2.2cm
+]{geometry}
+
+\linespread{1.15}
+\setlength{\parskip}{5pt}
+
+\title{Stroke Sequencing as an Integer Program}
+\author{Soenen Hole Punching Problem}
+\date{\today}
+
+% Convenience operators ------------------------------------------------------
+\newcommand{\dd}{\mathrm{d}}
+
+\begin{document}
+
+\maketitle
+
+\section*{Scope}
+The overall problem is decomposed into two levels (see the code documentation):
+\begin{enumerate}
+	\item \textbf{Layout} --- which punches sit where on each holder, shared by
+	      all beams. This is searched heuristically (patterns, bin packing,
+	      simulated annealing, \texttt{polish}).
+	\item \textbf{Scheduling} --- for a \emph{fixed} layout, the order in which
+	      the presses stroke to punch every hole of \emph{one} beam as fast as
+	      possible.
+\end{enumerate}
+
+This document describes the \emph{exact} model used for the second level,
+implemented in \texttt{code/src/schedule/ip\_schedule.cpp} as
+\texttt{scheduleIP}. Inside the local search a fast greedy heuristic
+(\texttt{scheduleHeuristic}) evaluates layouts; at the very end the best
+layouts are re-sequenced exactly with this MILP (when built with Gurobi).
+
+\section{Setting and notation}
+
+We fix one beam with $N$ holes and a layout of punches on $P$ presses. A press
+strokes by lowering its holder onto the beam; within one stroke every punch of
+that press is active. A \emph{stop} is a beam position $a$ at which one or more
+presses stroke simultaneously; a \emph{slot} $s$ is one stop, indexed in beam
+order.
+
+All lengths are in $0.1\,\text{mm}$, all times in $0.1\,\text{ms}$, so
+$\text{time} = \text{pace} \times \text{distance}$ holds with no conversion.
+
+\subsection*{Sets}
+\begin{align*}
+	\mathcal{H} &= \{1,\dots,N\} &\quad& \text{holes of the beam} \\
+	\mathcal{I} &= \{1,\dots,P\} &\quad& \text{presses} \\
+	\mathcal{P}_i &&& \text{punches installed on press } i \text{ (fixed by the layout)} \\
+	\mathcal{E}  &&& \text{compatible triples } e = (h_e, i_e, p_e):\ \text{punch } p_e \text{ of press } i_e \text{ can punch hole } h_e \\
+	\mathcal{E}_h &= \{ e \in \mathcal{E} : h_e = h \} &\quad& \text{triples that can punch hole } h \\
+	\mathcal{S} &= \{0,1,\dots,S-1\} &\quad& \text{slots (stops), in beam order}
+\end{align*}
+
+\subsection*{Parameters}
+\begin{align*}
+	\tau   &&& \text{duration of one stroke (punchTime)} \\
+	v_f,\ v_d &&& \text{feed pace, holder pace (time per unit distance)} \\
+	\mathrm{base}_i = i \cdot L &&& \text{machine } x \text{ of press } i \text{'s left edge } (L = \text{inter-press distance}) \\
+	\Delta x_i,\ \Delta y_i &&& \text{holder travel range of press } i \text{ (holder moves } \pm\tfrac{\Delta x_i}{2},\ \pm\tfrac{\Delta y_i}{2}) \\
+	F^{\max}_i &&& \text{maximum force per stroke of press } i \\
+	f_e &&& \text{force needed to punch hole } h_e \text{ (diameter} \times \text{thickness)}
+\end{align*}
+
+For each compatible triple $e$, with punch position $(p^x_e, p^y_e)$ and hole
+position $(h^x_e, h^y_e)$, we precompute the rigid holder shift and the beam
+window in which the punch can reach the hole:
+\begin{align*}
+	s^x_e &= h^x_e - p^x_e, & s^y_e &= h^y_e - p^y_e \\
+	\ell_e &= \max\!\big(0,\ \mathrm{base}_{i_e} - s^x_e - \tfrac{\Delta x_{i_e}}{2}\big), & u_e &= \mathrm{base}_{i_e} - s^x_e + \tfrac{\Delta x_{i_e}}{2}
+\end{align*}
+and we set $Q_{\max} = \max_{e \in \mathcal{E}} u_e$, the largest beam position
+that can ever be needed.
+
+\section{Preprocessing}
+
+Before building the model we reduce its size and seed it with a good solution.
+
+\subsection{Compatible-pair generation}
+For every hole $h$, press $i$ and punch $p$, the triple is kept iff
+\begin{enumerate}
+	\item the diameters match: $d_p = d_h$;
+	\item the holder can reach in $y$: $2\,|s^y_e| \le \Delta y_i$;
+	\item the beam window is non-empty: $\ell_e \le u_e$.
+\end{enumerate}
+The shift $(s^x_e, s^y_e)$ and window $[\ell_e, u_e]$ are stored with the pair
+and reused by the geometry and timing constraints.
+
+\subsection{Unreachable holes}
+If some hole $h$ has $\mathcal{E}_h = \emptyset$, no stroke can ever punch it:
+the model is infeasible for this layout and the beam is reported unreachable
+without invoking the solver.
+
+\subsection{Slot-count reduction}\label{sec:slot-reduction}
+Worst case we need one stop per hole, so $S = N$. If a feasible heuristic
+schedule already exists (the greedy scheduler produced one), its number of
+stops $\lvert \mathcal{S}^{\text{warm}} \rvert$ is an upper bound, so we can
+tighten
+\[
+	S = \min\big(N,\ \lvert \mathcal{S}^{\text{warm}} \rvert + S^{\text{extra}}\big)
+\]
+with $S^{\text{extra}} = 1$ in the final phase. Fewer slots means far fewer
+binary variables.
+
+\subsection{Warm start}
+The heuristic schedule is passed to Gurobi as a MIP start: $x_{e,s}$ is fixed
+to its value in the heuristic (the beam positions $q_s$ are seeded too). This
+gives the solver a feasible incumbent immediately and speeds up the search.
+
+\section{Decision variables}
+\begin{align*}
+	x_{e,s} \in \{0,1\} &&& \text{triple } e \text{ is used in slot } s \\
+	z_s \in \{0,1\} &&& \text{slot } s \text{ is active (contains at least one stroke)} \\
+	w_{i,s} \in \{0,1\} &&& \text{press } i \text{ strokes in slot } s \\
+	q_s \in [0, Q_{\max}] &&& \text{beam position in slot } s \\
+	o^x_{i,s} \in [-\tfrac{\Delta x_i}{2}, \tfrac{\Delta x_i}{2}],\quad o^y_{i,s} \in [-\tfrac{\Delta y_i}{2}, \tfrac{\Delta y_i}{2}] &&& \text{holder offsets of press } i \text{ in slot } s \\
+	T_s \ge 0 &&& \text{start time of slot } s \quad (T_0 = 0) \\
+	C &&& \text{makespan (cycle time), the objective}
+\end{align*}
+
+\section{Objective}
+\[
+	\min \; C
+\]
+The makespan dominates every stroke's completion time (see below), so
+minimising $C$ minimises the time at which the last stroke of this beam ends.
+
+\section{Constraints}
+
+\subsection{Coverage}
+Each hole is punched exactly once:
+\[
+	\sum_{e \in \mathcal{E}_h} \sum_{s \in \mathcal{S}} x_{e,s} = 1
+	\qquad \forall h \in \mathcal{H}.
+\]
+
+\subsection{Punch usage}
+A punch can be in at most one hit per slot (it is a rigid tool): for each
+press $i$, punch $p \in \mathcal{P}_i$ and slot $s$,
+\[
+	\sum_{e \in \mathcal{E}:\ i_e = i,\ p_e = p} x_{e,s} \le 1 .
+\]
+
+\subsection{Force}
+The total force of one stroke must not exceed the press's limit:
+\[
+	\sum_{e:\ i_e = i} f_e \, x_{e,s} \;\le\; F^{\max}_i
+	\qquad \forall i \in \mathcal{I},\ s \in \mathcal{S}.
+\]
+
+\subsection{Activity linking}
+A press is active in a slot iff it has a hit there; a slot is active iff any
+press is active; and once the beam stops it stays stopped (the $z$ flags are
+non-increasing so the model does not place ``empty'' stops in the middle):
+\begin{align*}
+	x_{e,s} &\le w_{i_e,s} &\qquad& \forall e \in \mathcal{E},\ s \in \mathcal{S} \\
+	w_{i,s} &\le z_s &\qquad& \forall i \in \mathcal{I},\ s \in \mathcal{S} \\
+	z_{s+1} &\le z_s &\qquad& \forall s = 0,\dots,S-2 .
+\end{align*}
+
+\subsection{Geometry (big-M)}
+When $x_{e,s}=1$, the holder of press $i_e$ must be shifted so that punch
+$p_e$ lands exactly on hole $h_e$. In slot $s$ the punch is at
+$p^x_e + o^x_{i_e,s}$ and the hole is at $h^x_e - q_s$ (beam advanced by
+$q_s$), so the hit equations read
+\[
+	h^x_e - q_s = \mathrm{base}_{i_e} + o^x_{i_e,s} + p^x_e ,
+	\qquad
+	h^y_e = o^y_{i_e,s} + p^y_e ,
+\]
+which, using $s^x_e, s^y_e$, are equivalent to
+\[
+	q_s - o^x_{i_e,s} = \mathrm{base}_{i_e} - s^x_e =: k_e ,
+	\qquad
+	o^y_{i_e,s} = s^y_e .
+\]
+These are imposed with a big-M so they are active only when $x_{e,s}=1$:
+\begin{align*}
+	o^y_{i_e,s} - s^y_e &\le M^y_e\,(1 - x_{e,s}), & o^y_{i_e,s} - s^y_e &\ge -M^y_e\,(1 - x_{e,s}) \\
+	q_s - o^x_{i_e,s} - k_e &\le M^x_e\,(1 - x_{e,s}), & q_s - o^x_{i_e,s} - k_e &\ge -M^x_e\,(1 - x_{e,s})
+\end{align*}
+for all $e \in \mathcal{E},\ s \in \mathcal{S}$, with
+\[
+	M^y_e = \Delta y_{i_e} + 1,
+	\qquad
+	M^x_e = Q_{\max} + \tfrac{\Delta x_{i_e}}{2} + \lvert k_e \rvert + 1 .
+\]
+
+\subsection{Beam monotonicity}
+The beam only moves forward, so positions are non-decreasing:
+\[
+	q_{s+1} \ge q_s \qquad \forall s = 0,\dots,S-2 .
+\]
+
+\subsection{Timing}
+The start time of slot $s+1$ must be late enough for the beam to feed to its
+new position \emph{and} for every holder to travel to its new offset. An idle
+holder has free offsets, so it may move ``in advance'' over several slots.
+\begin{align*}
+	T_{s+1} &\;\ge\; T_s + \tau z_s + v_f\,(q_{s+1} - q_s) \\
+	T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^x_{i,s+1} - o^x_{i,s}) \\
+	T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^x_{i,s} - o^x_{i,s+1}) \\
+	T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^y_{i,s+1} - o^y_{i,s}) \\
+	T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^y_{i,s} - o^y_{i,s+1})
+\end{align*}
+for all $i \in \mathcal{I}$ and $s = 0,\dots,S-2$. The two inequalities per
+axis are the linear form of the absolute value $\lvert \Delta o \rvert$ of the
+holder travel.
+
+\subsection{Makespan}
+\[
+	C \;\ge\; T_s + \tau z_s \qquad \forall s \in \mathcal{S}.
+\]
+
+\section{Solution extraction and validation}
+After optimisation, the $x_{e,s}$ values are rounded ($> 0.5$) and the slots
+are rebuilt into an exact integer schedule:
+\begin{itemize}
+	\item per slot, the used pairs are grouped by press;
+	\item the beam position $a_s$ is taken from $q_s$, clamped to the common
+	      feasible window $\big[\max \ell_e,\ \min u_e\big]$ of that slot's pairs;
+	\item each press gets one stroke whose offset is derived from the pair's
+	      shift ($o^y = s^y_e$, $o^x = a_s - \mathrm{base}_i + s^x_e$); all pairs
+	      of a press in one slot must agree on this offset, otherwise the
+	      solution is rejected;
+	\item the resulting schedule is re-checked by \texttt{validateSchedule}
+	      before it is accepted.
+\end{itemize}
+
+\section{Implementation notes}
+\begin{itemize}
+	\item \textbf{Tolerances.} Because of the big-M constraints, Gurobi's
+	      integrality tolerance is tightened ($\texttt{IntFeasTol} = 10^{-9}$,
+	      $\texttt{FeasibilityTol} = 10^{-9}$) to avoid fractional
+	      $x$ values.
+	\item \textbf{Model size.} The number of binaries is dominated by
+	      $\lvert\mathcal{E}\rvert \cdot S$; the slot reduction of
+	      Section~\ref{sec:slot-reduction} is what keeps it tractable.
+	\item \textbf{Time limit.} Each (candidate, beam) model is solved with a
+	      fixed per-task time budget (derived from the overall budget), so the
+	      whole phase is deterministic. The estimated model-building time (a
+	      fixed rate per binary variable, since Gurobi's time limit does not
+	      bound the model building) is subtracted from that budget and only the
+	      remainder is given to Gurobi; models whose build alone would exceed
+	      the budget are skipped and keep the heuristic schedule. Only the top
+	      few heuristic candidates are re-sequenced, so each beam's MILP gets
+	      enough solver time to actually improve.
+	\item \textbf{Determinism.} Gurobi's random seed is fixed from the run
+	      seed (and the solve is single-threaded), so the same instance, seed
+	      and budget always yield the same schedule.
+	\item \textbf{Per-beam independence.} Each beam is solved separately for the
+	      shared layout; the objective of the whole instance is the sum of the
+	      beam cycle times (plus a large penalty per unreachable hole).
+	\item \textbf{Fallback.} If the time budget is exhausted or Gurobi returns
+	      no solution, the heuristic schedule is kept.
+\end{itemize}
+
+\end{document}

@@ -2,7 +2,6 @@
 #ifndef HPP_PLACEMENT_H
 #define HPP_PLACEMENT_H
 
-#include <chrono>
 #include <random>
 
 #include "pattern/pattern.h"
@@ -39,11 +38,13 @@ void repairCoverage(const Instance& I, Items& items, std::mt19937& rng);
 
 // Simulated annealing over insert / remove / swap / shift / move-group / clone
 // moves. The objective is the sum of the heuristic cycle times plus a large
-// penalty per unreachable hole.
-Items anneal(const Instance& I, Items start, TimePoint deadline, std::mt19937& rng, Eval& bestEval);
+// penalty per unreachable hole. Runs a fixed number of layout evaluations
+// (deterministic given the RNG seed) with a linear cooling schedule.
+Items anneal(const Instance& I, Items start, long maxEvals, std::mt19937& rng, Eval& bestEval);
 
 // Deterministic hill climbing: best-improvement aligned punch additions, then
-// removal of punches that are not needed.
-Items polish(const Instance& I, Items start, TimePoint deadline, Eval& e);
+// removal of punches that are not needed. Runs until no further improvement is
+// possible or maxEvals layout evaluations were done (deterministic).
+Items polish(const Instance& I, Items start, long maxEvals, Eval& e);
 
 #endif

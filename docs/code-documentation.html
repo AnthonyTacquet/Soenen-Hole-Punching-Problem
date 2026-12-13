@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soenen Hole Punching Problem — Code Documentation</title>
+<style>
+:root{--bg:#fff;--fg:#1a202c;--mut:#5a6578;--side:#f4f6f9;--line:#dde2ea;--acc:#2b6cb0;--code:#f1f3f7;--box:#ebf4ff;--ok:#2f855a;--warn:#c05621}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e2e8f0;--mut:#9aa6b8;--side:#1b1f26;--line:#2d3440;--acc:#63b3ed;--code:#222831;--box:#1d2a3b;--ok:#68d391;--warn:#ed8936}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex}
+nav{position:sticky;top:0;height:100vh;width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:20px 14px;overflow:auto}
+nav b{display:block;margin-bottom:12px;font-size:15px}
+nav a{display:block;color:var(--mut);text-decoration:none;padding:5px 9px;border-radius:6px;font-size:13.5px}
+nav a.on,nav a:hover{background:var(--box);color:var(--acc)}
+main{max-width:920px;padding:32px 40px 90px;min-width:0}
+h1{margin-top:0;font-size:28px}
+h2{margin-top:52px;padding-top:12px;border-top:1px solid var(--line);font-size:22px}
+h3{margin-top:28px;font-size:18px}
+h4{margin-top:20px;font-size:16px}
+p,li{color:var(--fg)}
+code,pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);border-radius:5px}
+code{padding:1px 5px}
+pre{padding:12px 15px;overflow:auto;border:1px solid var(--line)}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+td,th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.flow div{background:var(--box);border:1px solid var(--acc);border-radius:8px;padding:7px 12px;font-size:14px}
+.flow span{color:var(--mut)}
+.note{background:var(--box);border-left:4px solid var(--acc);padding:11px 15px;border-radius:4px;margin:16px 0}
+.warn{background:#fff7ed;border-left:4px solid var(--warn);padding:11px 15px;border-radius:4px;margin:16px 0;color:#7c2d12}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 14px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+.dep{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow:auto;line-height:1.9}
+.tag{display:inline-block;background:var(--box);border:1px solid var(--acc);border-radius:4px;padding:0 7px;font-size:12px;color:var(--acc)}
+@media(max-width:820px){nav{display:none}main{padding:22px}}
+</style>
+</head>
+<body>
+
+<nav><b>Code documentation</b>
+<a href="#overview">1. Overview</a>
+<a href="#structure">2. Repository layout</a>
+<a href="#model">3. Data model</a>
+<a href="#connect">4. How modules connect</a>
+<a href="#pipeline">5. The pipeline</a>
+<a href="#patterns">6. Pattern extraction</a>
+<a href="#placement">7. Placement &amp; search</a>
+<a href="#scheduler">8. The scheduler</a>
+<a href="#milp">9. The MILP</a>
+<a href="#main">10. main &amp; threading</a>
+<a href="#run">11. Running &amp; config</a>
+<a href="#output">12. Output format</a>
+</nav>
+
+<main>
+
+<h1>Soenen Hole Punching Problem — how the code works</h1>
+<p>Two presses (PW, PWX) each carry a <b>punch holder</b>. Given a set of beams with holes, the task is to choose (1) <b>which punches sit where on each holder</b> — the <em>layout</em> — and (2) <b>in which order the presses stroke</b> — the <em>schedule</em> — so that the total time over all beams is minimised.</p>
+
+<h2 id="overview">1. Overview</h2>
+<p>The problem is decomposed into two levels:</p>
+<ul>
+<li><b>The layout</b> is shared by all beams and is far too hard to optimise exactly, so it is <em>searched</em> heuristically (patterns → bin packing → simulated annealing → deterministic polishing).</li>
+<li><b>The schedule</b> of one beam, for a <em>fixed</em> layout, is a much smaller problem. It is solved quickly by a greedy heuristic <em>inside</em> the search (to score every candidate layout), and exactly by a MILP <em>at the end</em> (for the few best layouts).</li>
+</ul>
+<div class="flow">
+<div>instance.json</div><span>→</span><div>extract patterns</div><span>→</span><div>dedupe + merge</div><span>→</span><div>place in holders</div><span>→</span><div>repair coverage</div><span>→</span><div>anneal</div><span>→</span><div>polish</div><span>→</span><div>final schedule (MILP)</div><span>→</span><div>validate</div><span>→</span><div>solution.json</div>
+</div>
+<div class="note">Several independent <b>starts</b> run in threads with different random seeds and anchoring variants; the best layout wins. The whole run is <b>deterministic</b>: the same seed always produces the same result (fixed iteration counts, fixed Gurobi seed, no wall-clock dependence).</div>
+
+<h2 id="structure">2. Repository layout</h2>
+<pre>code/src/
+├── main.cpp                     entry point, threading, deadlines, output
+├── model/
+│   ├── instance.h / .cpp        data model + JSON loader
+│   └── layout.h / .cpp          punches, layout validity, reachability
+├── pattern/
+│   └── pattern.h / .cpp         pattern extraction, dedupe, merging
+├── placement/
+│   └── placement.h / .cpp       bin packing, coverage repair, anneal, polish
+└── schedule/
+    ├── schedule.h / .cpp        greedy scheduler, timing, validation
+    └── ip_schedule.cpp          Gurobi MILP (scheduleIP, USE_GUROBI only)
+report/
+├── main.tex                     problem ideas &amp; full model write-up
+└── ip_model.tex                 the exact MILP (see §9)
+resources/                       *.json problem instances
+tools/                           validator/ and visualize/ helpers
+extra/code-guide.html            (older, shorter guide)</pre>
+<p>Each folder is a self-contained <em>pipeline stage</em>; dependencies only ever point from a later stage to an earlier one (see §4).</p>
+
+<h2 id="model">3. Data model</h2>
+<p>All lengths are in <b>0.1&nbsp;mm</b>, all times in <b>0.1&nbsp;ms</b>, so <code>time&nbsp;=&nbsp;pace&nbsp;×&nbsp;distance</code> holds directly with no conversion. <code>ll</code> is a <code>long long</code> typedef used for positions, forces and times.</p>
+
+<h3>3.1 Problem data (<code>model/instance.h</code>)</h3>
+<table>
+<tr><th>Struct</th><th>Fields</th><th>Meaning</th></tr>
+<tr><td><code>PressSpec</code></td><td><code>name, dx, dy, W, H, maxForce, base</code></td><td>One press. <code>dx,dy</code> = holder travel range (moves ±dx/2, ±dy/2); <code>W,H</code> = holder size; <code>maxForce</code> = max force per stroke; <code>base = i·L</code> = machine-x of the holder's left edge.</td></tr>
+<tr><td><code>PunchType</code></td><td><code>d, forcePerThickness</code></td><td>An available punch diameter and its force per unit beam thickness.</td></tr>
+<tr><td><code>HoleSpec</code></td><td><code>x, y, d</code></td><td>One hole, in beam coordinates (origin = centre of the beam's right edge).</td></tr>
+<tr><td><code>Beam</code></td><td><code>name, length, height, thickness, holes</code></td><td>One beam and the holes that must be punched in it.</td></tr>
+<tr><td><code>Instance</code></td><td><code>name, g, L, feedPace, holderPace, punchTime, presses, types, beams</code></td><td>Everything read from JSON. <code>g</code> = min centre distance between punches; <code>L</code> = inter-press distance. <code>holeForce(beam, d)</code> returns <code>forcePerThickness(d) × thickness</code>.</td></tr>
+</table>
+
+<h3>3.2 Geometry (<code>model/layout.h</code>)</h3>
+<table>
+<tr><th>Struct</th><th>Fields</th><th>Meaning</th></tr>
+<tr><td><code>Pt</code></td><td><code>x, y, d</code></td><td>One installed punch: holder-local position (x from left edge, y from centre line) and diameter.</td></tr>
+<tr><td><code>Layout</code></td><td><code>punches</code> (vector&lt;vector&lt;Pt&gt;&gt;)</td><td>The punch configuration: <code>punches[press]</code> = the punches on that holder.</td></tr>
+</table>
+<p>Key helpers here:</p>
+<ul>
+<li><code>punchInsideHolder(press, x, y, d)</code> — whole circle fits inside the holder.</li>
+<li><code>layoutValid(I, L, why)</code> — every punch inside its holder and pairwise centre distance ≥ <code>g</code>.</li>
+<li><code>holeReachable(I, hole, L)</code> — can some punch (matching diameter, with enough y-travel) ever reach this hole?</li>
+</ul>
+
+<h3>3.3 Pattern (<code>pattern/pattern.h</code>)</h3>
+<table>
+<tr><th>Struct</th><th>Fields</th><th>Meaning</th></tr>
+<tr><td><code>Pattern</code></td><td><code>pts</code> (vector&lt;Pt&gt;), <code>weight</code></td><td>A set of punch positions (only relative offsets matter) plus how many beam stops use it.</td></tr>
+</table>
+
+<h3>3.4 Placement (<code>placement/placement.h</code>)</h3>
+<table>
+<tr><th>Struct</th><th>Fields</th><th>Meaning</th></tr>
+<tr><td><code>Item</code></td><td><code>x, y, d, holder, group</code></td><td>A punch of the layout plus the pattern ("group") it came from. Groups let the search move a whole pattern while keeping its relative geometry.</td></tr>
+</table>
+
+<h3>3.5 Scheduling (<code>schedule/schedule.h</code>)</h3>
+<table>
+<tr><th>Struct</th><th>Fields</th><th>Meaning</th></tr>
+<tr><td><code>PressStroke</code></td><td><code>press, ox, oy, hp</code></td><td>What one press does in one stop: holder offset (<code>ox,oy</code>) and the (hole, punch) pairs it hits (<code>hp</code>).</td></tr>
+<tr><td><code>Stop</code></td><td><code>a, start, strokes</code></td><td>One beam position <code>a</code> at which one or more presses stroke simultaneously; <code>start</code> is the start time.</td></tr>
+<tr><td><code>BeamSchedule</code></td><td><code>feasible, cycle, unreachable, stops</code></td><td>A full schedule for one beam plus its cycle time and how many holes could not be punched.</td></tr>
+<tr><td><code>Eval</code></td><td><code>cycle, unreachable</code></td><td>Cost of a layout. <code>cost() = cycle + 1e7 × unreachable</code> (a heavy penalty so infeasible layouts are avoided but still ranked).</td></tr>
+</table>
+
+<h2 id="connect">4. How the modules connect</h2>
+<p>Include dependencies form a clean chain — a later stage depends only on earlier ones:</p>
+<div class="dep">instance  ──&gt;  layout  ──&gt;  pattern  ──&gt;  placement  ──&gt;  main<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──&gt;  schedule  ──&gt;  placement ┘<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──&gt;  ip_schedule (MILP)</div>
+<p>In words:</p>
+<ul>
+<li><code>model/instance.h</code> defines the shared vocabulary (presses, holes, beams) — everything depends on it.</li>
+<li><code>model/layout.h</code> adds punches and layout validity, using <code>instance.h</code>.</li>
+<li><code>pattern/pattern.h</code> adds the <code>Pattern</code> type and the extraction/merging functions, using <code>layout.h</code>.</li>
+<li><code>schedule/schedule.h</code> adds scheduling and evaluation, using <code>layout.h</code>.</li>
+<li><code>placement/placement.h</code> combines <em>both</em> <code>pattern.h</code> (patterns to place) and <code>schedule.h</code> (to score layouts).</li>
+<li><code>main.cpp</code> ties everything together; <code>schedule/ip_schedule.cpp</code> implements the exact MILP declared in <code>schedule.h</code>.</li>
+</ul>
+<div class="note">The shared data types flow through the whole program: an <code>Instance</code> is loaded once; <code>Pattern</code>s are produced by <code>pattern.cpp</code>, consumed by <code>placement.cpp</code> into <code>Item</code>s, converted to a <code>Layout</code>, and finally scored by <code>schedule.cpp</code>.</div>
+
+<h2 id="pipeline">5. The pipeline, step by step</h2>
+<h3>5.1 Multi-start layout search (<code>runStart</code>)</h3>
+<p>Each independent start runs the same five phases with its own RNG seed and anchoring variant; the number of iterations is fixed (derived from the budget), so the result depends only on the seed:</p>
+<ol>
+<li><b>Extract</b> — sweep an imaginary holder over each beam; the holes inside each window form a <em>pattern</em> (§6).</li>
+<li><b>Dedupe + merge</b> — drop identical patterns and overlay compatible ones so coinciding holes share a punch, producing few, reusable "compact" patterns (§6). Deadline: 25% of the budget.</li>
+<li><b>Place</b> — pack the patterns into the holders (bin packing), splitting any that don't fit (§7).</li>
+<li><b>Repair coverage</b> — ensure every hole is reachable by some punch (§7).</li>
+<li><b>Anneal then polish</b> — simulated annealing for a fixed number of layout evaluations, then deterministic hill climbing (capped by a fixed evaluation budget) (§7).</li>
+</ol>
+
+<h3>5.2 Final scheduling (<code>main</code>)</h3>
+<ol>
+<li>Rank all starts by cost; keep the best <code>min(starts, threads)</code> layouts.</li>
+<li>For each kept layout: validate it, then build a heuristic schedule for every beam.</li>
+<li>If built with Gurobi, solve the exact MILP for every (candidate, beam) in parallel.</li>
+<li>Independently <b>validate</b> every schedule; pick the candidate with the smallest total cycle time.</li>
+<li>Write the JSON output (§12).</li>
+</ol>
+
+<h2 id="patterns">6. Pattern extraction &amp; merging (<code>pattern.cpp</code>)</h2>
+<h3><code>extractPatterns(beam, variant)</code></h3>
+<ol>
+<li>Pick an <b>anchor</b> hole among the uncovered ones: variant 0 = right-most, 1 = left-most, 2 = random (for diversification).</li>
+<li>Place an x-window <code>[xl, xl+W]</code> that contains the anchor; collect the uncovered holes inside.</li>
+<li>Choose the window's y-centre <code>yc</code> (clamped to ±dy/2) from candidates <code>hy, hy±H/2</code> so it covers the anchor and as many holes as possible.</li>
+<li>Greedily keep holes (nearest to the anchor first) whose centre distance to the kept holes is ≥ <code>g</code>; the rest stay uncovered and become later patterns (this is the "split" from the drawings).</li>
+<li>Emit the pattern as <code>(hx − xl, hy − yc, d)</code> for each kept hole.</li>
+</ol>
+<h3><code>dedupePatterns</code></h3>
+<p>Translate each pattern so its min x/y are 0, sort the points, and use the result as a map key. Identical shapes simply add their <code>weight</code>.</p>
+<h3><code>mergePatterns</code></h3>
+<p><code>bestOverlay(A, B)</code> tries every translation that lands one hole of B (same diameter) on one hole of A, counts the coinciding holes (= saved punches), rejects results that violate clearance or exceed the compact bound <code>2W × H</code>, and keeps the translation with the most coincidences. The result is the union (A + shifted B).</p>
+<p>The merge is greedy agglomeration: repeatedly merge the pair with the largest gain &gt; 0 until nothing improves. A <b>cached gain matrix</b> means only the merged pattern's row is recomputed. To keep the O(n²) merging fast and the runtime bounded, the pool is first capped to the most-used patterns (<code>MAX_PATTERNS = 200</code>, weight descending with a deterministic tie-break).</p>
+<div class="note">Merged patterns may be wider than one holder — that is intended (the "compact form"); placement splits them again.</div>
+
+<h2 id="placement">7. Placement &amp; local search (<code>placement.cpp</code>)</h2>
+<h3><code>placePatterns(mode)</code></h3>
+<p>Patterns are sorted by <code>weight × size</code> (biggest first). <code>findOffset</code> scans a grid (step <code>g/4</code>, left-most first) for a translation where every punch circle is inside the holder and ≥ <code>g</code> from existing punches. Modes: 0 alternate holders, 1 clone each pattern onto <em>both</em> holders, 2 fill the emptier holder first. A pattern that fits nowhere is split in half along its longer side and re-queued.</p>
+<h3><code>repairCoverage</code></h3>
+<p>For every hole not reachable (<code>holeReachable</code>), add a punch of that diameter at a random free spot; if the holder is full, drop a punch whose diameter occurs more than once to make room.</p>
+<h3>Objective</h3>
+<p><code>evaluateLayout</code> = sum over beams of the greedy cycle time + <code>1e7</code> per unreachable hole.</p>
+<h3><code>anneal</code> — simulated annealing</h3>
+<p>Temperature starts at 2% of the initial cost and cools linearly to ~0 over a <b>fixed number of layout evaluations</b> (derived from the budget), so the search is deterministic — the same seed always yields the same result. A worse move is accepted with probability <code>exp(−Δ/T)</code>. <code>proposeNeighbor</code> picks one move and rejects no-ops / invalid layouts <em>before</em> the expensive evaluation. The move probabilities (cumulative thresholds, in increasing order):</p>
+<table>
+<tr><th>Move</th><th>Probability</th><th>Purpose</th></tr>
+<tr><td>shift a whole group</td><td>28%</td><td>relocate a pattern, fix clearance conflicts</td></tr>
+<tr><td>shift everything on one holder</td><td>3%</td><td>reposition an entire holder</td></tr>
+<tr><td>shift a single punch</td><td>1%</td><td>fine-tune one punch</td></tr>
+<tr><td>move / clone group to another holder</td><td>8% / 8%</td><td>spread patterns across both presses</td></tr>
+<tr><td><b>add aligned punch</b></td><td>14%</td><td>new punch at <code>base + (h2 − h1)</code>, so holes h1,h2 of a beam (with d(h1)=d(base)) can be punched in one stroke</td></tr>
+<tr><td><b>re-align punch</b></td><td>4%</td><td>same relation, but moves an existing punch</td></tr>
+<tr><td>add random punch</td><td>28%</td><td>diversification</td></tr>
+<tr><td>remove punch</td><td>2%</td><td>drop a useless punch</td></tr>
+<tr><td>swap two diameters</td><td>2%</td><td>diversification</td></tr>
+<tr><td>split a group (fallback)</td><td>2%</td><td>bookkeeping only</td></tr>
+</table>
+<h3><code>polish</code> — deterministic descent</h3>
+<p>Tries <em>every</em> aligned insertion (existing punch × hole pair × holder), applies the best improving one, and repeats; then removes punches whose removal doesn't hurt the cost. Runs until no further improvement is possible, capped by a fixed evaluation budget (deterministic safety bound).</p>
+
+<h2 id="scheduler">8. The scheduler (<code>schedule.cpp</code>)</h2>
+<h3>The hit equation</h3>
+<pre>punch (px, py) of press i hits hole (hx, hy) at beam position a  ⇔
+    hx + a = base_i + ox + px     (x: beam feed + holder offset)
+    hy     = oy + py              (y: holder offset only)</pre>
+<p>Both equations are a <b>rigid translation</b>: every hole hit in one stroke of one press shares the same shift <code>s = (hx − px, hy − py)</code>. This is why punches must be geometrically <em>aligned</em> like the holes to punch several at once.</p>
+<h3>Candidate strokes</h3>
+<p>For each press, every compatible (hole, punch) pair has a shift <code>s</code>; pairs with equal shift form a <b>candidate stroke</b> <code>Candidate{press, sx, sy, lo, hi, hp}</code>. It needs <code>2|sy| ≤ dy</code> and a non-empty beam window <code>[lo, hi] = [base − sx − dx/2, base − sx + dx/2]</code> (clamped to ≥ 0).</p>
+<h3>Deadlines make the greedy safe</h3>
+<p>Because the beam only moves forward, a hole disappears once <code>a &gt; deadline[h]</code> (the largest <code>hi</code> over its candidates). The greedy loop:</p>
+<ol>
+<li>Take the uncovered hole <code>h*</code> with the smallest deadline.</li>
+<li>Build stop options from the candidates containing <code>h*</code>: a single stroke, or that stroke plus the best-fitting stroke of each other press whose window overlaps.</li>
+<li>Reject any option whose beam position would make another uncovered hole unreachable.</li>
+<li>Score = <code>newHoles / ΔfinishTime</code>; keep the best.</li>
+</ol>
+<p>The single stroke on the candidate with <code>hi = deadline[h*]</code> is always feasible, so the loop always makes progress. Force limits are respected inside <code>pick</code> (each punch used at most once per stroke). A <b>segment tree</b> turns "the biggest candidate in a lo-window" into an O(log n) query. All per-call buffers live in a <code>thread_local</code> <code>Scratch</code> struct to avoid re-allocating ~700 KB each call.</p>
+<h3>Timing</h3>
+<pre>S_k = max( S_{k-1} + τ + v_f·(a_k − a_{k-1}),
+           for each press i stroking at k:  E_i + v_d·max(|Δox|, |Δoy|) )
+cycle = S_last + τ − S_first        (E_i = end of press i's previous stroke)</pre>
+<p><code>validateSchedule</code> independently re-checks every constraint (geometry, travel, force, order, each hole exactly once) — the program refuses to output a schedule it fails.</p>
+
+<h2 id="milp">9. The MILP (<code>schedule/ip_schedule.cpp</code>)</h2>
+<p>For one beam and a fixed layout, slots <code>s = 0..S−1</code> model the stops in beam order. Variables:</p>
+<table>
+<tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
+<tr><td><code>x[e][s]</code></td><td>binary</td><td>compatible pair e = (hole, press, punch) used in slot s</td></tr>
+<tr><td><code>w[i][s]</code>, <code>z[s]</code></td><td>binary</td><td>press i strokes / any stroke in slot s</td></tr>
+<tr><td><code>q[s]</code></td><td>continuous</td><td>beam position in slot s</td></tr>
+<tr><td><code>ox/oy[i][s]</code></td><td>continuous</td><td>holder offsets of press i in slot s</td></tr>
+<tr><td><code>T[s]</code>, <code>C</code></td><td>continuous</td><td>start time of slot s, and the makespan (minimised)</td></tr>
+</table>
+<p>Constraints in one line: each hole exactly once; each punch ≤ once per slot; force ≤ max per press and slot; big-M linking (<code>x=1 ⇒ oy = sy</code> and <code>q − ox = base − sx</code>); beam monotone (<code>q[s+1] ≥ q[s]</code>); timing <code>T[s+1] ≥ T[s] + τ·z[s] + v_f·(q[s+1]−q[s])</code> and per press/axis <code>T[s+1] ≥ T[s] + τ·w[i][s] + v_d·|Δo|</code>; and <code>C ≥ T[s] + τ·z[s]</code>.</p>
+<p>Preprocessing: compatible-pair generation, unreachable-hole detection, slot-count reduction from the heuristic warm start, and a MIP start. Gurobi's random seed is fixed from the run seed, so the solve is deterministic. The per-task time budget is split deterministically: the estimated model-building time (a fixed rate per binary variable) is subtracted, and only the remainder is given to Gurobi; models whose build alone exceeds the budget are skipped. Tight integrality tolerances are used because of the big-M. The solution is rebuilt with exact integers and validated.</p>
+<div class="note"><b>Full mathematical write-up</b> (sets, parameters, objective, every constraint and the preprocessing) lives in <code>report/ip_model.tex</code>, which compiles standalone with <code>pdflatex report/ip_model.tex</code>.</div>
+
+<h2 id="main">10. main &amp; threading (<code>main.cpp</code>)</h2>
+<h3>Two-thread-pool pattern</h3>
+<p>The program uses two identical <em>work-stealing</em> thread pools, both based on an <code>atomic</code> counter:</p>
+<ul>
+<li><b>Multi-start pool.</b> <code>threads</code> workers pull <code>id = counter++</code> until <code>id ≥ starts</code> and each run <code>runStart</code>, storing the result in <code>results[id]</code>. A mutex serialises console output.</li>
+<li><b>MILP pool.</b> <code>threads</code> workers pull <code>task = nextTask++</code> until <code>task ≥ candidateCount × beamCount</code>; <code>c = task / beamCount</code>, <code>b = task % beamCount</code>. The candidate-major order solves the best layout first. Each (candidate, beam) is independent, so no locking is needed on the data.</li>
+</ul>
+<h3>Time budget</h3>
+<pre>ipTime   = minutes × ipFraction   (fraction of the total, default 0.4, env HPP_IP_FRACTION)
+starts   = threads                (one start per worker)
+rounds   = ⌈starts / threads⌉
+perStart = (minutes − ipTime) / rounds
+candidates = min(starts, ipCandidates)   (MILP candidates, default 1, env HPP_IP_CANDIDATES)</pre>
+<p>The budget maps to a <b>fixed number of annealing iterations</b> (rate <code>ANNEAL_ITERS_PER_MINUTE</code>); merge and polish run to convergence. This keeps the result deterministic — no wall-clock dependence in the search.</p>
+<h3>CLI</h3>
+<pre>./Soenen_Hole_Punching_Problem &lt;instance.json&gt; &lt;out.json&gt; &lt;minutes&gt; &lt;seed&gt;</pre>
+<p>Environment variables: <code>HPP_THREADS</code> (override thread count), <code>HPP_IP_FRACTION</code> (fraction of the budget reserved for the MILP, default <code>0.4</code>), <code>HPP_IP_CANDIDATES</code> (how many best heuristic candidates to re-sequence with the MILP, default <code>1</code>), <code>HPP_VERBOSE=1</code> (per-phase timing), <code>HPP_TRACE=1</code> (anneal/scheduler instrumentation).</p>
+
+<h2 id="run">11. Running &amp; configuration</h2>
+<pre>cmake --build cmake-build-debug
+./cmake-build-debug/Soenen_Hole_Punching_Problem resources/toy2.json solutions/toy2.json 1 42
+HPP_VERBOSE=1 HPP_THREADS=4 ./cmake-build-debug/Soenen_Hole_Punching_Problem resources/instance1.json solutions/instance1.json 5 1</pre>
+<div class="warn"><b>Note.</b> The MILP gets a fraction of the total budget (default 40%, see <code>HPP_IP_FRACTION</code>); it only runs when that leaves a positive layout budget. Gurobi must be available at build time (<code>FindGUROBI.cmake</code>).</div>
+
+<h2 id="output">12. Output format</h2>
+<pre>{
+  "instance": "...",
+  "total_time": &lt;sum of beam cycle times&gt;,
+  "press_configs": [ { "press_name": "...",
+                       "punches": [ { "diameter": d, "x": x − W/2, "y": y } ] } ],
+  "beams": [ { "beam_time": &lt;cycle&gt;,
+               "strokes": [ { "start_time": t, "press": "...",
+                              "beam_x": a,
+                              "holder_position": { "x": ox, "y": oy },
+                              "hits": [ { "hole_id": h, "punch_id": p } ] } ] } ]
+}</pre>
+<p>Punch <code>x</code> is output holder-centred (<code>x − W/2</code>); simultaneous strokes of both presses share <code>start_time</code> and <code>beam_x</code>.</p>
+
+</main>
+
+<script>
+const links=[...document.querySelectorAll('nav a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.hash==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('h2[id]').forEach(h=>io.observe(h));
+</script>
+</body>
+</html>

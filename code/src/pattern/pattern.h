@@ -11,12 +11,9 @@
 #ifndef HPP_PATTERN_H
 #define HPP_PATTERN_H
 
-#include <chrono>
 #include <random>
 
 #include "model/layout.h"
-
-typedef std::chrono::steady_clock::time_point TimePoint;
 
 // A pattern: a set of punch positions (relative; only their offsets from each
 // other matter) together with how often it is used.
@@ -36,8 +33,8 @@ std::vector<Pattern> dedupePatterns(const std::vector<Pattern>& v);
 
 // Greedy agglomerative merging: repeatedly merge the pair with the largest
 // number of coinciding holes while that number is > 0 and the result keeps the
-// clearance g. Stops early (keeping the merges done so far) when the deadline
-// passes.
-std::vector<Pattern> mergePatterns(const Instance& I, std::vector<Pattern> v, std::mt19937& rng, TimePoint deadline);
+// clearance g. The pool is first capped to the most-used patterns (deterministic)
+// so the O(n^2) merging stays fast. Runs until no merge improves the result.
+std::vector<Pattern> mergePatterns(const Instance& I, std::vector<Pattern> v, std::mt19937& rng);
 
 #endif

@@ -55,9 +55,12 @@ struct Eval {
 Eval evaluateLayout(const Instance& I, const Layout& L);
 
 #ifdef USE_GUROBI
-// Exact sequencing with a MILP (Gurobi). `warm` is used as MIP start and slot bound.
+// Exact sequencing with a MILP (Gurobi). `warm` is used as MIP start and slot
+// bound. `seed` fixes Gurobi's random seed so the solve is deterministic.
+// `timeLimit` is the TOTAL per-task wall budget: the (estimated) model building
+// time is subtracted and only the remainder is given to Gurobi.
 BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& L,
-                        const BeamSchedule& warm, double timeLimit, int extraSlots, int threads);
+                        const BeamSchedule& warm, double timeLimit, int extraSlots, int threads, unsigned seed);
 #endif
 
 #endif

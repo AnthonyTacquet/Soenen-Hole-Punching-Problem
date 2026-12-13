@@ -37,7 +37,7 @@ struct PairE {
 }  // namespace
 
 BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& L, const BeamSchedule& warm,
-                        double timeLimit, int extraSlots, int threads) {
+                        double timeLimit, int extraSlots, int threads, unsigned seed) {
     BeamSchedule R;
     const int pressCount = (int)I.presses.size();
     const int holeCount = (int)B.holes.size();
@@ -79,13 +79,26 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& L, const
 
     const int pairCount = (int)pairs.size();
 
+    // Building the model (adding ~pairCount*slotCount variables and ~4x as many
+    // constraints) is not bounded by Gurobi's time limit. Estimate it from the
+    // model size (deterministic) and leave only the remaining time for the
+    // optimisation itself, so a task never exceeds its time budget.
+    const double buildEstimate = (double)((ll)pairCount * slotCount) * 3.5e-5;   // ~35 us per binary variable
+    const double solveLimit = timeLimit - buildEstimate;
+    if (solveLimit < 0.5) {
+        cerr << "  [scheduleIP] model too large for the time budget (" << pairCount
+             << " pairs x " << slotCount << " slots), keeping heuristic schedule" << endl;
+        return R;
+    }
+
     try {
         GRBEnv env(true);
         env.set(GRB_IntParam_OutputFlag, 0);
         env.start();
         GRBModel m(env);
-        m.set(GRB_DoubleParam_TimeLimit, timeLimit);
+        m.set(GRB_DoubleParam_TimeLimit, solveLimit);
         m.set(GRB_IntParam_Threads, threads);
+        m.set(GRB_IntParam_Seed, (int)seed);          // deterministic solve
         m.set(GRB_DoubleParam_IntFeasTol, 1e-9);      // big-M constraints need tight integrality
         m.set(GRB_DoubleParam_FeasibilityTol, 1e-9);
 

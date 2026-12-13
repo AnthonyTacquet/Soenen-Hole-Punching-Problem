@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <climits>
 #include <cmath>
 #include <cstdio>
@@ -380,12 +381,12 @@ bool proposeNeighbor(const Instance& I, const Items& cur, Items& n, const vector
 
 }  // namespace
 
-Items anneal(const Instance& I, Items current, TimePoint deadline, mt19937& rng, Eval& bestEval) {
+Items anneal(const Instance& I, Items current, long maxEvals, mt19937& rng, Eval& bestEval) {
     Eval currentEval = evaluateLayout(I, toLayout(I, current));
     Items best = current;
     bestEval = currentEval;
     const ll initCycle = currentEval.cycle;
-    if (I.beams.empty())
+    if (I.beams.empty() || maxEvals <= 0)
         return best;
 
     // Collect the distinct hole diameters (candidate diameters for new punches).
@@ -395,24 +396,24 @@ Items anneal(const Instance& I, Items current, TimePoint deadline, mt19937& rng,
             if (find(diameters.begin(), diameters.end(), hole.d) == diameters.end())
                 diameters.push_back(hole.d);
 
-    auto startTime = chrono::steady_clock::now();
-    double totalSeconds = chrono::duration<double>(deadline - startTime).count();
     double initialTemperature = max(100.0, 0.02 * currentEval.cost());
 
     int maxGroup = 0;
     for (auto& it : current)
         maxGroup = max(maxGroup, it.group);
 
-    long iters = 0, accepted = 0;
+    long evals = 0, accepted = 0;
     Items neighbor;
     static bool traceInit = (getenv("HPP_TRACE") != nullptr);
     static long traceAggPropose = 0, traceAggEval = 0;
 
-    while (chrono::steady_clock::now() < deadline) {
-        // The temperature cools linearly from initialTemperature down to 1.
-        double progress = totalSeconds > 0
-            ? chrono::duration<double>(chrono::steady_clock::now() - startTime).count() / totalSeconds
-            : 1.0;
+    // Fixed number of layout evaluations: the whole search (including the
+    // cooling schedule) depends only on the RNG seed, never on wall-clock time,
+    // so results are reproducible.
+    while (evals < maxEvals) {
+        // The temperature cools linearly from initialTemperature down to 1 over
+        // the fixed number of evaluations.
+        double progress = (double)evals / (double)maxEvals;
         double temperature = initialTemperature * (1.0 - progress) + 1.0;
 
         const auto tP0 = chrono::steady_clock::now();
@@ -424,7 +425,7 @@ Items anneal(const Instance& I, Items current, TimePoint deadline, mt19937& rng,
         Eval e = evaluateLayout(I, toLayout(I, neighbor));
         if (traceInit) traceAggEval += chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - tP1).count();
 
-        ++iters;
+        ++evals;
         double delta = e.cost() - currentEval.cost();   // how much worse the move is
         // Accept better moves always; accept worse moves with probability exp(-delta / T).
         if (delta <= 0 || exp(-delta / temperature) > (double)(rng() % 1000000) / 1000000.0) {
@@ -440,40 +441,38 @@ Items anneal(const Instance& I, Items current, TimePoint deadline, mt19937& rng,
 
     if (getenv("HPP_VERBOSE"))
         fprintf(stdout, "\t\tanneal: %ld evals, %ld accepted, init %lld best %lld\n",
-                iters, accepted, (long long)initCycle, (long long)bestEval.cycle);
-    if (traceInit && iters > 0)
-        fprintf(stderr, "[anneal-trace] iters=%ld propose=%.3fms/eval evaluateLayout=%.3fms/eval\n",
-                iters, traceAggPropose / 1000.0 / iters, traceAggEval / 1000.0 / iters);
+                evals, accepted, (long long)initCycle, (long long)bestEval.cycle);
+    if (traceInit && evals > 0)
+        fprintf(stderr, "[anneal-trace] evals=%ld propose=%.3fms/eval evaluateLayout=%.3fms/eval\n",
+                evals, traceAggPropose / 1000.0 / evals, traceAggEval / 1000.0 / evals);
     return best;
 }
 
 // Deterministic descent: (1) try every punch that is aligned (via a pair of
 // holes of one beam) with an existing punch and keep the best improving one,
-// (2) drop punches that are not needed.
-Items polish(const Instance& I, Items current, TimePoint deadline, Eval& currentEval) {
+// (2) drop punches that are not needed. Runs until no further improvement is
+// possible, so the result depends only on the input (deterministic).
+Items polish(const Instance& I, Items current, long maxEvals, Eval& currentEval) {
     const int pressCount = (int)I.presses.size();
     currentEval = evaluateLayout(I, toLayout(I, current));
 
-    int maxGroup = 0;
-    for (auto& it : current)
-        maxGroup = max(maxGroup, it.group);
-
+    long evals = 0;
     bool improved = true;
-    while (improved && chrono::steady_clock::now() < deadline) {
+    while (improved && evals < maxEvals) {
         improved = false;
 
         // (1) Best-improvement over aligned punch additions.
         Items bestNeighbor;
         Eval bestEval = currentEval;
         set<array<int, 4>> tried;   // (x, y, diameter, holder) already considered
-        for (size_t i = 0; i < current.size() && chrono::steady_clock::now() < deadline; ++i) {
+        for (size_t i = 0; i < current.size() && evals < maxEvals; ++i) {
             const Item& base = current[i];
             for (const Beam& beam : I.beams) {
                 for (int h1 = 0; h1 < (int)beam.holes.size(); ++h1) {
                     if (beam.holes[h1].d != base.d)
                         continue;
 
-                    for (int h2 = 0; h2 < (int)beam.holes.size(); ++h2) {
+                    for (int h2 = 0; h2 < (int)beam.holes.size() && evals < maxEvals; ++h2) {
                         if (h1 == h2)
                             continue;
 
@@ -485,12 +484,11 @@ Items polish(const Instance& I, Items current, TimePoint deadline, Eval& current
                                 continue;
                             if (!tried.insert({x, y, beam.holes[h2].d, to}).second)  // already tried
                                 continue;
-                            if (chrono::steady_clock::now() >= deadline)
-                                goto timeUp;
 
                             Items neighbor = current;
                             neighbor.push_back({x, y, beam.holes[h2].d, to, base.group});
                             Eval e = evaluateLayout(I, toLayout(I, neighbor));
+                            ++evals;
 
                             if (e.cost() < bestEval.cost()) {
                                 bestEval = e;
@@ -501,9 +499,6 @@ Items polish(const Instance& I, Items current, TimePoint deadline, Eval& current
                 }
             }
         }
-    timeUp:
-        if (chrono::steady_clock::now() >= deadline)
-            break;
         if (!bestNeighbor.empty()) {
             current = bestNeighbor;
             currentEval = bestEval;
@@ -512,10 +507,11 @@ Items polish(const Instance& I, Items current, TimePoint deadline, Eval& current
         }
 
         // (2) Remove punches that do not hurt the cost.
-        for (size_t i = 0; i < current.size() && chrono::steady_clock::now() < deadline; ) {
+        for (size_t i = 0; i < current.size() && evals < maxEvals; ) {
             Items neighbor = current;
             neighbor.erase(neighbor.begin() + i);
             Eval e = evaluateLayout(I, toLayout(I, neighbor));
+            ++evals;
 
             if (e.cost() <= currentEval.cost()) {
                 current = neighbor;

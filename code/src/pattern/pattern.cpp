@@ -246,7 +246,7 @@ static int bestOverlay(const Instance& I, const Pattern& A, const Pattern& B,
     return best;
 }
 
-vector<Pattern> mergePatterns(const Instance& I, vector<Pattern> v, mt19937& rng, TimePoint deadline) {
+vector<Pattern> mergePatterns(const Instance& I, vector<Pattern> v, mt19937& rng) {
     int W = INT_MAX, H = INT_MAX;
     for (auto& press : I.presses) {
         W = min(W, press.W);
@@ -255,33 +255,42 @@ vector<Pattern> mergePatterns(const Instance& I, vector<Pattern> v, mt19937& rng
     // The compact (merged) form may exceed one holder in x, but never in y.
     const int maxW = 2 * W, maxH = H;
 
+    // Cap the pool so the O(n^2) pairwise gain matrix stays fast and the
+    // runtime stays bounded: keep the most-used patterns (weight descending,
+    // with a deterministic tie-break).
+    const int MAX_PATTERNS = 200;
+    if ((int)v.size() > MAX_PATTERNS) {
+        sort(v.begin(), v.end(), [](const Pattern& a, const Pattern& b) {
+            if (a.weight != b.weight) return a.weight > b.weight;
+            if (a.pts.size() != b.pts.size()) return a.pts.size() < b.pts.size();
+            for (size_t i = 0; i < a.pts.size(); ++i) {
+                if (a.pts[i].x != b.pts[i].x) return a.pts[i].x < b.pts[i].x;
+                if (a.pts[i].y != b.pts[i].y) return a.pts[i].y < b.pts[i].y;
+                if (a.pts[i].d != b.pts[i].d) return a.pts[i].d < b.pts[i].d;
+            }
+            return false;
+        });
+        v.resize(MAX_PATTERNS);
+    }
+
     const size_t n = v.size();
 
     // gain[i][j] = number of coinciding holes when merging i and j (cached).
     vector<vector<int>> gain(n, vector<int>(n, 0));
     vector<char> alive(n, 1);   // alive[i] = pattern i still exists (not merged away)
 
-    auto expired = [&]() { return chrono::steady_clock::now() >= deadline; };
-
     auto calcGain = [&](size_t i, size_t j) {
         Pattern merged;
         return bestOverlay(I, v[i], v[j], maxW, maxH, merged, rng);
     };
 
-    // Precompute all pairwise gains (with deadline checks so we never overrun).
-    bool timeout = false;
-    for (size_t i = 0; i < n && !timeout; ++i) {
-        for (size_t j = i + 1; j < n; ++j) {
-            if (expired()) {
-                timeout = true;
-                break;
-            }
+    // Precompute all pairwise gains.
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = i + 1; j < n; ++j)
             gain[i][j] = gain[j][i] = calcGain(i, j);
-        }
-    }
 
     // Greedily merge the currently best pair until nothing improves.
-    while (!timeout && !expired()) {
+    while (true) {
         int bestGain = 0;
         size_t bestI = 0, bestJ = 0;
         for (size_t i = 0; i < n; ++i) {
@@ -310,10 +319,6 @@ vector<Pattern> mergePatterns(const Instance& I, vector<Pattern> v, mt19937& rng
         for (size_t k = 0; k < n; ++k) {
             if (!alive[k] || k == bestI)
                 continue;
-            if (expired()) {
-                timeout = true;
-                break;
-            }
             gain[bestI][k] = gain[k][bestI] = calcGain(bestI, k);
         }
     }

@@ -4,8 +4,8 @@
 
 #ifndef SOENEN_HOLE_PUNCHING_PROBLEM_IP_SOLVER_H
 #define SOENEN_HOLE_PUNCHING_PROBLEM_IP_SOLVER_H
-#include "classes/hole.h"
-#include "classes/punch.h"
+#include "hole.h"
+#include "punch.h"
 
 
 class ip_solver {
@@ -15,7 +15,7 @@ private:
 
 public:
     ip_solver(int W, int H, int L, int x_off, int y_off, std::vector<hole>& holes);
-    std::tuple<int, float> solve(std::vector<punch>& punches); // solve using certain punch layout
+    float solve(std::vector<punch>& punches); // solve using certain punch layout
 
 private:
     int h(std::vector<punch>& punches, int i);

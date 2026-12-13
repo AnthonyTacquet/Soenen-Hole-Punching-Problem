@@ -6,6 +6,14 @@ project(Soenen_Hole_Punching_Problem LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# The solver spends its life in tight loops: even "Debug" builds should be optimised,
+# otherwise the same code runs ~10x slower. -march=native is safe here (binaries are
+# built and run on the same machine).
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set(CMAKE_CXX_FLAGS_DEBUG "-g -O2 -march=native")
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -march=native")
+endif()
+
 # Include directories
 include_directories(
         .
@@ -33,18 +41,23 @@ add_executable(Soenen_Hole_Punching_Problem
         code/src/main.cpp
         code/src/ip_solver.cpp
         code/src/ip_solver.h
-        code/src/classes/punch.cpp
-        code/src/classes/punch.h
-        code/src/classes/hole.cpp
-        code/src/classes/hole.h
-        code/src/local_search.cpp
-        code/src/local_search.h
-        code/src/utils/JsonParser.cpp
-        code/src/utils/JsonParser.h
-        code/src/classes/press.h
-        code/src/classes/beam.h
-        code/src/classes/instance.h
+        code/src/punch.cpp
+        code/src/punch.h
+        code/src/hole.cpp
+        code/src/hole.h
+        code/src/instance.cpp
+        code/src/instance.h
+        code/src/placement.cpp
+        code/src/placement.h
+        code/src/pattern.cpp
+        code/src/pattern.h
+        code/src/schedule.cpp
+        code/src/schedule.h
+        code/src/layout.cpp
+        code/src/layout.h
 )
+
+target_compile_definitions(Soenen_Hole_Punching_Problem PRIVATE USE_GUROBI)
 
 # Link dependencies
 target_link_libraries(Soenen_Hole_Punching_Problem PRIVATE

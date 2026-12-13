@@ -1,52 +1,250 @@
+// Press-configuration optimisation: punch layout (patterns + local search) and
+// stroke sequencing (heuristic inside the search, MILP for the final answer).
 //
-// Created by Milo on 13/11/2026.
-//
-
-#include <iostream>
+// usage: hole_punching <instance.json> <out.json> <minutes> <seed>
+#include <atomic>
+#include <chrono>
+#include <climits>
+#include <algorithm>
+#include <cstdlib>
+#include <cstdio>
 #include <fstream>
+#include <iostream>
+#include <mutex>
+#include <thread>
+
 #include <nlohmann/json.hpp>
 
-#include "local_search.h"
-#include "utils/JsonParser.h"
+#include "placement.h"
 
+using namespace std;
+using json = nlohmann::json;
 
-// <imput path> <output path> <time limit> <seed>
-// time limit in minutes
-int main(int argc, char* argv[])
-{
-   if (argc != 5) throw "Incorrect number of arguments";
+namespace {
 
-   char* inputpath = argv[1];
-   char* outputpath = argv[2];
-   int timelimit = atoi(argv[3]);
-   int seed = atoi(argv[4]);
+struct Result {
+    Items items;
+    Eval e;
+};
 
-   instance instance;
+// One start. `minutes` is a HARD budget for the whole start (every phase respects its deadline):
+// patterns+merge <= 25%, annealing until 85%, polish until 100%.
+Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
+    const auto T0 = chrono::steady_clock::now();
+    const auto ms = [&](double frac) { return T0 + chrono::milliseconds((long)(minutes * 60000 * frac)); };
+    auto lap = [&](const char* what) {
+        if (getenv("HPP_VERBOSE"))
+        {
+            auto elapsed = std::chrono::steady_clock::now() - T0;
+            double progress = chrono::duration<double>(elapsed).count() * 100.0 / (60.0 * minutes);
+            fprintf(stdout, "\t=> [start %d] %-8s progress=%.1f%%\n", id, what, progress);
+        }
+    };
+    mt19937 rng(seed + 7919u * (unsigned)id);
+    // 1. patterns from the beams (different anchoring per start), 2. merge into compact patterns
+    vector<Cluster> pool;
+    int variant = id % 3;
+    for (const Beam& b : I.beams) {
+        vector<Cluster> v = extractPatterns(I, b, variant, rng);
+        pool.insert(pool.end(), v.begin(), v.end());
+    }
+    pool = dedupePatterns(pool);
+    lap("extract");
+    pool = mergePatterns(I, pool, rng, ms(0.25));
+    lap("merge");
+    // 3. place the patterns in the holders, 4. local search
+    Items items = placeClusters(I, pool, 0, rng);
+    repairCoverage(I, items, rng);
+    lap("place");
+    Result r;
+    r.items = anneal(I, items, ms(0.85), rng, r.e);
+    lap("anneal");
+    r.items = polish(I, r.items, ms(1.0), r.e);
+    lap("polish");
+    return r;
+}
 
-   // PARSING
-   try
-   {
-      const nlohmann::json data = openJsonFile(inputpath);
-      instance = getInstance(data);
-   }
-   catch (const std::exception& e)
-   {
-      std::cerr << "Fout: " << e.what() << std::endl;
-      return 1;
-   }
+json strokeJson(const Instance& I, const BeamSchedule& s) {
+    json arr = json::array();
+    for (const Stop& st : s.stops) {
+        for (const PressStroke& ps : st.strokes) {          // presses of one stop stroke simultaneously
+            json stroke;
+            stroke["start_time"] = st.start;
+            stroke["press"] = I.presses[ps.press].name;
+            stroke["beam_x"] = st.a;
+            stroke["holder_position"] = {{"x", ps.ox}, {"y", ps.oy}};
+            stroke["hits"] = json::array();
+            for (const auto& hp : ps.hp) stroke["hits"].push_back({{"hole_id", hp.first}, {"punch_id", hp.second}});
+            arr.push_back(stroke);
+        }
+    }
+    return arr;
+}
 
-   srand(seed);
+}  // namespace
 
-   std::vector<punch> punches = instance.punches;
-   std::vector<hole> holes = instance.beams[0].holes;
+int main(int argc, char** argv) {
+    if (argc < 5) {
+        cerr << "usage: " << argv[0] << " <instance.json> <out.json> <minutes> <seed>\n";
+        return 1;
+    }
+    const auto startTime = chrono::steady_clock::now();
+    string inPath = argv[1];
+    string outPath = argv[2];
+    double minutes = stod(argv[3]);      // TOTAL time budget (layout search + IP phase)
+    unsigned seed = (unsigned) stoul(argv[4]);
 
-   ip_solver solver(instance.presses[0].punchHolderWidth, instance.presses[0].punchHolderHeight, instance.interPressDistance, instance.presses[0].deltaX, instance.presses[0].deltaY, holes);
-   local_search ls(punches, solver, instance.interPunchClearance, instance.presses[0].punchHolderWidth, instance.presses[0].punchHolderHeight, timelimit);
+    double ipTime = 2; // minutes, wall-clock budget of the whole IP phase
+    int threads = (int)std::thread::hardware_concurrency();
+    if (threads < 1) threads = 1;
+    if (const char* t = getenv("HPP_THREADS")) threads = max(1, atoi(t));
+    bool useIP = true;
+    int starts = threads; // 2 * threads;
 
-   ls.solve();
-   std::cout << ls.get_best_score() << std::endl;
+    if (minutes - ipTime <= 0) {
+        useIP = false;
+        cerr << "Disabled IP, too little solving time reserved for IP (time should be > " << ipTime << " minutes)" << endl;
+    }
 
-   // Write best solution
+    Instance I;
+    try {
+        I = loadInstance(inPath);
+    } catch (exception& ex) {
+        cerr << "error: " << ex.what() << "\n";
+        return 1;
+    }
+    cout << "instance " << I.name << ": " << I.beams.size() << " beams, " << I.presses.size() << " presses\n";
 
-   return ls.get_best_score();
+    // ---- multi-start: patterns -> merge -> place -> local search (each start in a worker thread)
+    // the IP phase (only when built with Gurobi) is reserved out of the total time
+    double reserve = 0;
+#ifdef USE_GUROBI
+    if (useIP) reserve = ipTime;
+#endif
+    int rounds = (starts + threads - 1) / threads;
+    double perStart = (minutes - reserve) / rounds;
+    vector<Result> results(starts);
+    atomic<int> counter(0);
+    mutex io;
+    vector<thread> pool;
+    for (int t = 0; t < threads; ++t)
+        pool.emplace_back([&]() {
+            while (true) {
+                int id = counter++;
+                if (id >= starts) break;
+                results[id] = runStart(I, id, seed, perStart);
+                lock_guard<mutex> lk(io);
+                cout << "=> start " << id << ": cycle " << results[id].e.cycle << " (unreachable "
+                     << results[id].e.unreachable << "), " << results[id].items.size() << " punches\n";
+            }
+        });
+    for (auto& th : pool) th.join();
+
+    vector<int> order(starts);
+    for (int i = 0; i < starts; ++i)
+        order[i] = i;
+    sort(order.begin(), order.end(), [&](int a, int b) { return results[a].e.cost() < results[b].e.cost(); });
+
+    // ---- final scheduling of the best layouts (MILP when available)
+    const int nCand = useIP ? min(starts, max(1, threads)) : 1;
+    const int nBeams = (int)I.beams.size();
+    vector<Layout> lay(nCand);
+    vector<vector<BeamSchedule>> sched(nCand, vector<BeamSchedule>(nBeams));
+    vector<char> ok(nCand, 1);
+    string why;
+
+    // 1. layout check + heuristic schedule for every beam (cheap, sequential)
+    for (int c = 0; c < nCand; ++c) {
+        lay[c] = toLayout(I, results[order[c]].items);
+        if (!layoutValid(I, lay[c], &why)) { cerr << "layout invalid: " << why << "\n"; ok[c] = 0; continue; }
+        for (int b = 0; b < nBeams && ok[c]; ++b) {
+            sched[c][b] = scheduleHeuristic(I, I.beams[b], lay[c]);
+            if (!sched[c][b].feasible) ok[c] = 0;
+        }
+    }
+
+#ifdef USE_GUROBI
+    // 2. MILP per (candidate, beam) in parallel
+    if (useIP) {
+        const int nTasks = nCand * nBeams;
+        const double perTask = ipTime * 60.0 * threads / max(1, nTasks);
+        const auto ipDeadline = chrono::steady_clock::now() + chrono::milliseconds((long)(ipTime * 60000));
+        atomic<int> next(0);
+        vector<thread> workers;
+        for (int t = 0; t < threads; ++t)
+            workers.emplace_back([&]() {
+                while (true) {
+                    int task = next++;                      // candidate-major: best layout first
+                    if (task >= nTasks) break;
+                    int c = task / nBeams, b = task % nBeams;
+                    if (!ok[c]) continue;
+                    double left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
+                    double tl = min(perTask, left);
+                    if (tl < 0.2) continue;                 // budget used up: keep heuristic
+                    BeamSchedule ip = scheduleIP(I, I.beams[b], lay[c], sched[c][b], tl, 1, 1);
+                    if (ip.feasible && ip.cycle < sched[c][b].cycle) {
+                        lock_guard<mutex> lk(io);
+                        cerr << "  MILP improved candidate " << c << " beam " << b << ": "
+                             << sched[c][b].cycle << " -> " << ip.cycle << "\n";
+                        sched[c][b] = ip;                   // each task owns its own slot
+                    }
+                }
+            });
+        for (auto& w : workers) w.join();
+    }
+#endif
+
+    // 3. validate and pick the best candidate
+    Layout bestLayout;
+    vector<BeamSchedule> bestSched;
+    ll bestTotal = LLONG_MAX;
+    for (int c = 0; c < nCand; ++c) {
+        if (!ok[c]) continue;
+        ll total = 0;
+        for (int b = 0; b < nBeams && ok[c]; ++b) {
+            if (!validateSchedule(I, I.beams[b], lay[c], sched[c][b], &why)) {
+                cerr << "invalid schedule: " << why << "\n";
+                ok[c] = 0;
+                break;
+            }
+            total += sched[c][b].cycle;
+        }
+        if (!ok[c]) continue;
+        cerr << "  candidate " << c << ": total cycle " << total << "\n";
+        if (total < bestTotal) { bestTotal = total; bestLayout = lay[c]; bestSched = sched[c]; }
+    }
+    if (bestTotal == LLONG_MAX) {
+        cerr << "no feasible solution found (some hole cannot be punched with any layout found)\n";
+        return 2;
+    }
+    // ---- output (format of toy2_example-output.json; punch x/y are holder-CENTRED in the output)
+    json out;
+    out["instance"] = I.name;
+    out["total_time"] = bestTotal;
+    out["press_configs"] = json::array();
+    for (size_t i = 0; i < I.presses.size(); ++i) {
+        json jp;
+        jp["press_name"] = I.presses[i].name;
+        jp["punches"] = json::array();
+        for (const Pt& p : bestLayout.p[i])
+            jp["punches"].push_back({{"diameter", p.d}, {"x", p.x - I.presses[i].W / 2}, {"y", p.y}});
+        out["press_configs"].push_back(jp);
+    }
+    out["beams"] = json::array();
+    for (size_t b = 0; b < I.beams.size(); ++b) {
+        json jb;
+        jb["beam_time"] = bestSched[b].cycle;
+        jb["strokes"] = strokeJson(I, bestSched[b]);
+        out["beams"].push_back(jb);
+    }
+
+    ofstream f(outPath);
+    const auto stopTime = chrono::steady_clock::now();
+
+    if (!f) { cerr << "error: could not open output file: " << outPath << "\n"; return 1; }
+    f << out.dump(2) << "\n";
+    cout << "total time " << bestTotal << " -> " << outPath << "\n";
+    cout << "total running time " << chrono::duration<double>(stopTime - startTime).count() << endl;
+    cout << "DONE" << endl;
+    return 0;
 }

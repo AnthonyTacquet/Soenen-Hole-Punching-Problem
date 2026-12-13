@@ -39,22 +39,17 @@ FetchContent_MakeAvailable(json)
 # Executable
 add_executable(Soenen_Hole_Punching_Problem
         code/src/main.cpp
-        code/src/ip_solver.cpp
-        code/src/ip_solver.h
-        code/src/punch.cpp
-        code/src/punch.h
-        code/src/hole.cpp
-        code/src/hole.h
-        code/src/instance.cpp
-        code/src/instance.h
-        code/src/placement.cpp
-        code/src/placement.h
-        code/src/pattern.cpp
-        code/src/pattern.h
-        code/src/schedule.cpp
-        code/src/schedule.h
-        code/src/layout.cpp
-        code/src/layout.h
+        code/src/model/instance.cpp
+        code/src/model/instance.h
+        code/src/model/layout.cpp
+        code/src/model/layout.h
+        code/src/pattern/pattern.cpp
+        code/src/pattern/pattern.h
+        code/src/placement/placement.cpp
+        code/src/placement/placement.h
+        code/src/schedule/schedule.cpp
+        code/src/schedule/schedule.h
+        code/src/schedule/ip_schedule.cpp
 )
 
 target_compile_definitions(Soenen_Hole_Punching_Problem PRIVATE USE_GUROBI)

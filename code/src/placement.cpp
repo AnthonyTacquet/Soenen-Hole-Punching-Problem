@@ -100,8 +100,11 @@ Items placeClusters(const Instance& I, vector<Cluster> clusters, int mode, mt199
         Cluster c = q.front();
         q.pop_front();
         vector<int> order;
-        // Determines which holder is emptier than the other (mode = 2)
-        if (mode == 2) {
+        // Tagged clusters (c.holder >= 0) go only to their holder.
+        if (c.holder >= 0) {
+            order.push_back(c.holder);
+        } else if (mode == 2) {
+            // Determines which holder is emptier than the other (mode = 2)
             vector<int> cnt(P, 0);
             for (auto& it : items)
                 ++cnt[it.holder];
@@ -121,8 +124,8 @@ Items placeClusters(const Instance& I, vector<Cluster> clusters, int mode, mt199
                 for (auto& p : c.pts)
                     items.push_back({p.x + tx, p.y + ty, p.d, h, gid});
                 placedAny = true;
-                if (mode != 1)
-                    break;               // mode 1 clones the cluster on every holder
+                if (mode != 1 || c.holder >= 0)
+                    break;               // mode 1 clones the cluster on every holder (tagged clusters stay put)
             }
         }
         if (!placedAny && c.pts.size() > 1) {       // split along the longer dimension
@@ -140,6 +143,7 @@ Items placeClusters(const Instance& I, vector<Cluster> clusters, int mode, mt199
             a.pts.assign(c.pts.begin(), c.pts.begin() + half);
             b.pts.assign(c.pts.begin() + half, c.pts.end());
             a.weight = b.weight = c.weight;
+            a.holder = b.holder = c.holder;
             q.push_back(a);
             q.push_back(b);
         }

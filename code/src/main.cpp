@@ -62,7 +62,7 @@ struct Result {
 };
 
 // One start. `minutes` is a HARD budget for the whole start (every phase respects its deadline):
-// patterns+merge <= 25%, annealing until 85%, polish until 100%.
+// patterns+merge <= 40%, annealing until 85%, polish until 100%.
 Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     const auto T0 = chrono::steady_clock::now();
     const auto ms = [&](double frac) {
@@ -82,9 +82,14 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes) {
     }
     pool = dedupePatterns(pool);
     lap("extract");
-    pool = mergePatterns(I, pool, rng, ms(0.25));
+    pool = mergePatterns(I, pool, rng, ms(0.40));
     lap("merge");
     // 3. place the patterns in the holders, 4. local search
+    // Boundary patterns: the holes near the beam ends must be punchable by the
+    // correct press (PWX at the right edge, PW at the left edge), otherwise the
+    // first and last stops cannot use both presses simultaneously.
+    vector<Cluster> boundary = seedBoundaryPatterns(I);
+    pool.insert(pool.end(), boundary.begin(), boundary.end());
     Items items = placeClusters(I, pool, (id / 3) % 3, rng);
     repairCoverage(I, items, rng);
     lap("place");
@@ -227,6 +232,18 @@ int main(int argc, char** argv) {
                         cerr << "IP budget used up, keep heuristic" << endl;
                         continue;                 // budget used up: keep heuristics
                     }
+                    // 2a. thorough boundary-aware heuristic first: it positions the first
+                    // and last stops so that BOTH presses stroke there (the cycle time
+                    // starts at the first stroke, so the beam's initial feed is free).
+                    auto thoroughDeadline = chrono::steady_clock::now()
+                        + chrono::milliseconds((long)max(300.0, 0.35 * tl * 1000.0));
+                    BeamSchedule warm = scheduleThorough(I, I.beams[b], lay[c], thoroughDeadline);
+                    if (warm.feasible && warm.cycle < sched[c][b].cycle)
+                        sched[c][b] = warm;
+                    // 2b. the windowed MILP refines the warm start with the time that is left
+                    left = chrono::duration<double>(ipDeadline - chrono::steady_clock::now()).count();
+                    tl = min(perTask, left);
+                    if (tl < 0.2) continue;
                     cout << "Timelimit for current IP is " << tl << " seconds" << endl;
                     IPOptions ipo;
                     ipo.totalTime = tl;            // seconds for this beam (windows share it)

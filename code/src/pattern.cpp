@@ -170,7 +170,7 @@ static int bestOverlay(const Instance& I, const Cluster& A, const Cluster& B, in
 vector<Cluster> mergePatterns(const Instance& I, vector<Cluster> v, mt19937& rng, TimePoint deadline) {
     int W = INT_MAX, H = INT_MAX;
     for (auto& pr : I.presses) { W = min(W, pr.W); H = min(H, pr.H); }
-    const int maxW = 2 * W, maxH = H;     // compact form may exceed one holder in x, not in y
+    const int maxW = 4 * W, maxH = H;     // compact form may span up to four holders in x (placement splits it again)
     const size_t n = v.size();
     vector<vector<int>> gain(n, vector<int>(n, 0));    // cached number of coinciding holes
     vector<char> alive(n, 1);
@@ -212,5 +212,95 @@ vector<Cluster> mergePatterns(const Instance& I, vector<Cluster> v, mt19937& rng
             out.push_back(v[i]);
         }
     }
+    if (getenv("HPP_VERBOSE"))
+        fprintf(stdout, "\t\tmerge: %zu patterns -> %zu clusters\n", n, out.size());
     return out;
+}
+
+vector<Cluster> seedBoundaryPatterns(const Instance& I) {
+    vector<Cluster> out;
+    if (I.presses.size() != 2 || I.presses[1].dx <= 0) return out;
+    const ll g2 = (ll)I.g * I.g;
+    const int W = min(I.presses[0].W, I.presses[1].W);
+    const int H = min(I.presses[0].H, I.presses[1].H);
+
+    // One rigid pattern per beam end: the holes of the outermost holder-width
+    // window on the densest y-band (a stroke's punches span at most the holder
+    // height). The pattern is tagged for the press that must take it.
+    for (const Beam& b : I.beams) {
+        int dmin = INT_MAX, dmax = INT_MIN;
+        for (const HoleSpec& h : b.holes) { dmin = min(dmin, -h.x); dmax = max(dmax, -h.x); }
+        const ll rightLimit = (ll)I.L + I.presses[1].dx / 2 + dmin;   // closer to the right edge: PWX only
+        const ll leftLimit = (ll)dmax - ((ll)I.L - I.presses[1].dx / 2);  // further left: PW only
+        if (rightLimit >= leftLimit) continue;    // beam too short for the two ends to matter
+
+        for (int side = 0; side < 2; ++side) {    // 0 = right edge -> PWX, 1 = left edge -> PW
+            const int lo = side == 0 ? dmin : dmax - W;
+            const int hi = side == 0 ? dmin + W : dmax;
+
+            // y-bands of the window (span <= holder height minus punch margins);
+            // keep the densest band.
+            vector<pair<int, int>> bands;         // (y, hole count)
+            for (int h = 0; h < (int)b.holes.size(); ++h) {
+                const int d = -b.holes[h].x;
+                if (d < lo || d > hi) continue;
+                bool placed = false;
+                for (auto& band : bands) {
+                    if (abs(b.holes[h].y - band.first) <= H - 300) { ++band.second; placed = true; break; }
+                }
+                if (!placed) bands.push_back({b.holes[h].y, 1});
+            }
+            int bestY = INT_MAX, bestCnt = 0;
+            for (const auto& band : bands)
+                if (band.second > bestCnt || (band.second == bestCnt && abs(band.first) < abs(bestY))) {
+                    bestCnt = band.second;
+                    bestY = band.first;
+                }
+            if (bestCnt == 0) continue;
+
+            // the band's holes, nearest to the edge first, keeping the punch clearance
+            vector<int> band;
+            for (int h = 0; h < (int)b.holes.size(); ++h) {
+                const int d = -b.holes[h].x;
+                if (d < lo || d > hi || abs(b.holes[h].y - bestY) > H - 300) continue;
+                band.push_back(h);
+            }
+            sort(band.begin(), band.end(), [&](int a, int c) {
+                const int da = -b.holes[a].x, dc = -b.holes[c].x;
+                return side == 0 ? da < dc : da > dc;
+            });
+            vector<int> kept;
+            for (int h : band) {
+                bool ok = true;
+                for (int k : kept) {
+                    ll dx = b.holes[h].x - b.holes[k].x, dy = b.holes[h].y - b.holes[k].y;
+                    if (dx * dx + dy * dy < g2) { ok = false; break; }
+                }
+                if (ok) kept.push_back(h);
+            }
+            Cluster c;
+            for (int h : kept) c.pts.push_back({b.holes[h].x, b.holes[h].y, b.holes[h].d});
+            c.weight = 4;                          // place before the plain patterns
+            c.holder = side == 0 ? 1 : 0;          // PWX takes the right edge, PW the left edge
+            out.push_back(c);
+        }
+    }
+
+    // Dedupe: identical hole sets of different beams give identical patterns.
+    map<vector<array<int, 3>>, int> idx;
+    vector<Cluster> dedup;
+    for (Cluster& c : out) {
+        vector<Pt> n = normalized(c.pts);
+        vector<array<int, 3>> key;
+        for (const Pt& p : n) key.push_back({p.x, p.y, p.d});
+        auto it = idx.find(key);
+        if (it == idx.end()) {
+            idx[key] = (int)dedup.size();
+            c.pts = n;
+            dedup.push_back(c);
+        } else if (c.holder >= 0 && dedup[it->second].holder < 0) {
+            dedup[it->second].holder = c.holder;
+        }
+    }
+    return dedup;
 }

@@ -590,6 +590,7 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
 
     // ---- local search on the colouring seed: multi-start simulated annealing (4 independent
     //      seeds in parallel), then deterministic polish + diameter refinement on the best ----
+    const vector<vector<Pt>> seedP = L.p;   // remember the colouring seed, used as a punch floor below
     {
         Items seedItems;
         for (size_t i = 0; i < L.p.size(); ++i)
@@ -600,16 +601,21 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
             return tStart + chrono::milliseconds((long)(budgetSec * frac * 1000.0));
         };
 
-        const int NSTARTS = 4;
+        const int NSTARTS = 8;   // annealing starts, run in waves of PAR to stay within the thread cap
+        const int PAR = 4;
+        const int WAVES = (NSTARTS + PAR - 1) / PAR;
         vector<Items> cand(NSTARTS);
         vector<Eval> candEval(NSTARTS);
-        vector<thread> ws;
-        for (int s = 0; s < NSTARTS; ++s)
-            ws.emplace_back([&, s]() {
-                mt19937 rng2(seed * 2654435761u + (unsigned)s * 1013904223u + 1);
-                cand[s] = anneal(I, seedItems, at(0.35), rng2, candEval[s]);
-            });
-        for (auto& w : ws) w.join();
+        for (int wave = 0; wave < WAVES; ++wave) {
+            auto dl = at(0.45 * (wave + 1) / WAVES);
+            vector<thread> ws;
+            for (int s = wave * PAR; s < min(NSTARTS, (wave + 1) * PAR); ++s)
+                ws.emplace_back([&, s, dl]() {
+                    mt19937 rng2(seed * 2654435761u + (unsigned)s * 1013904223u + 1);
+                    cand[s] = anneal(I, seedItems, dl, rng2, candEval[s]);
+                });
+            for (auto& w : ws) w.join();
+        }
 
         int best = 0;
         for (int s = 1; s < NSTARTS; ++s)
@@ -617,8 +623,8 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
 
         Items items = cand[best];
         Eval eval = candEval[best];
-        items = polish(I, items, at(0.40), eval);
-        items = refineDiameters(I, items, at(0.42), eval);
+        items = polish(I, items, at(0.50), eval);
+        items = refineDiameters(I, items, at(0.52), eval);
         mt19937 rng(seed * 2654435761u + 1);
         repairCoverage(I, items, rng);
         L = toLayout(I, items);
@@ -626,6 +632,44 @@ int solveGC(const std::string& inPath, const std::string& outPath, double minute
             cerr << "layout invalid after refine: " << why << "\n";
             return 2;
         }
+
+        // ---- punch floor: the anneal/polish can over-prune (the greedy objective does not see
+        //      the single-hole-stroke penalty the MILP does), leaving holders too empty. Re-add
+        //      the colouring seed's punches at their original (well-aligned) positions first,
+        //      then fall back to any free spot, up to a fraction of the seed count.
+        const double KEEP_FRAC = 0.9;
+        const int step = max(1, I.g / 2);
+        for (size_t i = 0; i < L.p.size(); ++i) {
+            int target = max(10, (int)(seedP[i].size() * KEEP_FRAC));
+            for (const Pt& sp : seedP[i]) {                  // re-add well-aligned seed punches
+                if ((int)L.p[i].size() >= target) break;
+                bool present = false;
+                for (const Pt& q : L.p[i])
+                    if (q.x == sp.x && q.y == sp.y && q.d == sp.d) { present = true; break; }
+                if (present) continue;
+                bool ok = true;
+                for (const Pt& q : L.p[i]) {
+                    ll dx = sp.x - q.x, dy = sp.y - q.y;
+                    if (dx * dx + dy * dy < (ll)I.g * I.g) { ok = false; break; }
+                }
+                if (ok) L.p[i].push_back(sp);
+            }
+            while ((int)L.p[i].size() < target) {            // fallback: any free spot
+                int bestD = -1, bestGap = 0;
+                for (const Pt& sp : seedP[i]) {
+                    int sc = 0, cc = 0;
+                    for (const Pt& q : seedP[i]) if (q.d == sp.d) ++sc;
+                    for (const Pt& q : L.p[i]) if (q.d == sp.d) ++cc;
+                    if (sc - cc > bestGap) { bestGap = sc - cc; bestD = sp.d; }
+                }
+                if (bestD < 0 || !addPunch(I, L, (int)i, bestD, step)) break;
+            }
+        }
+        if (!layoutValid(I, L, &why)) {
+            cerr << "layout invalid after punch floor: " << why << "\n";
+            return 2;
+        }
+
         cout << "layout after refine: " << L.p[0].size() << " punches on PW, "
              << L.p[1].size() << " on PWX (best of " << NSTARTS << " starts)\n";
     }

@@ -9,6 +9,8 @@
 #ifndef HPP_SCHEDULE_H
 #define HPP_SCHEDULE_H
 
+#include <chrono>
+
 #include "layout.h"
 
 struct PressStroke {
@@ -35,6 +37,12 @@ ll computeTimes(const Instance& I, std::vector<Stop>& stops);
 
 // Fast constructive scheduler (deadline-driven greedy). Used inside the local search.
 BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L);
+
+// Final-phase scheduler: grid over the balance ratio and the start/end limits of the
+// balanced scheduler (those keep both presses busy at the two ends of the beam).
+// Stops early when the deadline passes, so the budget can be tuned per beam.
+BeamSchedule scheduleThorough(const Instance& I, const Beam& B, const Layout& L,
+                              std::chrono::steady_clock::time_point deadline);
 
 // Independent feasibility checker; recomputes the cycle time of s (stored in s.cycle).
 bool validateSchedule(const Instance& I, const Beam& B, const Layout& L, BeamSchedule& s, std::string* why);
@@ -66,8 +74,9 @@ struct IPOptions {
     int windowStops = 6;        // minimum number of stops between two cut points (bigger = better, slower)
     int maxFreeStops = 14;      // never build a window MILP with more free stops than this
     int maxEdgeStops = 30;      // same limit for the first / last window of a beam (no full stop at one side => often long)
-    int edgeInner = 0;          // >0: no cut point within this many stops of the beam start/end => the first and last window reach
-                                // further inward and may move holes between PW and PWX across the one-press-idle part
+    int edgeInner = 2;          // no cut point within this many stops of the beam start/end => the first and last
+                                // window reach further inward and may move holes between PW and PWX across the
+                                // one-press-idle part of the beam (both ends of the beam should use both presses)
     double edgeTime = 10.0;     // seconds for such an edge window (they hold the one-press-idle start / end of the beam)
     int passes = 4;             // passes with shifted cut points (stops early when a pass gives nothing)
     double windowTime = 5.0;    // seconds per window MILP

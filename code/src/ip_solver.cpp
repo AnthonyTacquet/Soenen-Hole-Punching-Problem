@@ -353,10 +353,51 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& Ly, cons
         for (int pass = 0; pass < opt.passes && noGain < 2 && secondsLeft(deadline) > 0.05; ++pass) {
             computeTimes(I, stops);
             const int n = (int)stops.size();
+            vector<int> full;                                      // full stops: both presses stroke
+            for (int k = 0; k < n; ++k)
+                if ((int)stops[k].strokes.size() == P) full.push_back(k);
+
+            // Beam-position aware boundary cuts. The cycle time starts at the first
+            // stroke, so the first stop wants to sit as late as possible (PWX joins)
+            // and the last stop as early as possible (PW joins). For that the first
+            // window must reach far enough for the holes near the beam's right edge to
+            // have PWX candidates (a >= L - dx2/2 + W + dmin) and the last window must
+            // start early enough for the holes near the left edge to have PW candidates
+            // (a <= W + dmax). dmin / dmax = distance of the rightmost / leftmost hole
+            // from the beam's right edge.
+            bool longBeam = false;
+            ll aFirst = 0, aLast = 0;
+            int firstCut = -1, lastCut = -1;
+            if (P == 2 && I.presses[1].dx > 0) {
+                int xmin = INT_MAX, xmax = INT_MIN;
+                for (const HoleSpec& h : B.holes) { xmin = min(xmin, h.x); xmax = max(xmax, h.x); }
+                const ll dmin = -(ll)xmax, dmax = -(ll)xmin;
+                aFirst = (ll)I.L - I.presses[1].dx / 2 + I.presses[1].W + dmin;
+                aLast = dmax + I.presses[0].W;
+                longBeam = aFirst <= aLast;
+                if (longBeam) {
+                    for (int k : full) if (stops[k].a >= aFirst) { firstCut = k; break; }
+                    if (firstCut < 0 || firstCut > opt.maxEdgeStops)   // too far out: use the first full stop
+                        firstCut = full.empty() ? -1 : full[0];
+                    for (size_t j = full.size(); j-- > 0;)
+                        if (stops[full[j]].a <= aLast) { lastCut = full[j]; break; }
+                    if (firstCut > lastCut) longBeam = false;
+                }
+            }
+
             vector<int> cuts{-1};                                   // -1 = beam start; full stops every >= windowStops
             int prev = (pass % 2 == 0) ? -1 : -1 + opt.windowStops / 2;
-            for (int k = 0; k < n; ++k)
-                if ((int)stops[k].strokes.size() == P && k - prev >= opt.windowStops && k >= opt.edgeInner && k < n - opt.edgeInner) { cuts.push_back(k); prev = k; }
+            for (int k = 0; k < n; ++k) {
+                if ((int)stops[k].strokes.size() != P) continue;
+                if (longBeam) {
+                    if ((int)cuts.size() == 1 && k < firstCut) continue;    // wait for the first cut
+                    if ((int)cuts.size() > 1 && k > lastCut) break;         // the last window runs to the beam end
+                } else {
+                    if (k < opt.edgeInner || k >= n - opt.edgeInner) continue;
+                }
+                if (k - prev < opt.windowStops) continue;
+                cuts.push_back(k); prev = k;
+            }
 
             vector<Stop> res;
             for (size_t j = 0; j < cuts.size(); ++j) {

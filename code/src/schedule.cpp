@@ -556,14 +556,21 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
     return best;
 }
 
-// Same, with a grid over the balance ratio and the start / end limits. Used for the final schedules (a few hundred ms).
-BeamSchedule scheduleThorough(const Instance& I, const Beam& B, const Layout& Ly) {
+// Final-phase scheduler: grid over the balance ratio and the start/end limits of the
+// balanced scheduler (those keep both presses busy at the two ends of the beam), with
+// a hard deadline. The boundary-forcing combinations come first: startLimit ts forces
+// PWX to take the holes near the beam's right edge (so the first stop uses both
+// presses), endLimit e forces PW to take the holes near the beam's left edge (so the
+// last stop uses both presses). A few hundred ms per beam.
+BeamSchedule scheduleThorough(const Instance& I, const Beam& B, const Layout& Ly,
+                              std::chrono::steady_clock::time_point deadline) {
     BeamSchedule best = scheduleHeuristic(I, B, Ly);
     if (getenv("HPP_NO_BALANCE")) return best;
     const ll te = pwLastPosition(I, B);
-    for (double r : {0.8, 1.0, 1.25, 1.6})
-        for (ll ts : {0LL, 6000LL, 9000LL, 12000LL, 14000LL, 16000LL})
-            for (ll e : {(ll)LLONG_MAX, te, te - 3000, te - 7000, te - 11000}) {
+    for (ll ts : {12000LL, 14000LL, 16000LL, 9000LL, 6000LL, 0LL})
+        for (ll e : {te, te - 3000, te - 7000, te - 11000, (ll)LLONG_MAX})
+            for (double r : {1.0, 1.25, 0.8, 1.6}) {
+                if (std::chrono::steady_clock::now() >= deadline) return best;
                 BeamSchedule s = scheduleBalanced(I, B, Ly, r, ts, e);
                 if (s.feasible && (!best.feasible || s.cycle < best.cycle)) best = s;
             }

@@ -12,21 +12,21 @@
 using namespace std;
 
 // Cumulative move probabilities (percentages) used by proposeNeighbor().
-// The branches below test `r < chance...` in the order they appear, so the
-// numbers must be read in that order rather than sorted. Note: because the
-// values are not strictly increasing, a few branches are currently
-// unreachable; the effective behaviour is whatever the first reachable branch
-// gives.
-static constexpr int chanceGroupMove         = 33;   // shift a whole group
-static constexpr int chanceShift1Holder      = 5;    // shift everything on one holder
-static constexpr int chanceShift1Punch       = 36;   // shift a single punch
-static constexpr int chanceMoveGroupHolder   = 44;   // move a group to another holder
-static constexpr int chanceCloneGroupToHolder = 52;  // clone a group on another holder
-static constexpr int chanceAddAlignedPunch   = 70;   // add a punch aligned to an existing one
-static constexpr int chanceAddRandomPunch    = 98;   // add a random punch
-static constexpr int chanceRemovePunch       = 35;   // remove a punch
-static constexpr int chanceRealignPunch      = 56;   // re-align one punch to another
-static constexpr int chanceSwap2PunchDiameter = 2;   // swap two punches' diameters
+// The branches below test `r < chance...` in strictly increasing order, so a
+// move fires when r falls between its threshold and the previous threshold.
+// With r uniform in [0, 99], each move's probability is the difference between
+// consecutive thresholds (the remainder falls through to the "split group"
+// fallback). The thresholds must stay sorted in the same order as the branches.
+static constexpr int chanceSwap2PunchDiameter = 2;    // swap two punches' diameters
+static constexpr int chanceShift1Holder       = 5;    // shift everything on one holder
+static constexpr int chanceGroupMove          = 33;   // shift a whole group
+static constexpr int chanceRemovePunch        = 35;   // remove a punch
+static constexpr int chanceShift1Punch        = 36;   // shift a single punch
+static constexpr int chanceMoveGroupHolder    = 44;   // move a group to another holder
+static constexpr int chanceCloneGroupToHolder = 52;   // clone a group on another holder
+static constexpr int chanceRealignPunch       = 56;   // re-align one punch to another
+static constexpr int chanceAddAlignedPunch    = 70;   // add a punch aligned to an existing one
+static constexpr int chanceAddRandomPunch     = 98;   // add a random punch
 
 Layout toLayout(const Instance& I, const Items& items) {
     Layout L(I.presses.size());
@@ -251,16 +251,13 @@ bool proposeNeighbor(const Instance& I, const Items& cur, Items& n, const vector
     const PressSpec& anyPress = I.presses[rnd(rng, 0, pressCount - 1)];
     const Beam& beam = I.beams[rnd(rng, 0, (int)I.beams.size() - 1)];
 
-    if (r < chanceGroupMove && !n.empty()) {
-        // Shift a whole group by a random offset.
-        int groupId = n[rnd(rng, 0, (int)n.size() - 1)].group;
-        int dx = rnd(rng, -anyPress.W / 4, anyPress.W / 4);
-        int dy = rnd(rng, -anyPress.H / 4, anyPress.H / 4);
-        for (auto& it : n)
-            if (it.group == groupId) {
-                it.x += dx;
-                it.y += dy;
-            }
+    if (r < chanceSwap2PunchDiameter && n.size() >= 2) {
+        // Swap two punches' diameters.
+        int ia = rnd(rng, 0, (int)n.size() - 1);
+        int ib = rnd(rng, 0, (int)n.size() - 1);
+        if (n[ia].d == n[ib].d)
+            return false;
+        swap(n[ia].d, n[ib].d);
     } else if (r < chanceShift1Holder && !n.empty()) {
         // Shift everything on one holder.
         int holder = rnd(rng, 0, pressCount - 1);
@@ -271,6 +268,19 @@ bool proposeNeighbor(const Instance& I, const Items& cur, Items& n, const vector
                 it.x += dx;
                 it.y += dy;
             }
+    } else if (r < chanceGroupMove && !n.empty()) {
+        // Shift a whole group by a random offset.
+        int groupId = n[rnd(rng, 0, (int)n.size() - 1)].group;
+        int dx = rnd(rng, -anyPress.W / 4, anyPress.W / 4);
+        int dy = rnd(rng, -anyPress.H / 4, anyPress.H / 4);
+        for (auto& it : n)
+            if (it.group == groupId) {
+                it.x += dx;
+                it.y += dy;
+            }
+    } else if (r < chanceRemovePunch && !n.empty()) {
+        // Remove a random punch.
+        n.erase(n.begin() + rnd(rng, 0, (int)n.size() - 1));
     } else if (r < chanceShift1Punch && !n.empty()) {
         // Shift a single punch.
         Item& it = n[rnd(rng, 0, (int)n.size() - 1)];
@@ -297,6 +307,30 @@ bool proposeNeighbor(const Instance& I, const Items& cur, Items& n, const vector
                 addedItems.push_back(copy);
             }
         n.insert(n.end(), addedItems.begin(), addedItems.end());
+    } else if (r < chanceRealignPunch && n.size() >= 2) {
+        // Re-align one punch onto another punch's holder, using a pair of holes
+        // as the relative-offset template.
+        int ia = rnd(rng, 0, (int)n.size() - 1);
+        int ib = rnd(rng, 0, (int)n.size() - 1);
+        if (ia == ib || beam.holes.size() < 2)
+            return false;
+
+        vector<int> holesForB, holesForA;
+        for (int h = 0; h < (int)beam.holes.size(); ++h) {
+            if (beam.holes[h].d == n[ib].d) holesForB.push_back(h);
+            if (beam.holes[h].d == n[ia].d) holesForA.push_back(h);
+        }
+        if (holesForB.empty() || holesForA.empty())
+            return false;
+
+        int h1 = holesForB[rnd(rng, 0, (int)holesForB.size() - 1)];
+        int h2 = holesForA[rnd(rng, 0, (int)holesForA.size() - 1)];
+        if (h1 == h2)
+            return false;
+
+        n[ia].holder = n[ib].holder;
+        n[ia].x = n[ib].x + beam.holes[h2].x - beam.holes[h1].x;
+        n[ia].y = n[ib].y + beam.holes[h2].y - beam.holes[h1].y;
     } else if (r < chanceAddAlignedPunch && !n.empty()) {
         // Add a punch aligned with an existing one: the new punch's offset from
         // the existing one mirrors a pair of holes of the same beam, so both
@@ -331,40 +365,6 @@ bool proposeNeighbor(const Instance& I, const Items& cur, Items& n, const vector
             rnd(rng, -(I.presses[holder].H - d) / 2, (I.presses[holder].H - d) / 2),
             d, holder, maxGroup
         });
-    } else if (r < chanceRemovePunch && !n.empty()) {
-        // Remove a random punch.
-        n.erase(n.begin() + rnd(rng, 0, (int)n.size() - 1));
-    } else if (r < chanceRealignPunch && n.size() >= 2) {
-        // Re-align one punch onto another punch's holder, using a pair of holes
-        // as the relative-offset template.
-        int ia = rnd(rng, 0, (int)n.size() - 1);
-        int ib = rnd(rng, 0, (int)n.size() - 1);
-        if (ia == ib || beam.holes.size() < 2)
-            return false;
-
-        vector<int> holesForB, holesForA;
-        for (int h = 0; h < (int)beam.holes.size(); ++h) {
-            if (beam.holes[h].d == n[ib].d) holesForB.push_back(h);
-            if (beam.holes[h].d == n[ia].d) holesForA.push_back(h);
-        }
-        if (holesForB.empty() || holesForA.empty())
-            return false;
-
-        int h1 = holesForB[rnd(rng, 0, (int)holesForB.size() - 1)];
-        int h2 = holesForA[rnd(rng, 0, (int)holesForA.size() - 1)];
-        if (h1 == h2)
-            return false;
-
-        n[ia].holder = n[ib].holder;
-        n[ia].x = n[ib].x + beam.holes[h2].x - beam.holes[h1].x;
-        n[ia].y = n[ib].y + beam.holes[h2].y - beam.holes[h1].y;
-    } else if (r < chanceSwap2PunchDiameter && n.size() >= 2) {
-        // Swap two punches' diameters.
-        int ia = rnd(rng, 0, (int)n.size() - 1);
-        int ib = rnd(rng, 0, (int)n.size() - 1);
-        if (n[ia].d == n[ib].d)
-            return false;
-        swap(n[ia].d, n[ib].d);
     } else if (!n.empty()) {
         // Split a group: layout unchanged, only bookkeeping.
         ++maxGroup;

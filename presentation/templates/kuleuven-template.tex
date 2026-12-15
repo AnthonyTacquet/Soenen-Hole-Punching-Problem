@@ -1,0 +1,109 @@
+% KU Leuven 16:9 Beamer theme -- converted from template_presentatie.pptx
+%
+% Geometry is the PowerPoint master scaled to a 16 x 9 cm page:
+%   title slide : dark gradient (001D41 -> 00407A), white strip on top, logo top-left
+%   content     : white, 00407A title, 001D41 text
+%   footer bar  : gradient 00407A -> 001D41, page number left, logo right
+
+% ---------- fonts (Arial look-alike) ----------
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+
+% ---------- colours (from the pptx theme) ----------
+\definecolor{kulblue}{HTML}{00407A}   % titles, footer left, gradient end
+\definecolor{kuldark}{HTML}{001D41}   % body text, footer right
+\definecolor{kullight}{HTML}{DCE7F0}
+\definecolor{kulbright}{HTML}{52BDEC}
+\definecolor{kulteal}{HTML}{87C0BD}
+\definecolor{kulorange}{HTML}{FBB037}
+\definecolor{kulpink}{HTML}{C793AE}
+\definecolor{kulyellow}{HTML}{E4DA3E}
+\definecolor{kulred}{HTML}{F0776E}
+
+\mode<presentation>
+
+\setbeamercolor{normal text}{fg=kuldark}
+\setbeamercolor{structure}{fg=kulblue}
+\setbeamercolor{frametitle}{fg=kulblue}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{item}{fg=kuldark}
+\setbeamercolor{footline}{fg=white}
+
+\setbeamerfont{frametitle}{size=\fontsize{14}{16}\selectfont,series=\mdseries}
+\setbeamerfont{title}{size=\fontsize{14}{17}\selectfont}
+\setbeamerfont{author}{size=\fontsize{14}{17}\selectfont}
+\setbeamerfont{footline}{size=\fontsize{5.5}{6}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.76cm,text margin right=0.76cm}
+
+% ---------- lists ----------
+\setbeamertemplate{itemize item}{\scriptsize\raise0.5pt\hbox{\textbullet}}
+\setbeamertemplate{itemize subitem}{\scriptsize\raise0.5pt\hbox{\textbullet}}
+\setbeamertemplate{itemize subsubitem}{\tiny\raise0.5pt\hbox{\textbullet}}
+\setlength{\leftmargini}{0.8em}
+\setlength{\leftmarginii}{0.8em}
+\setbeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{0.35em}}
+\setbeamertemplate{itemize/enumerate subbody begin}{\setlength{\itemsep}{0.2em}\vspace{0.2em}}
+
+% ---------- dimensions ----------
+\newlength{\kulfooth}   \setlength{\kulfooth}{0.85cm}   % footer bar height
+\newlength{\kulstrip}   \setlength{\kulstrip}{0.86cm}   % white strip on title slide
+
+% ---------- title slide canvas ----------
+\defbeamertemplate{background canvas}{kultitle}{%
+  \begin{tikzpicture}[overlay]
+    \shade[left color=kuldark,right color=kulblue]
+      (0,-\kulstrip) rectangle (\paperwidth,-\paperheight);
+    \node[anchor=north west,inner sep=0pt] at (0.47cm,-0.47cm)
+      {\includegraphics[width=2.65cm]{templates/kuleuven}};
+  \end{tikzpicture}%
+}
+\defbeamertemplate{background canvas}{kulplain}{}
+\setbeamertemplate{background canvas}[kulplain]
+
+% ---------- footer ----------
+\setbeamertemplate{footline}{%
+  \vbox to \kulfooth{\vss
+    \begin{tikzpicture}[overlay]
+      \shade[left color=kulblue,right color=kuldark]
+        (0,0) rectangle (\paperwidth,\kulfooth);
+      \node[anchor=west,inner sep=0pt,text=white,font=\usebeamerfont{footline}]
+        at (0.76cm,0.5*\kulfooth) {\insertframenumber};
+      \node[anchor=east,inner sep=0pt]
+        at (\paperwidth-0.19cm,0.5*\kulfooth)
+        {\includegraphics[height=0.47cm]{templates/kuleuven}};
+    \end{tikzpicture}%
+  }%
+}
+
+% ---------- frame title ----------
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \vskip0.9cm
+  {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle\strut\par}%
+  \vskip0cm
+}
+
+% ---------- title page ----------
+\setbeamertemplate{title page}{%
+  \vbox{}%
+  \vskip2.1cm
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.76cm]{title}
+    \usebeamerfont{title}\inserttitle\par
+  \end{beamercolorbox}%
+  \vskip1em
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.76cm]{author}
+    \usebeamerfont{author}\insertauthor\par
+  \end{beamercolorbox}%
+}
+
+\mode<all>
+
+% handy switches
+\newcommand{\titlecanvas}{\setbeamertemplate{background canvas}[kultitle]}
+\newcommand{\contentcanvas}{\setbeamertemplate{background canvas}[kulplain]}

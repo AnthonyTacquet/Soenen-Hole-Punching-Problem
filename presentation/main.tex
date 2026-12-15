@@ -1,0 +1,344 @@
+\documentclass[aspectratio=169,t,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\input{templates/kuleuven-template.tex}
+
+% ---------- shared drawing styles ----------
+% The circle styles take an optional size argument; omit it to use the default:
+%   \node[punch] at (0,0) {};        % 0.22cm
+%   \node[punch=0.4cm] at (0,0) {};  % custom size
+%   \node[beamhole=0.35cm] at (0,0) {};
+\tikzset{
+  beamhole/.style={circle, draw=kuldark, fill=white, line width=0.5pt, inner sep=0pt, minimum size=#1},
+  beamhole/.default={0.2cm},
+  bighole/.style={circle, draw=kuldark, fill=white, line width=0.6pt, inner sep=0pt, minimum size=#1},
+  bighole/.default={0.3cm},
+  punch/.style={circle, draw=kulblue, fill=kulblue!22, line width=0.5pt, inner sep=0pt, minimum size=#1},
+  punch/.default={0.22cm},
+  bigpunch/.style={circle, draw=kulblue, fill=kulblue!22, line width=0.6pt, inner sep=0pt, minimum size=#1},
+  bigpunch/.default={0.32cm},
+  punchPink/.style={circle, draw=kulpink, fill=kulpink!30, line width=0.5pt, inner sep=0pt, minimum size=#1},
+  punchPink/.default={0.22cm},
+  punchOrange/.style={circle, draw=kulorange, fill=kulorange!40, line width=0.5pt, inner sep=0pt, minimum size=#1},
+  punchOrange/.default={0.22cm},
+  holderbox/.style={draw=kulblue, line width=0.9pt},
+  faintbox/.style={draw=black!35, line width=0.4pt},
+}
+
+\title{Group 7}
+\author{Anthony Tacquet\\[0pt]Milo Regnard}
+\date{}
+
+\begin{document}
+
+% ---------- Title slide  ----------
+\titlecanvas
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+\contentcanvas
+
+\begin{frame}{High-level overview}
+  \begin{enumerate}
+    \item Pattern extraction
+    \item Deduplicate \& Merge patterns
+    \item Place patterns in holder
+    \item Repair coverage
+    \item Anneal \& Polish
+    \item Schedule using MILP
+    \item (optional) continue Anneal \& Polish
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Pattern Extraction}
+  \begin{itemize}
+    \item Slide an \emph{imaginary holder} (window $W{\times}H$) over the beam; each stop covers $\ge 1$ new hole
+    \item Anchor the window at the extreme uncovered hole, then pick the vertical centre that covers the most holes
+    \item Emit the captured holes in \emph{holder-local coordinates} $\Rightarrow$ a reusable pattern (split when the clearance $g$ is violated)
+  \end{itemize}
+
+  \vspace{2pt}
+  \begin{center}
+    \begin{tikzpicture}[font=\scriptsize]
+      % ---- the beam ----
+      \fill[kullight!70] (0,0.9) rectangle (12.6,2.0);
+      \draw[kuldark, line width=0.4pt] (0,0.9) rectangle (12.6,2.0);
+
+      % holes: four 2x2 clusters of small holes + three big holes
+      \foreach \x/\y in {1.2/1.3,1.7/1.3,1.2/1.6,1.7/1.6,
+                         4.3/1.3,4.8/1.3,4.3/1.6,4.8/1.6,
+                         7.4/1.3,7.9/1.3,7.4/1.6,7.9/1.6,
+                         10.5/1.3,11.0/1.3,10.5/1.6,11.0/1.6}
+        \node[beamhole] at (\x,\y) {};
+      \foreach \x in {3.0,6.1,9.0} \node[bighole] at (\x,1.45) {};
+
+      % ---- sliding holder window over the first cluster ----
+      \fill[kulblue!12] (0.9,1.0) rectangle (2.5,1.9);
+      \draw[kulblue, very thick] (0.9,1.0) rectangle (2.5,1.9);
+      \node[above, text=kulblue] at (1.7,1.95) {holder window};
+      
+      \foreach \x/\y in {1.2/1.3,1.7/1.6,1.7/1.3,1.2/1.6}
+      	\node[beamhole] at (\x,\y) {};
+
+      % ---- slide indicator ----
+      \draw[->, kuldark, line width=0.7pt] (2.5,2.2) -- (4.3,2.2)
+        node[midway, above, font=\scriptsize\itshape] {slide};
+
+      % ---- arrow down to the extracted pattern ----
+      \draw[->, very thick, kulblue] (1.7,1.0) -- (1.7,0.65);
+
+      % ---- the extracted pattern in holder-local coordinates ----
+      \draw[holderbox] (0.9,-0.3) rectangle (2.5,0.6);
+      \foreach \x/\y in {1.2/0.0,1.7/0.0,1.2/0.3,1.7/0.3}
+        \node[punch] at (\x,\y) {};
+      \node[below, align=center] at (1.7,-0.5) {pattern (holder-local coords)};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Deduplicate \& Merge}
+  \begin{itemize}
+    \item \textbf{Deduplicate}: normalise (translate to the origin) and key each pattern, identical geometry gets its weight summed.
+    \item \textbf{Merge}: overlay two patterns on a shared hole, keep clearance $g$; greedily merge the pair with the most coinciding holes.
+    \item Result: fewer, denser patterns (merged patterns may span up to $2W$, then get split again at placement).
+  \end{itemize}
+
+  \vspace{2pt}
+  \begin{center}
+    \begin{tikzpicture}[font=\scriptsize]
+      % ---------- row 1: deduplicate ----------
+      \node[anchor=east, align=right, text=kulblue, font=\scriptsize\bfseries] at (1.2,0.95) {deduplicate};
+      \foreach \xx in {2.4,3.7,5.0} {
+        \foreach \i in {0,1} \foreach \j in {0,1}
+          \node[punch] at (\xx+\i*0.4,0.74+\j*0.4) {};
+      }
+      \draw[->, thick, kulblue] (5.6,0.94) -- (6.2,0.94);
+      \foreach \i in {0,1} \foreach \j in {0,1}
+        \node[punch] at (6.5+\i*0.4,0.74+\j*0.4) {};
+      \node[above, text=kulblue, font=\tiny] at (6.7,1.34) {weight $=3$};
+
+      % ---------- row 2: merge ----------
+      \node[anchor=east, align=right, text=kulblue, font=\scriptsize\bfseries] at (1.2,-0.55) {merge};
+      % pattern A
+      \foreach \i in {0,1}
+        \node[punch] at (2.4,-0.71+\i*0.4) {};
+      \foreach \i in {0,1}
+    	\node[punch=0.15cm] at (2.4+0.4,-0.71+\i*0.4) {};
+      \node[below, font=\scriptsize] at (2.6,-1.0) {$A$};
+      % pattern B
+      \foreach \i in {0,1}
+        \node[punchPink=0.15cm] at (3.6,-0.71+\i*0.4) {};
+      \foreach \i in {0,1}
+        \node[punchPink] at (3.6+0.4,-0.71+\i*0.4) {};
+      \node[below, font=\scriptsize] at (3.8,-1.0) {$B$};
+      % overlay arrow
+      \draw[->, thick, kulblue] (4.3,-0.51) -- (5.1,-0.51)
+        node[midway, above, font=\tiny] {overlay};
+      % merged A ∪ B (shared middle column)
+      \foreach \j in {0,1} {
+        \node[punch]       at (5.4,-0.71+\j*0.4) {};
+        \node[punchOrange=0.15cm] at (5.8,-0.71+\j*0.4) {};
+        \node[punchPink]   at (6.2,-0.71+\j*0.4) {};
+      }
+      \node[below, font=\scriptsize] at (5.86,-1.0) {$A \cup B$ (6 punches)};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Place Patterns in Holder}
+  \begin{itemize}
+    \item \textbf{Bin-pack} the patterns into the two holders, \emph{biggest first} (weight $\times$ size).
+    \item Try holders in turn (alternate, or fill the emptier first)
+    \item Each placed pattern becomes a \emph{group}, moved as one by the later local search
+    \item A pattern that fits nowhere is \emph{split} along its longer dimension and re-queued
+  \end{itemize}
+
+  \vspace{2pt}
+  \begin{center}
+    \begin{tikzpicture}[font=\scriptsize]
+      % ---- row 1: place patterns into the two holders (alternating) ----
+      \node[anchor=east, align=right, text=kulblue, font=\scriptsize\bfseries] at (1.2,1.0) {place};
+      % pattern A: 2x2 (most used)
+      \foreach \i in {0,1} \foreach \j in {0,1}
+        \node[punch] at (2.15+\i*0.3,0.93+\j*0.3) {};
+      % pattern B: one big hole
+      \node[bigpunch] at (2.3,0.35) {};
+      % press 1
+      \draw[holderbox] (4.6,0.8) rectangle (6.2,1.5);
+      \foreach \i in {0,1} \foreach \j in {0,1}
+        \node[punch] at (4.95+\i*0.3,1+\j*0.3) {};
+      \node[right] at (6.2,1.2) {press 1};
+      % press 2
+      \draw[holderbox] (4.6,0) rectangle (6.2,0.7);
+      \node[bigpunch] at (5.4,0.3) {};
+      \node[right] at (6.2,0.4) {press 2};
+      % arrows: patterns -> holders
+      \draw[->, thick, kulblue] (2.6,1.1) -- (4.5,1.1);
+      \draw[->, thick, kulblue] (2.6,0.35) -- (4.5,0.35);
+
+      % ---- row 2: split a pattern that does not fit ----
+      \node[anchor=east, align=right, text=kulblue, font=\scriptsize\bfseries] at (1.2,-0.75) {split};
+      \foreach \i in {0} \foreach \j in {0,1}
+        \node[punchPink] at (2.15+\i*0.3,-0.9+\j*0.3) {};
+      \foreach \i in {1,2} \foreach \j in {0,1}
+        \node[punchPink] at (3.00+\i*0.3,-0.9+\j*0.3) {};
+      \draw[->, thick, kulred] (4.0,-0.7) -- (5.0,-0.7)
+        node[midway, above, font=\tiny] {split};
+      \foreach \j in {0,1}
+        \node[punchPink] at (5.25,-0.9+\j*0.3) {};
+      \foreach \i in {0,1} \foreach \j in {0,1}
+        \node[punchPink] at (5.85+\i*0.3,-0.9+\j*0.3) {};
+      \node[below] at (5.32,-1.2) {1 col};
+      \node[below] at (6.07,-1.2) {2 cols};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Repair Coverage}
+  \begin{itemize}
+    \item After placement, some holes can still be \emph{unreachable} by any installed punch
+    \item Add a punch that reaches the first missing hole (random holder + position)
+    \begin{itemize}
+    	\item if no valid spot, drop a \emph{duplicate-diameter} punch and retry
+    \end{itemize}
+    \item Repeat until every hole is reachable (or the attempts run out)
+  \end{itemize}
+
+  \vspace{2pt}
+  \begin{center}
+    \begin{tikzpicture}[font=\scriptsize,
+      redhole/.style={circle, draw=kulred, fill=kulred!20, line width=0.7pt, inner sep=0pt, minimum size=0.4cm},
+      redpunch/.style={circle, draw=kulred, fill=kulred!22, line width=0.6pt, inner sep=0pt, minimum size=0.4cm}]
+      % ---- beam with holes ----
+      \fill[kullight!70] (0,1.3) rectangle (8.4,2.2);
+      \draw[kuldark, line width=0.4pt] (0,1.3) rectangle (8.4,2.2);
+      \foreach \x/\d in {0.8/0.2,1.6/0.3,2.4/0.25,3.2/0.2,4.0/0.3,4.8/0.3,7.2/0.2}
+        \node[beamhole=\d cm] at (\x,1.75) {};
+      \node[redhole] at (6.0,1.75) {};
+      \node[above, text=kulred] at (6.0,2.28) {unreachable hole};
+
+      % ---- press 1 (already has punches) ----
+      \draw[holderbox] (0.6,-0.5) rectangle (2.6,0.5);
+      \node[punch=0.2cm] at (1.3,0.0) {};
+      \node[punch=0.3cm] at (1.9,0.0) {};
+      \node[below] at (1.6,-0.62) {press 1};
+
+      % ---- press 2 (add a punch to cover the missing hole) ----
+      \draw[holderbox] (5.2,-0.5) rectangle (7.4,0.5);
+      \node[redpunch] at (6.0,0.0) {};
+      \node[below] at (6.3,-0.62) {press 2};
+
+      % ---- reach arrow ----
+      \draw[->, kulred, very thick] (6.0,1.3) -- (6.0,0.2);
+      \node[right, text=kulred] at (6.15,0.0) {add punch};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Anneal \& Polish}
+  \begin{itemize}
+    \item \textbf{Objective}: total cycle time $+\,10^7\times$ unreachable holes, evaluated with the greedy scheduler
+    \item \textbf{Moves}: swap diameters, shift holder/group/punch, add/remove punch, move/clone group, realign punch, split group
+    \item \textbf{Anneal}: accept better moves always, worse moves with $p = e^{-\Delta/T}$
+    \begin{itemize}
+    	\item linear cooling over a fixed eval budget
+    \end{itemize}
+    \item \textbf{Polish}: deterministic descent, best-improving aligned additions, then remove punches that do not hurt
+  \end{itemize}
+
+  \vspace{2pt}
+  \begin{center}
+    \begin{tikzpicture}[font=\scriptsize,
+      grp/.style={circle, draw=kulblue, fill=kulblue!22, inner sep=0pt, minimum size=0.2cm},
+      lone/.style={circle, draw=kuldark, fill=kullight, inner sep=0pt, minimum size=0.2cm},
+      newp/.style={circle, draw=kulteal, fill=kulteal!30, inner sep=0pt, minimum size=0.2cm, dashed}]
+      \draw[holderbox] (0.4,-0.8) rectangle (8.4,0.8);
+
+      % a group that moves together
+      \draw[kulblue, line width=0.5pt, rounded corners=2pt] (1.5,-0.55) rectangle (2.9,0.55);
+      \node[grp] at (1.9,0.3) {};
+      \node[grp] at (1.9,-0.3) {};
+      \node[grp] at (2.5,0.0) {};
+      \node[above, text=kulblue] at (2.2,0.95) {shift / clone group};
+      \draw[->, kulblue] (2.2,0.85) -- (2.2,0.6);
+
+      % a redundant punch to remove
+      \node[lone] at (5.3,0.0) {};
+      \draw[kulred, very thick] (5.18,-0.12) -- (5.42,0.12);
+      \draw[kulred, very thick] (5.42,-0.12) -- (5.18,0.12);
+      \node[below, text=kulred] at (5.3,-0.3) {remove punch};
+
+      % an aligned punch to add
+      \node[newp] at (7.0,0.35) {};
+      \node[right, text=kulteal] at (7.22,0.35) {add aligned punch};
+      
+      \node[below] at (4.5,-0.90) {press};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Schedule using MILP}
+  \begin{itemize}
+    \item For the best layout, each beam's stroke order is re-optimised \emph{exactly} with Gurobi
+    \item Heuristic schedule used as a \emph{warm start}
+    \item Use triples to speed up IP
+  \end{itemize}
+
+  \vspace{2pt}
+  \begin{center}
+  \begin{align*}
+    \min\ C \quad \text{s.t.} \quad
+    &\sum_{e\in\mathcal{E}_h,\ s} x_{e,s} = 1 && \text{each hole punched once} \\[2pt]
+    &q_s - o^x_{i_e,s} = k_e \quad (\text{if } x_{e,s} = 1) && \text{punch lands on hole (big-}M\text{)} \\[2pt]
+    &T_{s+1} \ge T_s + \tau\, z_s + v_f\,(q_{s+1} - q_s) && \text{beam feed time} \\[2pt]
+    &T_{s+1} \ge T_s + \tau\, w_{i,s} + v_d\,|\,o_{i,s+1} - o_{i,s}\,| && \text{holder travel time} \\[2pt]
+    &C \ge T_s + \tau\, z_s && \text{makespan}
+  \end{align*}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Continue Anneal \& Polish (optional)}
+  \begin{itemize}
+    \item If budget remains after the MILP, spend it on \emph{extra} layout search
+    \item Each round: anneal + polish (small fixed budget), then re-schedule heuristically and keep improvements
+    \item Runs until the wall-clock deadline
+  \end{itemize}
+
+  \vspace{6pt}
+  \begin{center}
+    \begin{tikzpicture}[font=\scriptsize]
+      % ---- time budget ----
+      \fill[kullight!70] (0,0) rectangle (3.6,0.5);
+      \fill[kulblue!25]   (3.6,0) rectangle (10.2,0.5);
+      \fill[kulorange!40] (10.2,0) rectangle (12.6,0.5);
+      \draw[kuldark, line width=0.6pt] (0,0) rectangle (12.6,0.5);
+
+      % ---- deadline ----
+      \draw[kulred, very thick] (12.6,-0.2) -- (12.6,0.7);
+      \node[above, text=kulred] at (13,0.8) {deadline};
+
+      % ---- labels ----
+      \node[below] at (1.8,-0.22) {layout search};
+      \node[below] at (6.9,-0.22) {MILP};
+      \node[below] at (11.4,-0.22) {extra};
+
+      % ---- repeat loop over the extra segment ----
+      \draw[->, thick, kulblue] (10.4,0.6) -- (10.4,1.0) -- (12.4,1.0) -- (12.4,0.6);
+      \node[above, text=kulblue] at (11.4,1.05) {anneal $+$ polish (repeat)};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Other Ideas}
+  \begin{itemize}
+    \item Graph colouring
+    \item Recursive pattern generation
+    \item Possibility to skip IP?
+  \end{itemize}
+\end{frame}
+
+\end{document}

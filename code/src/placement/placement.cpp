@@ -109,7 +109,7 @@ Items placePatterns(const Instance& I, vector<Pattern> patterns, int mode, mt199
     Items items;
     int nextGroup = 0;
     const int pressCount = (int)I.presses.size();
-    const int step = max(1, I.g / 4);
+    const int step = max(1, I.g / 4); // defines the grid resolution
 
     // Place the biggest (most-used) patterns first.
     sort(patterns.begin(), patterns.end(), [](const Pattern& a, const Pattern& b) {

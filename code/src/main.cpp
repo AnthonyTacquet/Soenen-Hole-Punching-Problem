@@ -38,8 +38,7 @@ struct Result {
 // deterministic — the same seed always yields the same result.
 constexpr double ANNEAL_EVALS_PER_MINUTE = 1000.0;
 constexpr double ANNEAL_BUDGET_FRACTION = 0.35;   // annealing's share of the layout budget
-// Fixed upper bound on polish evaluations (a safety cap; polish usually
-// converges well below it).
+// Fixed upper bound on polish evaluations (a safety cap; polish usually converges well below it).
 constexpr double POLISH_EVALS_PER_MINUTE = 1000.0;
 
 // One start. The layout search runs a FIXED number of iterations (derived from
@@ -144,15 +143,9 @@ int main(int argc, char** argv) {
     if (const char* c = getenv("HPP_IP_CANDIDATES")) ipCandidates = max(1, atoi(c));
 
     int threads = 4;   // preferred: only use 4 threads (HPP_THREADS can override)
-    if (threads < 1) threads = 1;
     if (const char* t = getenv("HPP_THREADS")) threads = max(1, atoi(t));
     bool useIP = true;
     int starts = threads;
-
-    if (minutes - ipTime <= 0) {
-        useIP = false;
-        cerr << "Disabled IP, too little solving time reserved for IP (time should be > " << ipTime << " minutes)" << endl;
-    }
 
     Instance I;
     try {
@@ -207,7 +200,8 @@ int main(int argc, char** argv) {
 
     // 1. Layout check + heuristic schedule for every beam (cheap, sequential).
     for (int c = 0; c < candidateCount; ++c) {
-        layouts[c] = toLayout(I, results[order[c]].items);
+        int cur_candidate = order[c];
+        layouts[c] = toLayout(I, results[cur_candidate].items);
         if (!layoutValid(I, layouts[c], &errorReason)) {
             cerr << "layout invalid: " << errorReason << "\n";
             candidateValid[c] = 0;
@@ -215,7 +209,8 @@ int main(int argc, char** argv) {
         }
         for (int b = 0; b < beamCount && candidateValid[c]; ++b) {
             schedules[c][b] = scheduleHeuristic(I, I.beams[b], layouts[c]);
-            if (!schedules[c][b].feasible) candidateValid[c] = 0;
+            if (!schedules[c][b].feasible)
+                candidateValid[c] = 0;
         }
     }
 
@@ -237,7 +232,10 @@ int main(int argc, char** argv) {
                     int c = task / beamCount, b = task % beamCount;
                     if (!candidateValid[c]) continue;
 
-                    cout << "Set time limit: " << perTask << endl;
+                    {
+                        lock_guard<mutex> lk(io);
+                        cout << "Set time limit: " << perTask << endl;
+                    }
                     BeamSchedule ip = scheduleIP(I, I.beams[b], layouts[c], schedules[c][b], perTask, 1, 1, seed);
                     if (ip.feasible && ip.cycle < schedules[c][b].cycle) {
                         lock_guard<mutex> lk(io);
@@ -247,7 +245,8 @@ int main(int argc, char** argv) {
                     }
                 }
             });
-        for (auto& w : workers) w.join();
+        for (auto& w : workers)
+            w.join();
         progress("MILP: done");
     }
 #endif
@@ -307,7 +306,10 @@ int main(int argc, char** argv) {
             vector<BeamSchedule> sched(beamCount);
             for (int b = 0; b < beamCount; ++b) {
                 sched[b] = scheduleHeuristic(I, I.beams[b], L);
-                if (!sched[b].feasible) { ok = false; break; }
+                if (!sched[b].feasible) {
+                    ok = false;
+                    break;
+                }
                 total += sched[b].cycle;
             }
             if (!ok) break;

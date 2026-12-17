@@ -47,8 +47,9 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& L, const
     vector<PairE> pairs;
     vector<vector<int>> holePairs(holeCount);
     ll maxBeamPos = 0;
-    for (int h = 0; h < holeCount; ++h)
-        for (int i = 0; i < pressCount; ++i)
+    // Create triples
+    for (int h = 0; h < holeCount; ++h) {
+        for (int i = 0; i < pressCount; ++i) {
             for (int p = 0; p < (int)L.punches[i].size(); ++p) {
                 const Pt& pt = L.punches[i][p];
                 const PressSpec& press = I.presses[i];
@@ -65,7 +66,8 @@ BeamSchedule scheduleIP(const Instance& I, const Beam& B, const Layout& L, const
                 pairs.push_back({h, i, p, sx, sy, lo, hi});
                 maxBeamPos = max(maxBeamPos, hi);
             }
-
+        }
+    }
     // A hole with no compatible pair can never be punched.
     for (int h = 0; h < holeCount; ++h)
         if (holePairs[h].empty())

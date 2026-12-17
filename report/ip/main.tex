@@ -1,0 +1,714 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{fancyhdr}
+\usepackage[version=4]{mhchem}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{diagbox}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{amssymb}
+\usepackage{balance}
+\usepackage{xcolor}
+\usepackage{svg}
+\usepackage{float}
+\usepackage[normalem]{ulem}
+\usepackage{acronym}
+\usepackage{glossaries}
+\usepackage{placeins}
+\usepackage{stfloats}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url} 
+\usepackage{xurl}
+\usepackage[
+backend=biber,
+style=ieee,
+doi=false,
+isbn=false,
+url=false,
+eprint=false,
+giveninits=true,
+maxnames=3
+]{biblatex}
+\usepackage{enumitem}
+\usepackage{circuitikz}
+\usepackage[
+top=2.4cm, 
+bottom=2.4cm, 
+left=1.5cm, 
+right=1.5cm
+]{geometry}
+
+\makeglossaries
+
+\addbibresource{./sources.bib}
+
+\linespread{1.2}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{10pt}
+
+% --- Page style ---
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{\textbf{Soenen Hole Punching Problem}}
+\fancyfoot[L]{AJ 26–27}
+\fancyfoot[C]{Milo Regnard, Anthony Tacquet}
+\fancyfoot[R]{\thepage}
+\setlength{\headheight}{15pt}
+
+
+\title{Soenen Hole Punching Problem}
+\author{Milo Regnard, Anthony Tacquet (MEIinf)}
+\date{October 2027}
+
+\newcommand{\fourholes}{%
+	\begin{tikzpicture}[baseline=-0.5ex]
+		\foreach \cx in {-0.18,0.18}{
+			\foreach \cy in {0.25,-0.25}{
+				\filldraw[fill=white, draw=black, line width=0.5pt] (\cx,\cy) circle (0.07);
+			}
+		}
+	\end{tikzpicture}%
+}
+
+\newcommand{\bighole}{%
+	\begin{tikzpicture}[baseline=-0.5ex]
+		\filldraw[fill=white, draw=black, line width=0.8pt] (0,0) circle (0.15);
+	\end{tikzpicture}%
+}
+
+
+\begin{document}
+	% --- Title page (no headers/footers) ---
+	\begin{titlepage}
+		\maketitle
+		
+		\begin{center}
+			\includegraphics[width=3cm]{images/Sedesucl.jpg}
+		\end{center}
+		
+		\thispagestyle{empty}
+	\end{titlepage}
+	
+	\section{Ideas}
+	These different ideas solutions are not connected to each other, you should enter every new idea with an open mind and forget the previous suggestions.
+	
+	Idea 5 is our final concept which hopefully contains all elements required by the problem definition.
+	
+	\subsection{Idea 1: one machine without holder configuration}
+	
+	\noindent \textbf{Variables:}
+	
+	\begin{align*}
+		Y_{i,j,s} &\quad \{0,1\} &\quad \text{Is hole i is punched by punch j in stroke s} \\
+		X_{i,j} &\quad \{0,1\} &\quad \text{If hole i is punched by punch j} \\
+		Z_s &\quad \{0,1\} &\quad \text{If stroke s contains at least actionable punch}
+	\end{align*}
+	
+	\noindent \textbf{Objective function:}
+	
+	\begin{align*}
+		\min \sum_{i=1}^{s} Z_s &\quad \text{Minimize the amount of strokes}
+	\end{align*}
+	
+	\noindent \textbf{Assume:}
+	
+	\begin{align*}
+		H &\quad \{H_1, H_2, H_3\} &\quad \text{A set of holes} \\
+		P &\quad \{P_1, P_2, P_3\} &\quad \text{A set of punches} \\
+		\\
+		H_i &\quad \{X_i, Y_i, D_i\} &\quad \text{A hole has properties} \\
+		P_i &\quad \{x_i, y_i, d_i\} &\quad \text{A punch has properties}
+	\end{align*}
+	
+	When $H_i$ is going to be punched by $P_i$ in a certain stroke then the properties should match. $D_i = d_i$, $X_i = x_i$, $Y_i = y_i$.
+	
+	Some properties can be variable, such as $X_i$ will move depending on the feeder, while $Y_i$ will remain static. The same counts for $x_i$ and $y_i$ which can move depending on the machine (PWX or PW).
+	
+	
+	\noindent \textbf{Constraints:}
+	
+	One hole should only be punched by one punch.
+	
+	\[\sum_{j \in P} x_{i,j} = 1 \qquad \forall i \in H \]
+	
+	Mapping $Y_{i,j,s}$ with $Z_s$.
+	
+	\[\sum_{i \in H} \sum_{j \in P} Y_{i,j,s} \ge Z_s \qquad \forall s \in S\]
+	
+	Mapping $X_{i,j}$ with $Y_{i,j,s}$, determines choice which punch in which stroke.
+	
+	\[\sum_{s \in S} Y_{i,j,s} = X_{i,j} \qquad \forall i \in H, \forall j \in P\]
+	
+	\subsection{Idea 2: "Divide and Conquer"}
+	We split the problem in three pices, one Master and two Sub Problems.
+	
+	\subsubsection{Master problem}
+	Stroke 1 should be followed by stroke 2: stroke 1 $\rightarrow$ stroke 2 (stroke = movement of the holders induced by the machines)
+	
+	\noindent This problem should take into account following properties of the problem:
+	\begin{enumerate}
+		\item Movement of the beam in the X-direction
+		\item Movement of the holder in the X- and Y-direction of machines PW and PWX
+		\item Determine the order of strokes, can be done by assigning a position to each stroke and making sure $p_{s1}$ < $p_{s2}$
+	\end{enumerate}
+	
+	\noindent \textbf{Constraints}
+	
+	Movement of the beam is always inside of the machine, with $S$ a set of Strokes
+	
+	\[X_{i,j} \ge 0 \qquad j > i, \qquad \forall i,j \in S \]
+	
+	\noindent \textbf{Objective}
+	
+	\[\min \sum_{i \in S, \, j = j + 1} \max (T^f_{i,j}, T^1_{i,j}, T^2_{i,j}) \]
+	
+	With:
+	
+	\begin{align*}
+		T^f_{i,j} = &\quad \frac{X_{i,j}}{v_f} &\quad \text{Time to move the beam} \\
+		T^1_{i,j} = &\quad \frac{y^1_{i,j}}{v_d} &\quad \text{Time to move holder 1 (PW)} \\
+		T^2_{i,j} = &\quad \frac{\max (x^2_{i,j}, y^2_{i,j})}{v_d} &\quad \text{Time to move holder 2 (PWX)}
+	\end{align*}
+
+	\subsubsection{Sub problem 1: pattern generation}
+	Maximize the amount of tools on useful positions in the holder, we can split this problem into an RMP and a pricing problem, where we can use Column Generation to possibly solve this.
+	
+	For example we can have this beam:
+	
+	\begin{center}
+		\begin{tikzpicture}[x=1cm,y=1cm]
+			
+			% Beam
+			\filldraw[fill=gray!33, draw=black, line width=0.3pt] (-10.1,-0.54) rectangle (0,0.54);
+			
+			% Small holes (three groups of 2x2)
+			\foreach \cx in {-9.17,-8.81,-5.78,-5.42,-1.31,-0.95}{
+				\foreach \cy in {0.25,-0.25}{
+					\filldraw[fill=white, draw=black, line width=0.5pt] (\cx,\cy) circle (0.07);
+				}
+			}
+			
+			% Large holes
+			\foreach \cx in {-7.37,-3.25}{
+				\filldraw[fill=white, draw=black, line width=0.8pt] (\cx,0) circle (0.15);
+			}
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	And try to extract following patterns from it, we can do this by first assigning each hole to a pattern and to use some kind of column generation in order to generate new patterns (which are feasible) and add them to the RMP. For example:
+	
+	% Or, as a list:
+	\begin{align*}
+		 \fourholes\ &\quad \text{four small holes} \\
+		 \bighole\ &\quad \text{one big hole}
+	\end{align*}
+	
+	So then we have:
+	
+	\begin{enumerate}
+		\item RMP: minimize the amount of bins (a bin is an active pattern)
+		\item Pricing: use dual prices of the RMP in order to generate new patterns
+	\end{enumerate}
+	
+	\subsubsection{Sub problem 2: map stroke to machine}
+	Determine what stroke is executed by which machine. This can possibly be done fairly easily, we know that one pattern can be punched by one stroke at a time, the patterns should occur in order.
+	
+	So we can keep it simple and let machine 1 always skip one pattern, so that machine 1 (PW) and machine 2 (PWX) can work in harmony, this is only possible if the distance between patterns is allowed from certain constraints (L, ...), if the distance between two patterns is too large or too small than PW and PWX cannot punch simultaneously.
+	
+	\textbf{PROBLEMS:}
+	
+	\begin{itemize}
+		\item What sub problem should decide the placement of the punches in a holder
+		\item How to determine overlapping patterns
+	\end{itemize}
+	
+	\subsection{Idea 3}
+	
+	\noindent \textbf{Variables:}
+	
+	\begin{align*}
+		y_{p} \in &\quad \{0,1\} &\quad \text{1 means punch at position k in holder with diameter d} \\
+		z_{t,q} \in &\quad \{0,1\} &\quad \text{1 means at stroke t beam at pos q} \\
+		x_{i,t,p} \in &\quad \{0,1\} &\quad \text{1 means hole i at stroke t punched by a punch at pos k in the holder} \\
+		s_{t} \in &\quad \{0,1\} &\quad \text{1 means of stroke t is being used or not}
+	\end{align*}
+	
+	\noindent \textbf{Sets}
+	
+	\[p \{k,d\}\]
+	
+	\noindent \textbf{Objective function:}
+	
+	$\tau_{bh}$ Cost of a hole
+	
+	$c_{q,q'}$ Cost of beam to move from position q to q'
+	
+	\[\min (T_{tot} = \tau_{bh} \sum_{t \in T} \Delta_t + \sum_{t=1}^{n} \sum_{q \in Q} \sum_{q' \in Q} v_{t,q,q'} c_{q,q'})\]
+	
+	Note: n is number of holes = I.length
+	
+	\noindent \textbf{Constraints:}
+	
+	Punch a hole 1 time
+		
+	\[\sum_{t \in T} \sum_{p \in P} x_{i,t,p} = 1 \qquad \forall i \in I \]
+	
+	Diameter should match
+	
+	\[a_{i,p,k,d,q} \in \{0,1\}\]
+	
+	$\rightarrow$ diameter d fits with i, punch p at position k can find hole of position q on the beam
+	
+	\[w_{t,p,k,d,q} \in \{0,1\}\]
+	
+	$\rightarrow$ stroke t, beam at position q and punch p at position k with diameter d
+	
+	\[
+	\left.
+	\begin{aligned}
+		w_{t,p,k,d,q} &\le y_{p,k,d} \\
+		w_{t,p,k,d,q} &\le z_{t,q} \\
+		w_{t,p,k,d,q} &\ge y_{p,k,d} + z_{t,q} - 1
+	\end{aligned}
+	\right\}
+	\quad
+	\begin{minipage}{4.2cm}
+		AND-structure
+	\end{minipage}
+	\]
+	
+	\[x_{i,t,p} \le \sum_{\substack{k,d,q \\ a_{i,p,k,d,q} = 1}} w_{t,p,k,d,q}\]
+	
+	$\rightarrow$ Hole i at position p assign to stroke t
+	
+	One punch can only do one hole in one stroke
+	
+	\[\sum_{i \in I} x_{i,t,p} \le a_t \qquad \forall t \in T, p \in P \]
+	
+	Holder config should be known
+	
+	\[\sum_{k \in K} \sum_{d \in D} y_{p,k,d} = 1 \qquad \forall p \in P \]
+	
+	\[\sum_{p \in P} \sum_{k \in K} y_{p,k,d} \le N_d \qquad \forall d \in D\]
+	
+	$\rightarrow$ Multiple punches with diameter d
+	
+	Define the margins 
+	
+	\[k + k' \ge g\]
+	
+	Each stroke at least punch one hole
+	
+	\[\sum_{i \in I} \sum_{p \in P} x_{i,t,p} \ge \Delta_t\]
+	
+	Define 
+	
+	\[v_{t,q,q'} \in \{0,1\} \qquad \text{Beam moves from position q to q' during stroke t}\]
+	
+	\[v_{t,q,q'} \le z_{t,q}, \qquad v_{t,q,q'} \le z_{t+1,q'}\]
+	
+	\subsection{Idea 4: With predefined punch holders}
+	
+	Machine 1 is PW and Machine 2 is PWX
+	
+	\noindent \textbf{Constants:}
+	
+	\begin{align*}
+		W, H &\quad \text{Dimensions of the holder} \\
+		L &\quad \text{Distance between the middle of the holder}
+	\end{align*}
+	
+	\noindent \textbf{Variables:}
+	
+	\begin{align*}
+		y_{i,j,s} \in \{0,1\} &\quad \text{Is a hole i punched by punch j in stroke s} \\
+		z_s \in \{0,1\} &\quad \text{Stroke s contains at least one actionable punch} \\
+		h_j \in \{0,1\} &\quad \text{Punch j is in holder 1 (0) or holder 2 (2)} \\
+		%p_{t,s} \in \{0,1\} &\quad \text{At time t stroke s occurs} \\
+		%f_t \in \{0,1\} &\quad \text{Beam is fed at time t} \\
+		oy^1_s \in \mathbb{Z} &\quad \text{Offset of holder of machine 1 (PW) in certain direction during certain stroke} \\
+		ox^2_s, oy^2_s \in \mathbb{Z} &\quad \text{Offset of holder of machine 2 (PWX) in certain direction during certain stroke} \\
+	\end{align*}
+	
+	\noindent \textbf{Properties:}
+	
+	The punches and holes have different coordinate systems, we can map them by taking into account the movement of the beam for a certain stroke
+	\begin{align*}
+		\tau_{i} &\qquad \text{Cost to punch hole i} \\
+		c_{q,q'} &\qquad \text{Cost to move beam from position q to q'} \\
+		\\
+		H = \{H_1, H_2, H_3, ..., H_n\} &\qquad \text{A set of holes (beam), n holes} \\
+		P = \{P_1, P_2, P_3, ..., P_m\} &\qquad \text{A set of punches, m punches}\\
+		S = \{S_1, S_2, S_3, ..., S_n\} &\qquad \text{A set of strokes, at most n strokes (1 hole per stroke)} \\
+		\\
+		H_i \quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\qquad \text{Properties of a hole i} \\
+		P_i \quad \text{has} \quad X^P_i, Y^P_i, D^P_i &\qquad \text{Properties of a punch i}
+	\end{align*}
+	
+	\noindent \textbf{Objective function:}
+	
+	Assume that a beam has to go through the machines unrelated to the amount of stops it undergoes, so we can neglect this property.
+	
+	Only focus on minimizing the time it take to perform strokes. With $t_s$ the time it takes to perform a stroke.
+	
+	\[\sum_{s \in S} t_s * z_s\]
+	
+	Note: this does not include delays induced by holder travel yet
+	
+	\noindent \textbf{Constraints:}
+	
+	\underline{One hole is punched}
+	
+	\[\sum_{s \in S} \sum_{j \in P} y_{i,j,s} = 1 \qquad \forall i \in H\]
+	
+	\underline{Every stroke has at least 1 hole punched}
+	
+	\[y_{i,j,s} \le z_s \qquad \forall s \in S, i \in H, j \in P\]
+	
+	\underline{Mapping a punch to holder}
+	
+	$\rightarrow$ if a punch is placed in holder of machine 1, then its position is subject to the offset of the holder of machine 1 (y offset)
+	
+	$\rightarrow$ if a punch is placed in holder of machine 2, then its position is subject to the offset of the holder of machine 2 (y AND x offset)
+	
+	\begin{align*}
+		(L * h_i) \le X^P_j \le W + (L * h_i) &\qquad \forall j \in P \\
+		-H/2 \le Y^p_j \le H/2 &\qquad \forall j \in P \\
+	\end{align*}
+	
+	Note: $h_i$ is a consequence of a decision made beforehand
+	
+	\underline{During a stroke, the positions of the punch and holes should match and the diameters as well}
+	
+	$\rightarrow$ the position is also determined by the offset of the holder 
+	
+	\begin{align*}
+		(X^H_i - X^P_j) - (ox^2_s * h_i) \le M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		(X^H_i - X^P_j) - (ox^2_s * h_i) \ge - M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		\\
+		(Y^H_i - Y^P_j) - (oy^1_s - (oy^1_s + oy^2_s) * h_i) \le M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		(Y^H_i - Y^P_j) - (oy^1_s - (oy^1_s + oy^2_s) * h_i) \ge - M (1 - y_{i,j,s})&\qquad \forall s \in S, i \in H, j \in P \\
+		\\
+		(D^H_i - D^P_j) * y_{i,j,s} = 0 &\qquad \forall s \in S, i \in H, j \in P \\
+	\end{align*}
+	
+	\underline{Make sure the offset of the holder is in between specifications}
+	
+	\begin{align*}
+		-\Delta^1_y \le oy^1_{s} \le \Delta^1_y \qquad \forall s \in S \\
+		-\Delta^2_y \le oy^2_{s} \le \Delta^2_y \qquad \forall s \in S \\
+		-\Delta^2_x + L \le ox^2_{s} \le \Delta^2_x + L \qquad \forall s \in S \\
+	\end{align*}
+	
+	
+	$\rightarrow$ All offsets should be equal to each other in a stroke
+	
+	\underline{Margins between punches and holder boundaries}
+	
+	$\rightarrow$ Is not yet necessary since we assume a predefined set of punches still
+	
+	$\rightarrow$ For future updates it could look something like this
+	
+	Define radius
+	
+	\begin{align*}
+		R^P_j = \frac{D^P_j}{2} &\qquad \forall j \in P
+	\end{align*}
+	
+	Distances between the punches and the boundaries of the holder
+	
+	\begin{align*}
+		Y^P_j + R^P_j \le (H / 2) - m &\quad \forall j \in P \\
+		Y^P_j - R^P_j \ge - (H / 2) + m &\quad \forall j \in P \\
+		\\
+		X^P_j + R^P_j \le (W - m) + L * h_i &\quad \forall j \in P \\
+		X^P_J - R^P_j \ge m + L * h_i &\quad \forall j \in P \\
+	\end{align*}
+	
+	Distances between punches
+	
+	\begin{align*}
+		X^P_j - X^P_{j'} \ge R^P_j + R^P_{j'} + g - M (1 - rx_{j,j'}) &\qquad \forall i, j' \in P \\
+		X^P_{j'} - X^P_j \ge R^P_j + R^P_{j'} + g - M rx_{j,j'} &\qquad \forall i, j' \in P \\
+		\\ 
+		Y^P_j - Y^P_{j'} \ge R^P_j + R^P_{j'} + g - M (1 - ry_{j,j'}) &\qquad \forall i, j' \in P \\
+		Y^P_{j'} - Y^P_j \ge R^P_j + R^P_{j'} + g - M ry_{j,j'} &\qquad \forall i, j' \in P
+	\end{align*}
+	
+	\begin{align*}
+		\text{with} &\qquad rx_{j,j'} \in \{0,1\} \\
+		&\qquad ry_{j,j'} \in \{0,1\}
+	\end{align*}
+	
+	\underline{Variables > 0}
+	
+	\begin{align*}
+		oy^1_s &\quad > 0 \\
+		ox^2_s, oy^2_s &\quad > 0
+	\end{align*}
+	
+	\underline{Define $t_s$}
+	
+	\begin{align*}
+		t_s \ge \tau_i * y_{i,j,s} &\qquad \forall s \in S, i \in H, j \in P \\
+		t_s \le \tau_i * y_{i,j,s} + M(1 - b_{i,j,s}) &\qquad \forall s \in S, i \in H, j \in P \\
+		\sum_{i \in H} \sum_{j \in P} b_{i,j,s} = 1 &\qquad \forall s \in S 
+	\end{align*}
+	
+	\[\text{with} \quad b_{i,j,s} \in \{0,1\}\]
+	
+	\subsection{Idea 5}
+	Assume an infinite set of punches, here I will use one axis system, so that the positions of a hole and the position of a punch have to match exactly, with regards to possible offsets.
+	
+	Also a stroke is a movement of the punches of only one of the machines, so if two machines are punching simultaneously then on that time period there are two strokes active
+	
+	\subsection*{Parameters:}
+	
+	\begin{align*}
+		H, W &\qquad \text{Dimensions of the holder} \\
+		L &\qquad \text{Distance between the centers of the two presses} \\
+		C_1 = \tfrac{W}{2}, C_2 = \tfrac{W}{2} + L &\qquad \text{Centers of the holders (x-direction)} \\
+		\tau_i &\qquad \text{Cost to punch hole i} \\
+		\Delta^y_k &\qquad \text{Maximum y-offset of a holder} \\
+		\Delta^x_k &\qquad \text{Maximum x-offset of a holder} \\
+		m &\qquad \text{Margin between punches and boundaries of holder} \\
+		g &\qquad \text{Margin between punches in a holder} \\
+		v_d &\qquad \text{Movement speed of the holders} \\
+		v_f &\qquad \text{Movement speed of the feeder}
+	\end{align*}
+	
+	\subsection*{Decision variables:}
+	
+	\begin{align*}
+		y_{i,p,s} &\quad \in \{0,1\} &\quad \text{A hole is punched during stroke s by a punch at position p} \\
+		x_{p,d} &\quad \in \{0,1\} &\quad \text{A punch is placed on position p with diameter d} \\
+		o^x_{s}, o^y_{s} &\quad \in \mathbb{Z} &\quad \text{Offset of punch j during stroke s} \\
+		f_s &\quad \in \mathbb{Z} &\quad \text{Shift of the beam for stroke s} \\
+		u_{k,s} &\quad \in \{0,1\} &\quad \text{Stroke s is performed by holder k} \\
+		w_{s,s'} &\quad \in \{0,1\} &\quad \text{Simultaneous stroke s and s'} \\
+		c_s &\quad \in \mathbb{R}_{\ge 0} &\quad \text{Cost of a stroke} \\
+		t_{s} &\quad \in \mathbb{R}_{\ge 0} &\quad \text{Time at which the stroke occurs} \\
+		T &\quad \in \mathbb{R}_{\ge0} &\quad \text{Time at which punching is finished}
+	\end{align*}
+	
+	\subsection*{Sets}
+	
+	\begin{align*}
+		B &\quad = \{1, 2, ..., n\} &\quad \text{A set of holes} \\
+		S &\quad = \{1, 2, ..., n\} &\quad \text{A set of strokes, at most n strokes (1 hole per stroke)} \\
+		D &\quad = \{1,2,..,d_{max}\} &\quad \text{A set of feasible diameter for the punches and holes} \\
+		I &\quad = \{1, 2, ..., l\} &\quad \text{A set of possible positions for a punch to be in}\\
+		K &\quad = \{1,2\} &\quad \text{A set of holders} \\
+		I_k &\quad \subseteq I &\quad \text{Positions on holder k} \\
+		I &\quad = I_1 \cup I_2, &\quad k(p) \text{ is the holder of punch at position p} \\
+		\\
+		i \in B &\quad \text{has} \quad X^H_i, Y^H_i, D^H_i &\quad \text{Properties of a hole} \\
+		i \in I  &\quad \text{has} \quad i_x, i_y &\quad \text{Properties of a position, x- and y-value}
+	\end{align*}
+	
+	\subsection*{Objective function:}
+	
+	Here T represents the latest timestamp, to $t_s + c_s$ time at which the last stroke occurs plus the cost of the stroke itself.
+	
+	\[ \min T, \qquad T \ge t_s + c_s \quad \forall s \in S \]
+	
+	\subsection*{Movement and Costs}
+	
+	In the constraints we use $M$ as an sufficiently large number for several definitions.
+
+	\noindent \underline{Simultaneous strokes, different holders, same beam position}
+	
+	\begin{align*}
+		f_{s'} - f_s \le 0 + M(1 - w_{s,s'}) &\qquad \forall s < s'\\
+		w_{s,s'} + u_{k,s} + u_{k,s'} \le 2 &\qquad \forall s < s',\ k \in K
+	\end{align*}
+	
+	$\rightarrow$ last line: if stroke s and s' happen simultaneously, then holder x of stroke s cannot happen together with holder x of stroke s', since s = s'
+	
+	\noindent \underline{Beam movement}
+	
+	\begin{align*}
+		t_{s'} \ge t_s + c_s + \frac{f_{s'} - f_s}{v_f} - M w_{s,s'} - M (2 - z_s - z_{s'}) \qquad \forall s < s'
+	\end{align*}
+	
+	\[\text{with} \qquad z_s = \sum_{k} u_{k,s} \qquad \forall s \in S\]
+	
+	\noindent \underline{Holder movement between strokes on the same holder}
+	
+	\begin{align*}
+		t_{s'} \ge t_s + c_s + \frac{o^x_{s'} - o^x_s}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		t_{s'} \ge t_s + c_s + \frac{o^x_s - o^x_{s'}}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		\\
+		t_{s'} \ge t_s + c_s + \frac{o^y_{s'} - o^y_s}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		t_{s'} \ge t_s + c_s + \frac{o^y_s - o^y_{s'}}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K
+	\end{align*}
+	
+	Note: can use absolute value instead of writing doublets, see below, but this is not linear
+	
+	\begin{align*}
+		t_{s'} \ge t_s + c_s + \frac{|o^x_{s'} - o^x_s|}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K \\
+		t_{s'} \ge t_s + c_s + \frac{|o^y_{s'} - o^y_s|}{v_d} - M(2 - u_{k,s} - u_{k,s'}) &\qquad \forall s < s',\ k \in K
+	\end{align*}
+	
+	\noindent \underline{Define cost of a stroke}
+	
+	Cost of a stroke is the cost of the hole that takes longest to punch in that stroke
+	
+	\[c_s \ge \tau_i \, y_{i,p,s} \qquad \forall s \in S, i \in B, p \in I\]
+	
+	\noindent \underline{Order of $f_i$}
+	
+	\[f_s \le f_{s+1} \qquad \forall s = 1,...,n-1\]
+	
+	\subsubsection*{Punch Position Constraints}
+	
+	\noindent \underline{During a stroke the position of the punch and holes should match and the diameters as well}
+	
+	\begin{align*}
+		y_{i,p,s}\le x_{p,D^H_i} &\qquad \forall s \in S, i\in B, p \in I
+		\\
+		\\
+		X^H_i + f_s - p_x - o^x_{s} \ge - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I \\
+		X^H_i + f_s - p_x - o^x_{s} \le + M (1 - y_{i,p,s})	&\qquad \forall s \in S, i \in B, p \in I \\
+		\\
+		Y^H_i - p_y - o^y_{s} \ge - M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I\\
+		Y^H_i - p_y - o^y_{s} \le + M (1 - y_{i,p,s}) &\qquad \forall s \in S, i \in B, p \in I
+	\end{align*}
+	
+	\subsubsection*{Margin Constraints}
+	
+	\noindent \underline{Position of a punch should be in between specifications}
+	
+	Distances between the punches and the boundaries of the holder
+	
+	\begin{align*}
+		p_y + r \le (H / 2) - m + M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\ 
+		p_y - r \ge -(H / 2) + m - M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\
+		\\
+		p_x + r \le C_{k(p)} + W/2 - m + M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D \\
+		p_x - r \ge C_{k(p)} - W/2 + m - M(1 - x_{p,d}) &\qquad \forall p \in I, d \in D
+	\end{align*}
+
+	\[\text{with} \qquad r = d/2 \]
+	
+	Distances between punches
+	
+	\begin{align*}
+		p_x - p'_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^1_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (1)\\
+		p'_x - p_x \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^2_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (2) \\
+		\\
+		p_y - p'_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^3_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (3) \\
+		p'_y - p_y \ge r + r' + g - M(2 - x_{p,d} - x_{p',d'}) - M \, (1 - a^4_{p,p',d,d'}) &\qquad \forall p,p' \in I, d,d' \in D, k(p) = k(p') \; (4)
+	\end{align*}
+	
+	The constraints describe the position of punch $p'$ with respect to punch $p$ (see Figure~\ref{fig:punch-positions}):
+	
+	\medskip
+	\noindent $(1)$ $p'$ is located to the left of $p$ \\
+	\noindent $(2)$ $p'$ is located to the right of $p$ \\
+	\noindent $(3)$ $p'$ is located below $p$ \\
+	\noindent $(4)$ $p'$ is located above $p$
+	
+	\begin{figure}[ht]
+		\centering
+		\begin{tikzpicture}[scale=1.2, >=Stealth]
+			% radii and gap (drawn to scale)
+			\def\r{0.8}   % radius of p
+			\def\rp{0.6}  % radius of p'
+			\def\g{0.3}   % gap
+			\pgfmathsetmacro{\R}{\r+\rp+\g}   % required center distance
+			\pgfmathsetmacro{\D}{\R+0.8}      % where the example p' are drawn
+			
+			% forbidden region for the center of p'
+			\fill[red!10] (-\R,-\R) rectangle (\R,\R);
+			\draw[red!60, dashed] (-\R,-\R) rectangle (\R,\R);
+			
+			% punch p
+			\draw[thick, fill=blue!20] (0,0) circle (\r);
+			\fill (0,0) circle (1.2pt);
+			\node[below left, font=\small] at (0,0) {$p$};
+			
+			% four example positions of p'
+			\foreach \x/\y/\lab/\pos in {-\D/0/(1)/below, \D/0/(2)/below, 0/-\D/(3)/below, 0/\D/(4)/below} {
+				\draw[thick, fill=green!20] (\x,\y) circle (\rp);
+				\fill (\x,\y) circle (1.2pt);
+				\node[\pos, font=\small] at (\x,\y) {$p'$\,\lab};
+			}
+			
+			% distance annotation: center of p to border of the forbidden square
+			\draw[<->] (0,0) -- (\R,0) node[midway, above, font=\scriptsize] {$r + r' + g$};
+			
+			% legend
+			\node[red!70!black, font=\scriptsize, align=center] at (0,-\R-0.2) {};
+		\end{tikzpicture}
+		\caption{Four ways to separate $p'$ from $p$. The center of $p'$ must lie outside the open dashed square of half-width $r + r' + g$ around $p$. Each of the cases (1)--(4) corresponds to one side of this square.}
+		\label{fig:punch-positions}
+	\end{figure}
+	
+	Note: we generated Figure \ref{fig:punch-positions} with an LLM in order to better illustrate the constraints.
+	
+	Temporary binary decision variable that decides location of a punch with respect to another punch, at least one is active at a time:
+	
+
+	\[a^1 + a^2 + a^3 + a^4 \ge 1 \qquad \forall p, p', \in I, d,d' \in D, k(p) = k(p'), p < p'\]
+	\[a^1, a^2, a^3, a^4 \in \{0,1\}\]
+	
+	And the radius is defined by
+	
+	\begin{align*}
+		r = d/2, \; r' = d'/2 
+	\end{align*}
+	
+	Note: this can also be simplified if we allowed non-linearity
+		
+	\begin{align*}
+		\sqrt{(p_x - p'_x)^2 + (p_y - p'_y)^2} \ge r + r' + g- M \,(2 - x_{p,d} - x_{p',d'}) &\qquad \forall p < p' \in I,\ d,d' \in D,\ k(p)=k(p')
+	\end{align*}
+	
+	\subsubsection*{Sign, Boundary and Mapping Constraints}
+	
+	\noindent \underline{Offset of stroke should be in between specifications}
+	
+	\begin{align*}
+		-\sum_{k \in K} (\Delta^x_k / 2) \, u_{k,s} \le o^x_s \le \sum_{k \in K} (\Delta^x_k / 2) \, u_{k,s} &\qquad \forall s \in S \\
+		-\sum_{k \in K} (\Delta^y_k / 2)\, u_{k,s} \le o^y_s \le \sum_{k \in K} (\Delta^y_k / 2) \, u_{k,s} &\qquad \forall s \in S
+	\end{align*}
+	
+	\noindent \underline{A stoke belongs to one holder}
+	
+	\[\sum_{k \in K} u_{k,s} \le 1 \qquad \forall s \in S\]
+	\[y_{i,p,s} \le u_{k(p), s} \qquad \forall s \in S, i \in B, p \in I\]
+	
+	\noindent \underline{Map y with u, if holder is used in stroke, then there should also be a hole punched in that stroke}
+	
+	\[\sum_{i \in B} \sum_{p \in I} y_{i,p,s} \ge \sum_{k \in K} u_{k,s} \qquad \forall s \in S \]
+	
+	\noindent \underline{One hole is punched by one punch}
+	
+	\[\sum_{s \in S} \sum_{p \in I} y_{i,p,s} = 1 \qquad \forall i \in B\]
+	
+	\noindent \underline{At most one hole is punched by one punch}
+	
+	\[\sum_{i \in B} y_{i,p,s} \le 1 \qquad \forall s \in S, p \in I\]
+	
+	\noindent \underline{No two punches with different diameter on the same position}
+	
+	\[\sum_{d \in D} x_{p,d} \le 1 \qquad \forall p \in I \\\]
+
+	\noindent \underline{Sign restrictions}
+	
+	\begin{align*}
+		c_s &\quad \ge 0 &\qquad \forall s \in S \\
+		f_s &\quad \ge 0 &\qquad \forall s \in S \\
+		t_s &\quad \ge 0 &\qquad \forall s \in S \\
+		T &\quad \ge 0 \\
+		o^x_s, o^y_s &\quad = \textbf{urs} &\qquad \forall s \in S
+	\end{align*}
+	
+\end{document}

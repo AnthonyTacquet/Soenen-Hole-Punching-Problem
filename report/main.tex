@@ -12,6 +12,9 @@ right=1.5cm
 \usepackage[expansion=false]{microtype}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{float}
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -178,17 +181,221 @@ maxnames=3
 	
 	\section{Press Layout}
 	
+	\subsection{Extract Patterns}
+	
+	\subsection{Deduplicate \& Merge}
+	
+	\subsection{Place Patterns}
+	
+	\subsection{Repair Coverage}
+	
+	\subsection{Anneal \& Polish}
 	
 	\section{Scheduling}
 	\subsection{Heuristic Scheduling}
 	
 	\subsection{MILP Scheduling}
+	We fix one beam with $N$ holes and a layout of punches on $P$ presses. A \emph{stop} is a beam position $a$ at which one or more presses stroke simultaneously, a \emph{slot} $s$ is one stop, indexed in beam order.
+	
+	\subsection{Setting and notation}
+	
+	\subsubsection*{Sets}
+	\begin{table}[H]
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.2}
+		\begin{tabularx}{\columnwidth}{@{}lX@{}}
+			\toprule
+			\textbf{Set} & \textbf{Description} \\
+			\midrule
+			$\mathcal{H}$ & Holes of the beam, $\{1,\dots,N\}$ \\
+			$\mathcal{I}$ & Presses, $\{1,\dots,P\}$ \\
+			$\mathcal{P}_i$ & Punches installed on press $i$ (fixed by the layout) \\
+			$\mathcal{E}$ & Compatible triples $e = (h_e, i_e, p_e)$: punch $p_e$ of press $i_e$ can punch hole $h_e$ \\
+			$\mathcal{E}_h$ & Triples that can punch hole $h$, $\{e \in \mathcal{E} : h_e = h\}$ \\
+			$\mathcal{S}$ & Slots (stops) in beam order, $\{0,1,\dots,S-1\}$ \\
+			\bottomrule
+		\end{tabularx}
+		\caption{Sets used in the MILP model}
+		\label{tab:sets}
+	\end{table}
+	
+	\subsubsection*{Parameters}
+	\begin{table}[H]
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.2}
+		\begin{tabularx}{\columnwidth}{@{}lX@{}}
+			\toprule
+			\textbf{Parameter} & \textbf{Description} \\
+			\midrule
+			$\tau$ & Duration of one stroke (punchTime) \\
+			$v_f,\ v_d$ & Feed pace, holder pace (time per unit distance) \\
+			$\mathrm{base}_i$ & Machine $x$ of press $i$'s left edge, $i \cdot L$ ($L$ = inter-press distance) \\
+			$\Delta x_i,\ \Delta y_i$ & Holder travel range of press $i$ (holder moves $\pm\tfrac{\Delta x_i}{2},\ \pm\tfrac{\Delta y_i}{2}$) \\
+			$F^{\max}_i$ & Maximum force per stroke of press $i$ \\
+			$f_e$ & Force needed to punch hole $h_e$ (diameter $\times$ thickness) \\
+			\bottomrule
+		\end{tabularx}
+		\caption{Parameters used in the MILP model}
+		\label{tab:parameters}
+	\end{table}
+	
+	For each compatible triple $e$, with punch position $(p^x_e, p^y_e)$ and hole position $(h^x_e, h^y_e)$, we precompute the rigid holder shift and the beam window in which the punch can reach the hole:
+	\begin{align*}
+		s^x_e &= h^x_e - p^x_e, & s^y_e &= h^y_e - p^y_e \\
+		\ell_e &= \max\!\big(0,\ \mathrm{base}_{i_e} - s^x_e - \tfrac{\Delta x_{i_e}}{2}\big), & \\
+		u_e &= \mathrm{base}_{i_e} - s^x_e + \tfrac{\Delta x_{i_e}}{2} &
+	\end{align*}
+	and we set $Q_{\max} = \max_{e \in \mathcal{E}} u_e$, the largest beam position that can ever be needed.
+	
+	\subsection{Preprocessing}
+	
+	Before building the model we reduce its size and seed it with a good solution.
+	
+	\subsubsection{Compatible-pair generation}
+	For every hole $h$, press $i$ and punch $p$, the triple is kept if
+	\begin{enumerate}
+		\item the diameters match: $d_p = d_h$;
+		\item the holder can reach in $y$: $2\,|s^y_e| \le \Delta y_i$;
+		\item the beam window is non-empty: $\ell_e \le u_e$.
+	\end{enumerate}
+	The shift $(s^x_e, s^y_e)$ and window $[\ell_e, u_e]$ are stored with the pair and reused by the geometry and timing constraints.
+	
+	\subsubsection{Unreachable holes}
+	If some hole $h$ has $\mathcal{E}_h = \emptyset$, no stroke can ever punch it: the model is infeasible for this layout and the beam is reported unreachable without invoking the solver.
+	
+	\subsubsection{Slot-count reduction}\label{sec:slot-reduction}
+	Worst case we need one stop per hole, so $S = N$. If a feasible heuristic schedule already exists (the greedy scheduler produced one), its number of stops $\lvert \mathcal{S}^{\text{warm}} \rvert$ is an upper bound, so we can tighten
+	\[
+	S = \min\big(N,\ \lvert \mathcal{S}^{\text{warm}} \rvert + S^{\text{extra}}\big)
+	\]
+	with $S^{\text{extra}} = 1$ in the final phase. Fewer slots means far fewer binary variables.
+	
+	\subsubsection{Warm start}
+	The heuristic schedule is passed to Gurobi as a MIP start: $x_{e,s}$ is fixed to its value in the heuristic (the beam positions $q_s$ are seeded too). This gives the solver a feasible incumbent immediately and speeds up the search.
+	
+	\subsection{Decision variables}
+	\begin{table}[H]
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.2}
+		\begin{tabularx}{\columnwidth}{@{}lX@{}}
+			\toprule
+			\textbf{Variable} & \textbf{Description} \\
+			\midrule
+			$x_{e,s} \in \{0,1\}$ & Triple $e$ is used in slot $s$ \\
+			$z_s \in \{0,1\}$ & Slot $s$ is active (contains at least one stroke) \\
+			$w_{i,s} \in \{0,1\}$ & Press $i$ strokes in slot $s$ \\
+			$q_s \in [0, Q_{\max}]$ & Beam position in slot $s$ \\
+			$o^x_{i,s} \in [-\tfrac{\Delta x_i}{2}, \tfrac{\Delta x_i}{2}]$ & Holder offsets of press $i$ in slot $s$ \\
+			$o^y_{i,s} \in [-\tfrac{\Delta y_i}{2}, \tfrac{\Delta y_i}{2}]$ & \\
+			$T_s \ge 0$ & Start time of slot $s$ ($T_0 = 0$) \\
+			$C$ & Makespan (cycle time), the objective \\
+			\bottomrule
+		\end{tabularx}
+		\caption{Decision variables of the MILP model}
+		\label{tab:vars}
+	\end{table}
+	
+	\subsection{Objective}
+	\[
+	\min \; C
+	\]
+	The makespan dominates every stroke's completion time (see below), so minimising $C$ minimises the time at which the last stroke of this beam ends.
+	
+	\subsection{Constraints}
+	
+	\subsubsection{Coverage}
+	Each hole is punched exactly once:
+	\[
+	\sum_{e \in \mathcal{E}_h} \sum_{s \in \mathcal{S}} x_{e,s} = 1
+	\qquad \forall h \in \mathcal{H}.
+	\]
+	
+	\subsubsection{Punch usage}
+	A punch can be in at most one hit per slot (it is a rigid tool): for each press $i$, punch $p \in \mathcal{P}_i$ and slot $s$,
+	\[
+	\sum_{e \in \mathcal{E}:\ i_e = i,\ p_e = p} x_{e,s} \le 1 .
+	\]
+	
+	\subsubsection{Force}
+	The total force of one stroke must not exceed the press's limit:
+	\[
+	\sum_{e:\ i_e = i} f_e \, x_{e,s} \;\le\; F^{\max}_i
+	\qquad \forall i \in \mathcal{I},\ s \in \mathcal{S}.
+	\]
+	
+	\subsubsection{Activity linking}
+	A press is active in a slot if it has a hit there; a slot is active if any press is active; and once the beam stops it stays stopped (the $z$ flags are non-increasing so the model does not place ``empty'' stops in the middle):
+	\begin{align*}
+		x_{e,s} &\le w_{i_e,s} &\qquad& \forall e \in \mathcal{E},\ s \in \mathcal{S} \\
+		w_{i,s} &\le z_s &\qquad& \forall i \in \mathcal{I},\ s \in \mathcal{S} \\
+		z_{s+1} &\le z_s &\qquad& \forall s = 0,\dots,S-2 .
+	\end{align*}
+	
+	\subsubsection{Geometry (big-M)}
+	When $x_{e,s}=1$, the holder of press $i_e$ must be shifted so that punch $p_e$ lands exactly on hole $h_e$. In slot $s$ the punch is at
+	$p^x_e + o^x_{i_e,s}$ and the hole is at $h^x_e - q_s$ (beam advanced by
+	$q_s$), so the hit equations read
+	\[
+	h^x_e - q_s = \mathrm{base}_{i_e} + o^x_{i_e,s} + p^x_e ,
+	\qquad
+	h^y_e = o^y_{i_e,s} + p^y_e ,
+	\]
+	which, using $s^x_e, s^y_e$, are equivalent to
+	\[
+	q_s - o^x_{i_e,s} = \mathrm{base}_{i_e} - s^x_e =: k_e ,
+	\qquad
+	o^y_{i_e,s} = s^y_e .
+	\]
+	These are imposed with a big-M so they are active only when $x_{e,s}=1$:
+	\begin{align*}
+		o^y_{i_e,s} - s^y_e &\le M^y_e\,(1 - x_{e,s}) \\
+		o^y_{i_e,s} - s^y_e &\ge -M^y_e\,(1 - x_{e,s}) \\
+		q_s - o^x_{i_e,s} - k_e &\le M^x_e\,(1 - x_{e,s}) \\
+		q_s - o^x_{i_e,s} - k_e &\ge -M^x_e\,(1 - x_{e,s})
+	\end{align*}
+	for all $e \in \mathcal{E},\ s \in \mathcal{S}$, with
+	\[
+	M^y_e = \Delta y_{i_e} + 1,
+	\qquad
+	M^x_e = Q_{\max} + \tfrac{\Delta x_{i_e}}{2} + \lvert k_e \rvert + 1 .
+	\]
+	
+	\subsubsection{Beam monotonicity}
+	The beam only moves forward, so positions are non-decreasing:
+	\[
+	q_{s+1} \ge q_s \qquad \forall s = 0,\dots,S-2 .
+	\]
+	
+	\subsubsection{Timing}
+	The start time of slot $s+1$ must be late enough for the beam to feed to its new position \emph{and} for every holder to travel to its new offset. An idle holder has free offsets, so it may move ``in advance'' over several slots.
+	\begin{align*}
+		T_{s+1} &\;\ge\; T_s + \tau z_s + v_f\,(q_{s+1} - q_s) \\
+		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^x_{i,s+1} - o^x_{i,s}) \\
+		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^x_{i,s} - o^x_{i,s+1}) \\
+		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^y_{i,s+1} - o^y_{i,s}) \\
+		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^y_{i,s} - o^y_{i,s+1})
+	\end{align*}
+	for all $i \in \mathcal{I}$ and $s = 0,\dots,S-2$. The two inequalities per axis are the linear form of the absolute value $\lvert \Delta o \rvert$ of the holder travel.
+	
+	\subsubsection{Makespan}
+	\[
+	C \;\ge\; T_s + \tau z_s \qquad \forall s \in \mathcal{S}.
+	\]
 	
 	\section{Analysis}
 	\todo{Analysis of the experiments you have done using the available input files.}
 	
 	\section{Reflection}
 	\todo{A critical reflection of your own work and concrete suggestions for improvements}
+	
+	After our experiments it might have been better to scrap the idea of MILP for scheduling. MILP took a lot of time that could be useful to either improve press layouts.
+	
+	For our scheduling we use a greedy approach which might not have been ideal, and could be improved by using a local search (e.i. for selecting candidate strokes).
+	
+	
 	
 	\section{Alternative Considerations}
 	\todo{Alternatives that you have considered during the semester.}

@@ -86,10 +86,13 @@ struct SegTree {
     vector<int> t;
     void build(const vector<int>& vals) {
         sz = 1;
-        while (sz < (int)vals.size()) sz <<= 1;
+        while (sz < (int)vals.size())
+            sz <<= 1; // Equals multiply by 2
         t.assign(2 * sz, 0);
-        for (size_t i = 0; i < vals.size(); ++i) t[sz + i] = vals[i];
-        for (int i = sz - 1; i > 0; --i) t[i] = max(t[2 * i], t[2 * i + 1]);
+        for (size_t i = 0; i < vals.size(); ++i)
+            t[sz + i] = vals[i];
+        for (int i = sz - 1; i > 0; --i)
+            t[i] = max(t[2 * i], t[2 * i + 1]);
     }
     int query(int l, int r) const {
         int res = 0;
@@ -100,8 +103,10 @@ struct SegTree {
         return res;
     }
     int argmax(int node, int nl, int nr, int l, int r, int v) const {
-        if (nr <= l || r <= nl || t[node] < v) return -1;
-        if (node >= sz) return node - sz;
+        if (nr <= l || r <= nl || t[node] < v)
+            return -1;
+        if (node >= sz)
+            return node - sz;
         int m = (nl + nr) >> 1;
         int res = argmax(2 * node, nl, m, l, r, v);
         return res >= 0 ? res : argmax(2 * node + 1, m, nr, l, r, v);
@@ -196,7 +201,7 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
                 int sy = hole.y - pt.y;
                 if (2 * abs(sy) > press.dy)
                     continue;
-                // Pack (sx, sy) into one sortable 64-bit key (offsets are small).
+                // Pack (sx, sy) into one sortable 64-bit key (offsets are small). (1 << 20) is used for converting to unsigned
                 quads.push_back({((uint64_t)(uint32_t)(sx + (1 << 20)) << 32) | (uint32_t)(sy + (1 << 20)), h, p});
             }
         }
@@ -209,6 +214,7 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
         // Group equal shifts into one candidate stroke.
         for (size_t k = 0; k < quads.size();) {
             size_t j = k;
+            // Find next group
             while (j < quads.size() && quads[j].key == quads[k].key)
                 ++j;
             int sx = (int)(int32_t)(quads[k].key >> 32) - (1 << 20);
@@ -281,7 +287,8 @@ BeamSchedule scheduleHeuristic(const Instance& I, const Beam& B, const Layout& L
     auto& byLo = T.byLo;
     auto& tree = T.trees;
     byLo.assign(pressCount, {});
-    if ((int)tree.size() < pressCount) tree.resize(pressCount);
+    if ((int)tree.size() < pressCount)
+        tree.resize(pressCount);
     thread_local vector<int> vals;
     for (int q = 0; q < pressCount; ++q) {
         // The quads are grouped in increasing (sx, sy) order and

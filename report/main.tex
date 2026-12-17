@@ -27,6 +27,14 @@ giveninits=true,
 maxnames=3
 ]{biblatex}
 \usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{tikz}
+
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta}
+
+\sethlcolor{yellow!30}
+\newcommand{\todo}[1]{\hl{#1}}
 
 \addbibresource{references.bib}
 \pgfplotsset{compat=1.18}
@@ -83,16 +91,111 @@ maxnames=3
 	\end{@twocolumnfalse}
 	]
 	
+	\todo{At most 5 pages.}
 	
-	The final report should describe:
-	\begin{itemize}
-		\item Your algorithm: a clear description of how your algorithm works.
-		\item Alternatives that you have considered during the semester.
-		\item Analysis of the experiments you have done using the available input files.
-		\item A critical reflection of your own work and concrete suggestions for improvements.
-		\item The use of AI.
-	\end{itemize}
+	\section{General Working}
+	\todo{Your algorithm: a clear description of how your algorithm works.}
 	
+	The easiest way to divide our algorithm is to look at how we handle our \texttt{press layout} and how we handle our \texttt{scheduling}.
+	
+	\begin{figure}[!htbp]
+		\centering
+		\begin{tikzpicture}[
+			font=\scriptsize,
+			node distance=0.55cm and 0.9cm,
+			process/.style={
+				rectangle,
+				rounded corners,
+				draw,
+				thick,
+				minimum width=1.8cm,
+				minimum height=0.45cm,
+				inner sep=3pt,
+				align=center
+			},
+			decision/.style={
+				diamond,
+				aspect=2.2,
+				draw,
+				thick,
+				inner sep=1pt,
+				align=center
+			},
+			arrow/.style={
+				->,
+				thick,
+				>=stealth
+			}
+			]
+			
+			% Nodes
+			\node[process] (start) {Start};
+			\node[process, below=of start] (extract) {Extract patterns};
+			\node[process, below=of extract] (dedup-merge) {Deduplicate \& Merge};
+			\node[process, below=of dedup-merge] (place) {Place patterns};
+			\node[process, below=of place] (repair) {Repair coverage};
+			\node[process, below=of repair] (an-pol) {Anneal \& Polish};
+			\node[decision, below=of an-pol] (cond) {Use MILP?};
+			
+			\node[decision, below=of cond] (cond-done) {Time left?};
+			\node[process, left=of cond-done] (milp) {Run MILP};
+			\node[process, right=of cond-done] (continue) {Anneal \& Polish};
+			
+			\node[process, below=of cond-done] (end) {Stop};
+			
+			% Main flow
+			\draw[arrow] (start) -- (extract);
+			\draw[arrow] (extract) -- (dedup-merge);
+			\draw[arrow] (dedup-merge) -- (place);
+			\draw[arrow] (place) -- (repair);
+			\draw[arrow] (repair) -- (an-pol);
+			\draw[arrow] (an-pol) -- (cond);
+			
+			% MILP decision
+			\draw[arrow] (cond) -| node[above, pos=0.25, font=\tiny] {True} (milp);
+			\draw[arrow] (cond) -| node[above, pos=0.25, font=\tiny] {False} (continue);
+			
+			% Time decision
+			\draw[arrow] (milp) -- (cond-done);
+			\draw[arrow] (cond-done) -- node[above, font=\tiny] {True} (continue);
+			\draw[arrow] (cond-done) -- node[right, font=\tiny] {False} (end);
+			
+			% Continue / stop
+			\draw[arrow] (continue) |- (end);
+			
+		\end{tikzpicture}
+		\caption{Control flow graph of our algorithm}
+		\label{fig:cfg}
+	\end{figure}
+	
+	\autoref{fig:cfg} roughly shows the working of our algorithm. What isn't visible in our current graph is the usage of our \texttt{heuristic scheduling}. This is due to the fact that this implementation is used throughout many of these steps. More precisely, we use our heuristic scheduling to give a rough score on a given press-layout.
+	
+	Two important decisions will be made during the execution of this algorithm. For starters, we must decide whether or not to use MILP. This decision can be made either beforehand (by setting a variable), but also during the execution of the algorithm. During the execution we make a guess based on the complexity of the IP model and compare it to the time we have left.
+	
+	If we continue using MILP, we create a Gurobi model (explained further) and set a time limit. Thus even if we start MILP, it does not mean it can finish in time. If it doesn't we have wasted time, that is why our guess is very important. If we don't continue using MILP, we continue \texttt{Anneal \& Polish} until all time is used up.
+	
+	Each step in \autoref{fig:cfg} will be explained in more detail in following sections.
+	
+	\section{Press Layout}
+	
+	
+	\section{Scheduling}
+	\subsection{Heuristic Scheduling}
+	
+	\subsection{MILP Scheduling}
+	
+	\section{Analysis}
+	\todo{Analysis of the experiments you have done using the available input files.}
+	
+	\section{Reflection}
+	\todo{A critical reflection of your own work and concrete suggestions for improvements}
+	
+	\section{Alternative Considerations}
+	\todo{Alternatives that you have considered during the semester.}
+	
+	\section{Use of AI}
+	\todo{Use of AI}
+
 	\printbibliography
 	
 \end{document}

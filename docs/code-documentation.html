@@ -232,7 +232,28 @@ extra/code-guide.html            (older, shorter guide)</pre>
 <li>Reject any option whose beam position would make another uncovered hole unreachable.</li>
 <li>Score = <code>newHoles / ΔfinishTime</code>; keep the best.</li>
 </ol>
-<p>The single stroke on the candidate with <code>hi = deadline[h*]</code> is always feasible, so the loop always makes progress. Force limits are respected inside <code>pick</code> (each punch used at most once per stroke). A <b>segment tree</b> turns "the biggest candidate in a lo-window" into an O(log n) query. All per-call buffers live in a <code>thread_local</code> <code>Scratch</code> struct to avoid re-allocating ~700 KB each call.</p>
+<h4>Why the loop always makes progress</h4>
+<p><code>deadline[h]</code> is the largest <code>hi</code> over every candidate that can punch hole <code>h</code> — i.e. the <b>latest</b> beam position at which <code>h</code> can still be punched. The greedy always takes the uncovered hole <code>h*</code> with the <em>smallest</em> deadline. The candidate that gives <code>h*</code> this deadline (the one with <code>hi = deadline[h*]</code>) can always be placed by setting the beam position <code>a = deadline[h*]</code>:</p>
+<ul>
+<li>it's feasible, because <code>a</code> lies inside that candidate's own <code>[lo, hi]</code>;</li>
+<li>it strands nothing, because every other uncovered hole has a deadline ≥ <code>a</code>, so none of them becomes unreachable by moving the beam to <code>a</code>.</li>
+</ul>
+<p>So each iteration covers at least one new hole (<code>h*</code>) and the beam only ever moves forward — the loop can't deadlock and always terminates.</p>
+
+<h4>Force limits and the <code>pick</code> helper</h4>
+<p><code>pick(candidate, firstHole, out)</code> fills <code>out</code> with the (hole, punch) pairs this stroke will actually punch, respecting three rules:</p>
+<ul>
+<li><b>force budget</b> — it stops adding holes once the running sum of hole forces reaches the press's <code>maxForce</code>;</li>
+<li><b>one punch per stroke</b> — a punch can't hit two holes in the same stroke, so already-picked punches are skipped;</li>
+<li><b>coverage</b> — holes already covered (or "taken" by the option currently being tried) are skipped.</li>
+</ul>
+<p><code>firstHole</code> forces the urgent hole <code>h*</code> to be included first, so a stroke is never considered unless it actually punches <code>h*</code>.</p>
+
+<h4>Segment tree over the lo-window</h4>
+<p>When adding a second press' stroke, the search needs "the <em>biggest</em> candidate of press <code>q</code> whose window overlaps the current stop". Because <code>byLo[q]</code> is sorted by <code>lo</code>, these candidates form a contiguous <b>lo-range</b> (found by binary search). A max-segment-tree built over <code>|hp|</code> (how many holes each candidate punches) answers "largest <code>|hp|</code> in this range" and "which candidate achieves it" in O(log n) instead of scanning the range. To find the next-biggest, it temporarily zeroes the winner's entry, queries again, then restores the zeroed entries.</p>
+
+<h4>thread_local Scratch buffers</h4>
+<p><code>scheduleHeuristic</code> runs once per layout evaluation inside the local search, so it's called a huge number of times and needs many working buffers (~700 KB in total). <code>thread_local Scratch T</code> gives each thread its own set of buffers; every call just <code>clear()</code>s / resizes them instead of malloc/free-ing ~700 KB, so the inner loops perform no allocations at all.</p>
 <h3>Timing</h3>
 <pre>S_k = max( S_{k-1} + τ + v_f·(a_k − a_{k-1}),
            for each press i stroking at k:  E_i + v_d·max(|Δox|, |Δoy|) )

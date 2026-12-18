@@ -182,24 +182,65 @@ maxnames=3
 	\section{Press Layout}
 	
 	\subsection{Extract Patterns}
+	The first step turns the holes of each beam into a set of \emph{patterns}. A pattern is a set of punch positions in holder coordinates; the intuition is an ``imaginary holder'' slid over the beam: the holes visible inside it at one position form a pattern. To build them we repeatedly take a window over the still-uncovered holes:
+	\begin{enumerate}
+		\item choose an \emph{anchor} hole among the uncovered ones (right-most, left-most, or at random — the random variant diversifies the multi-start runs);
+		\item place an $x$-window of width $W$ (the smallest holder width) around the anchor;
+		\item pick the window's $y$-centre $y_c$ (clamped to the holder travel $\pm \Delta y/2$) that covers the anchor and as many holes as possible;
+		\item greedily keep, closest-to-anchor first, the holes whose centre distance to the already-kept ones is at least the punch clearance $g$; the rest stay uncovered and form later patterns;
+		\item emit the kept holes as a pattern in window-local coordinates $(h_x - x_l,\ h_y - y_c,\ d)$.
+	\end{enumerate}
+	Each pattern covers at least one new hole. Holes closer than $g$ can never share a holder, which is why a window that would contain them is split.
 	
 	\subsection{Deduplicate \& Merge}
+	The raw patterns contain many duplicates and near-duplicates, so we first \emph{deduplicate}: each pattern is translated so its smallest $x$ and $y$ are $0$, its points are sorted, and the result is used as a map key; identical shapes simply accumulate a \emph{weight} equal to how many stops use them.
+	
+	We then \emph{merge} patterns into ``compact'' patterns that pack more efficiently. Overlaying pattern $B$ on pattern $A$ under some translation, every hole of $B$ coinciding with a hole of $A$ is served by the same punch, so the number of coinciding holes equals the number of punches saved. We try every translation that lands one same-diameter hole of $B$ on one hole of $A$, discard overlays that violate the clearance or exceed the compact bound $2W \times H$, and keep the overlay with the most coincidences. Merging is then greedy agglomeration: repeatedly merge the pair with the largest (cached) gain until no pair has gain $> 0$. To keep the $O(n^2)$ gain matrix tractable, the pool is first capped to the $200$ most-used patterns (weight descending, deterministic tie-break).
 	
 	\subsection{Place Patterns}
+	Placement packs the merged patterns into the holders as a bin-packing problem. Patterns are placed biggest first (ordered by $\text{weight} \times \text{size}$). For a pattern, \texttt{findOffset} scans a grid of candidate translations (step $g/4$, left-most first) until it finds one where every punch circle lies inside the holder and at least $g$ from the punches already installed; the intra-pattern clearance is guaranteed by construction. Three modes select the holder to try first: alternating, cloning on both holders, or filling the emptier holder. A pattern that fits nowhere is split in half along its longer side and re-queued.
 	
 	\subsection{Repair Coverage}
+	After placement some hole may still be unreachable by every punch (a punch must match the hole's diameter and lie within the holder's $y$-travel). We repair this by adding, for each such hole, a punch of the right diameter at a random free position that can reach it. If no free position exists, a punch whose diameter occurs more than once is removed to make room, and placement is retried.
 	
 	\subsection{Anneal \& Polish}
+	The layout is then refined by a local search. Its objective is the sum over all beams of the greedy schedule's cycle time plus a large penalty ($10^7$) per unreachable hole, so infeasible layouts are avoided but still comparable.
+	
+	\emph{Anneal} is simulated annealing with a linear cooling schedule and a fixed evaluation budget. Its moves are: shifting a whole group, a single holder, or a single punch; moving or cloning a group to the other holder; adding a punch \emph{aligned} with an existing one (the new punch's offset mirrors a pair of same-diameter holes of one beam, so both can be punched in a single stroke); re-aligning a punch; adding a random punch; removing a punch; swapping two diameters; and splitting a group. A move is rejected early if it is a no-op or yields an invalid layout, before the (expensive) evaluation.
+	
+	\emph{Polish} is deterministic descent: it tries every aligned punch insertion, applies the single best improving one, repeats, and finally removes any punch whose removal does not worsen the cost, until no improvement remains.
 	
 	\section{Scheduling}
 	\subsection{Heuristic Scheduling}
+	For a fixed layout, the greedy scheduler builds a schedule for one beam stop by stop. Its building block is the \emph{candidate stroke}: for one press, all (hole, punch) pairs that share the same rigid-holder shift $(s^x, s^y)$ — everything that press can punch in a single stroke. A candidate stroke has a feasible beam window
+	\[
+	\ell = \max\!\big(0,\ \mathrm{base}_i - s^x - \tfrac{\Delta x_i}{2}\big),
+	\qquad
+	u = \mathrm{base}_i - s^x + \tfrac{\Delta x_i}{2},
+	\]
+	and the list of (hole, punch) pairs it covers.
+	
+	Because the beam only moves forward, a hole becomes unreachable once the beam passes its \emph{deadline}, the largest upper bound $u$ over all of the hole's candidate strokes. The scheduler then greedily repeats:
+	\begin{enumerate}
+		\item take the uncovered hole $h^*$ with the smallest deadline;
+		\item build stop options covering $h^*$: its single stroke, or that stroke plus the best stroke of every other press whose window overlaps the same beam position;
+		\item reject any option whose beam position would strand another uncovered hole (i.e.\ move past its deadline);
+		\item score each option by $\text{newHoles} / \Delta\text{finish}$ and keep the best.
+	\end{enumerate}
+	The single stroke placed exactly at the deadline of $h^*$ is always allowed, so the loop always makes progress. Force limits and the ``one punch per stroke'' rule are enforced when collecting the (hole, punch) pairs of a stroke.
+	
+	Finally, \texttt{computeTimes} assigns the start times. Let $\Delta o^x_{i,k}$ and $\Delta o^y_{i,k}$ denote press $i$'s holder-offset change since its previous stroke, and let $\mathcal{I}_k$ be the presses stroking at stop $k$. The start of stop $k$ is the maximum of the beam's feed time and every stroking holder's travel time:
+	\begin{align*}
+	S_k = \max\Big( & S_{k-1} + \tau + v_f\,(a_k - a_{k-1}), \\
+	& \max_{i \in \mathcal{I}_k} \big( E_i + v_d \max(\lvert \Delta o^x_{i,k}\rvert,\ \lvert \Delta o^y_{i,k}\rvert) \big) \Big),
+	\end{align*}
+	where $E_i$ is the end time of press $i$'s previous stroke; the cycle time is $S_{\text{last}} + \tau - S_{\text{first}}$.
 	
 	\subsection{MILP Scheduling}
 	We fix one beam with $N$ holes and a layout of punches on $P$ presses. A \emph{stop} is a beam position $a$ at which one or more presses stroke simultaneously, a \emph{slot} $s$ is one stop, indexed in beam order.
 	
 	\subsection{Setting and notation}
 	
-	\subsubsection*{Sets}
 	\begin{table}[H]
 		\centering
 		\small
@@ -220,7 +261,6 @@ maxnames=3
 		\label{tab:sets}
 	\end{table}
 	
-	\subsubsection*{Parameters}
 	\begin{table}[H]
 		\centering
 		\small

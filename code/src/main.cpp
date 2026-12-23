@@ -41,6 +41,32 @@ constexpr double ANNEAL_BUDGET_FRACTION = 0.35;   // annealing's share of the la
 // Fixed upper bound on polish evaluations (a safety cap; polish usually converges well below it).
 constexpr double POLISH_EVALS_PER_MINUTE = 1000.0;
 
+// --- Convergence CSV logging (time_seconds,value) --------------------------
+// Records the best cycle time found so far, appended on every strict improvement
+// (during anneal/polish, after the MILP phase and during the extra search).
+std::ofstream g_csv;
+std::mutex g_csvMutex;
+chrono::steady_clock::time_point g_csvStart;
+ll g_bestCycle = LLONG_MAX;
+
+void csvOpen(const std::string& path, chrono::steady_clock::time_point start) {
+    g_csvStart = start;
+    g_bestCycle = LLONG_MAX;
+    g_csv.open(path);
+    if (g_csv.is_open()) g_csv << "time_seconds,value\n";
+}
+
+void csvLog(ll cycle) {
+    std::lock_guard<std::mutex> lk(g_csvMutex);
+    if (cycle >= g_bestCycle) return;   // only strict improvements
+    g_bestCycle = cycle;
+    double t = chrono::duration<double>(chrono::steady_clock::now() - g_csvStart).count();
+    if (g_csv.is_open()) {
+        g_csv << t << "," << cycle << "\n";
+        g_csv.flush();
+    }
+}
+
 // One start. The layout search runs a FIXED number of iterations (derived from
 // the budget), so the result depends only on the seed and not on wall-clock
 // timing. `minutes` is the layout budget for this start; `globalStart` and
@@ -77,10 +103,11 @@ Result runStart(const Instance& I, int id, unsigned seed, double minutes,
     // polish runs until convergence (capped by a fixed evaluation budget).
     long annealEvals = (long)(minutes * ANNEAL_EVALS_PER_MINUTE * ANNEAL_BUDGET_FRACTION);
     long polishEvals = (long)(minutes * POLISH_EVALS_PER_MINUTE);
+    auto onImprove = [](ll cycle) { csvLog(cycle); };
     Result r;
-    r.items = anneal(I, items, annealEvals, rng, r.e);
+    r.items = anneal(I, items, annealEvals, rng, r.e, onImprove);
     lap("anneal");
-    r.items = polish(I, r.items, polishEvals, r.e);
+    r.items = polish(I, r.items, polishEvals, r.e, onImprove);
     lap("polish");
     return r;
 }
@@ -116,6 +143,10 @@ int main(int argc, char** argv) {
     string outPath = argv[2];
     double minutes = stod(argv[3]);      // total effort budget (layout search + MILP phase)
     unsigned seed = (unsigned)stoul(argv[4]);
+
+    // Convergence CSV (time_seconds,value); path via HPP_CSV, default out.csv.
+    string csvPath = getenv("HPP_CSV") ? getenv("HPP_CSV") : "out.csv";
+    csvOpen(csvPath, startTime);
 
     // Print elapsed time / percentage of the total budget at key checkpoints.
     const double totalBudgetSeconds = minutes * 60.0;
@@ -282,6 +313,7 @@ int main(int argc, char** argv) {
         cerr << "no feasible solution found (some hole cannot be punched with any layout found)\n";
         return 2;
     }
+    csvLog(bestTotalTime);   // record the value after the MILP phase
 
     // ---- Time filling: if the MILP phase ended (or was skipped) before the
     //      total budget was used up, spend the remaining time on extra
@@ -319,6 +351,7 @@ int main(int argc, char** argv) {
                 bestLayout = L;
                 bestSchedules = sched;
                 bestItems = improved;
+                csvLog(total);
                 cerr << "  extra search improved to " << total << "\n";
             }
         }

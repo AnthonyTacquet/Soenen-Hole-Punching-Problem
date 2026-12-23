@@ -381,7 +381,8 @@ bool proposeNeighbor(const Instance& I, const Items& cur, Items& n, const vector
 
 }  // namespace
 
-Items anneal(const Instance& I, Items current, long maxEvals, mt19937& rng, Eval& bestEval) {
+Items anneal(const Instance& I, Items current, long maxEvals, mt19937& rng, Eval& bestEval,
+             const std::function<void(ll)>& onImprove) {
     Eval currentEval = evaluateLayout(I, toLayout(I, current));
     Items best = current;
     bestEval = currentEval;
@@ -435,6 +436,7 @@ Items anneal(const Instance& I, Items current, long maxEvals, mt19937& rng, Eval
             if (currentEval.cost() < bestEval.cost()) {  // new best found
                 best = current;
                 bestEval = currentEval;
+                if (onImprove) onImprove(bestEval.cycle);
             }
         }
     }
@@ -452,7 +454,8 @@ Items anneal(const Instance& I, Items current, long maxEvals, mt19937& rng, Eval
 // holes of one beam) with an existing punch and keep the best improving one,
 // (2) drop punches that are not needed. Runs until no further improvement is
 // possible, so the result depends only on the input (deterministic).
-Items polish(const Instance& I, Items current, long maxEvals, Eval& currentEval) {
+Items polish(const Instance& I, Items current, long maxEvals, Eval& currentEval,
+             const std::function<void(ll)>& onImprove) {
     const int pressCount = (int)I.presses.size();
     currentEval = evaluateLayout(I, toLayout(I, current));
 
@@ -503,6 +506,7 @@ Items polish(const Instance& I, Items current, long maxEvals, Eval& currentEval)
             current = bestNeighbor;
             currentEval = bestEval;
             improved = true;
+            if (onImprove) onImprove(currentEval.cycle);
             continue;
         }
 
@@ -514,9 +518,11 @@ Items polish(const Instance& I, Items current, long maxEvals, Eval& currentEval)
             ++evals;
 
             if (e.cost() <= currentEval.cost()) {
+                bool strictlyBetter = e.cost() < currentEval.cost();
                 current = neighbor;
                 currentEval = e;
                 improved = true;
+                if (strictlyBetter && onImprove) onImprove(currentEval.cycle);
                 // Do not advance i: the next punch has moved into slot i.
             } else {
                 ++i;

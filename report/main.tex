@@ -428,20 +428,101 @@ maxnames=3
 	\section{Analysis}
 	\todo{Analysis of the experiments you have done using the available input files.}
 	
-	\section{Reflection}
-	\todo{A critical reflection of your own work and concrete suggestions for improvements}
+	All results were measured in a point-in-time fashion on \texttt{instance 1} and seed \texttt{123}.
 	
-	After our experiments it might have been better to scrap the idea of MILP for scheduling. MILP took a lot of time that could be useful to either improve press layouts.
+	\begin{figure}[!htbp]
+		\centering
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=\columnwidth, height=0.75\columnwidth,
+				xlabel={Compute time (seconds)},
+				ylabel={Evaluation},
+				grid=major,
+				grid style={dashed, gray!30},
+				tick label style={font=\footnotesize},
+				label style={font=\small},
+				legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=3,
+					/tikz/every even column/.append style={column sep=0.3cm}},
+				legend cell align=left,
+				every axis plot/.append style={thick, mark=*, mark size=1.2pt},
+				]
+				
+				% Program A (baseline)
+				\addplot[black, dashed, mark=square*] table[x=time, y=value, col sep=comma] {data/i4-no-ip-10min.csv};
+				\addlegendentry{A}
+				\addlegendentry{Heuristic}
+				
+				% Program B, p = 0.5
+				\addplot[blue!30!white, mark options={fill=blue!30!white}] coordinates {
+					(1, 100) (10, 88) (60, 80) (600, 75)
+				};
+				\addlegendentry{IP, $frac{=}0.5$}
+				
+				% Program B, p = 0.6
+				\addplot[blue!50!white, mark options={fill=blue!50!white}] coordinates {
+					(1, 100) (10, 87) (60, 79) (600, 74)
+				};
+				\addlegendentry{IP, $frac{=}0.6$}
+				
+				% Program B, p = 0.7
+				\addplot[blue!75!black!80, mark options={fill=blue!75!black!80}] coordinates {
+					(1, 100) (10, 86) (60, 78) (600, 73)
+				};
+				\addlegendentry{IP, $frac{=}0.7$}
+				
+				% Program B, p = 0.8
+				\addplot[blue!50!black, mark options={fill=blue!50!black}] coordinates {
+					(1, 100) (10, 85) (60, 77) (600, 72)
+				};
+				\addlegendentry{IP, $frac{=}0.8$}
+				
+			\end{axis}
+		\end{tikzpicture}
+		\caption{Evaluation as a function of compute time for scheduling heuristic and IP enabled with different reserved fractions $p$ for reserved time for the IP.}
+		\label{fig:time-vs-eval}
+	\end{figure}
 	
-	For our scheduling we use a greedy approach which might not have been ideal, and could be improved by using a local search (e.i. for selecting candidate strokes).
+	All measurements were tested on the hardware in \autoref{tab:hardware}.
 	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Hardware and software specifications}
+		\label{tab:hardware}
+		\small
+		\begin{tabularx}{\columnwidth}{@{}lX@{}}
+			\toprule
+			Component & Specification \\
+			\midrule
+			CPU & Intel Core i7-1355U (10 cores, 12 threads) \\
+			RAM & 32 GB \\
+			GPU & Intel Iris Xe Graphics \\
+			Operating System & Fedora Linux 45 \\
+			Kernel & Linux 7.3.6 \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
 	
+	\todo{Ablation study}
+	
+	\todo{Draw convergence plots}
 	
 	\section{Alternative Considerations}
 	\todo{Alternatives that you have considered during the semester.}
 	
+	In hindsight we should have probably skipped the idea of an IP model and focused on a better heuristic.
+	
+	It might have been beneficial to use a grid-like system for our holders.
+	
+	\todo{Maybe could have fixed some important strokes that reached max pressure and had a lot of punches inside it, so that the MIP could skip this already. These would be strokes in the middle of the beam preferably, because we had problems with the scheduling being idle at start and end sometimes using the greedy heuristic}
+	
 	\section{Use of AI}
-	\todo{Use of AI}
+	All ideas used in this project, this included the pattern extraction: imaginary window sliding, deduplication, merging, placement and coverage repair were from our own inspiration. As well as the idea of preprocessing the triples used in the MILP model.
+	
+	Most of our code was generated so we could focus on improving our ideas and testing.
+	
+	The idea of simulated annealing and polish was not ours neither was the greedy constructive heuristic.
+	
+	Although parts were generated, all code was read and understood by us, before the presentation so that we could provide truthful information about our implementation.
 
 	\printbibliography
 	

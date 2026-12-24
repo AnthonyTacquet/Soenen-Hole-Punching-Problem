@@ -1,3 +1,7 @@
 .idea/
 cmake-build-debug/
 cmake-build-release/
+
+build-release/
+build-noip/
+measurements/

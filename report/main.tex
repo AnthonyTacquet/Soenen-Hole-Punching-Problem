@@ -2,7 +2,6 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[english]{babel}
-\usepackage{csquotes}
 \usepackage[
 top=2.4cm,
 bottom=2.4cm,
@@ -19,27 +18,12 @@ right=1.5cm
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{pgfplots} % also loads tikz and xcolor
-\usepackage[
-backend=biber,
-style=ieee,
-doi=false,
-isbn=false,
-url=false,
-eprint=false,
-giveninits=true,
-maxnames=3
-]{biblatex}
 \usepackage{hyperref}
 \usepackage{xcolor}
-\usepackage{soul}
 \usepackage{tikz}
 
 \usetikzlibrary{positioning, shapes.geometric, arrows.meta}
 
-\sethlcolor{yellow!30}
-\newcommand{\todo}[1]{\hl{#1}}
-
-\addbibresource{references.bib}
 \pgfplotsset{compat=1.18}
 
 \renewcommand{\thesection}{\Roman{section}}
@@ -94,12 +78,9 @@ maxnames=3
 	\end{@twocolumnfalse}
 	]
 	
-	\todo{At most 5 pages.}
-	
 	\section{General Working}
-	\todo{Your algorithm: a clear description of how your algorithm works.}
 	
-	The easiest way to divide our algorithm is to look at how we handle our \texttt{press layout} and how we handle our \texttt{scheduling}.
+	Our algorithm has two cooperating parts: a \emph{press-layout search} that decides which punches sit where on the two holders, and a \emph{scheduler} that, given a layout, sequences the strokes of the presses for every beam. The greedy scheduler also serves as a cheap evaluator, giving every candidate layout a score that drives the layout search.
 	
 	\begin{figure}[!htbp]
 		\centering
@@ -171,18 +152,12 @@ maxnames=3
 		\label{fig:cfg}
 	\end{figure}
 	
-	\autoref{fig:cfg} roughly shows the working of our algorithm. What isn't visible in our current graph is the usage of our \texttt{heuristic scheduling}. This is due to the fact that this implementation is used throughout many of these steps. More precisely, we use our heuristic scheduling to give a rough score on a given press-layout.
-	
-	Two important decisions will be made during the execution of this algorithm. For starters, we must decide whether or not to use MILP. This decision can be made either beforehand (by setting a variable), but also during the execution of the algorithm. During the execution we make a guess based on the complexity of the IP model and compare it to the time we have left.
-	
-	If we continue using MILP, we create a Gurobi model (explained further) and set a time limit. Thus even if we start MILP, it does not mean it can finish in time. If it doesn't we have wasted time, that is why our guess is very important. If we don't continue using MILP, we continue \texttt{Anneal \& Polish} until all time is used up.
-	
-	Each step in \autoref{fig:cfg} will be explained in more detail in following sections.
+	\autoref{fig:cfg} sketches the control flow. One decision steers the run: whether to use the MILP for the final scheduling. It can be fixed beforehand or taken at runtime, by comparing an estimate of the model's size with the time left. If the MILP is used, we build a Gurobi model (Section~\ref{sec:milp}) with a per-task time limit; even then it may not finish in time, which is why the estimate matters. Otherwise we keep \emph{Anneal \& Polish}ing until the budget is used up. Each step is detailed in the following sections.
 	
 	\section{Press Layout}
 	
 	\subsection{Extract Patterns}
-	The first step turns the holes of each beam into a set of \emph{patterns}. A pattern is a set of punch positions in holder coordinates; the intuition is an ``imaginary holder'' slid over the beam: the holes visible inside it at one position form a pattern. To build them we repeatedly take a window over the still-uncovered holes:
+	The first step turns the holes of every beam into a set of \emph{patterns}. A pattern is a set of punch positions in holder coordinates: the intuition is an ``imaginary holder'' slid over the beam — the holes visible inside it at one position form a pattern. We repeatedly take a window over the still-uncovered holes:
 	\begin{enumerate}
 		\item choose an \emph{anchor} hole among the uncovered ones (right-most, left-most, or at random — the random variant diversifies the multi-start runs);
 		\item place an $x$-window of width $W$ (the smallest holder width) around the anchor;
@@ -231,23 +206,23 @@ maxnames=3
 	
 	Finally, \texttt{computeTimes} assigns the start times. Let $\Delta o^x_{i,k}$ and $\Delta o^y_{i,k}$ denote press $i$'s holder-offset change since its previous stroke, and let $\mathcal{I}_k$ be the presses stroking at stop $k$. The start of stop $k$ is the maximum of the beam's feed time and every stroking holder's travel time:
 	\begin{align*}
-	S_k = \max\Big( & S_{k-1} + \tau + v_f\,(a_k - a_{k-1}), \\
-	& \max_{i \in \mathcal{I}_k} \big( E_i + v_d \max(\lvert \Delta o^x_{i,k}\rvert,\ \lvert \Delta o^y_{i,k}\rvert) \big) \Big),
+		S_k = \max\Big( & S_{k-1} + \tau + v_f\,(a_k - a_{k-1}), \\
+		& \max_{i \in \mathcal{I}_k} \big( E_i + v_d \max(\lvert \Delta o^x_{i,k}\rvert,\ \lvert \Delta o^y_{i,k}\rvert) \big) \Big),
 	\end{align*}
 	where $E_i$ is the end time of press $i$'s previous stroke; the cycle time is $S_{\text{last}} + \tau - S_{\text{first}}$.
 	
-	\subsection{MILP Scheduling}
-	We fix one beam with $N$ holes and a layout of punches on $P$ presses. A \emph{stop} is a beam position $a$ at which one or more presses stroke simultaneously, a \emph{slot} $s$ is one stop, indexed in beam order.
+	\subsection{MILP Scheduling}\label{sec:milp}
+	We fix one beam with $N$ holes and a layout of punches on $P$ presses, and schedule it exactly. A \emph{stop} is a beam position $a$ at which one or more presses stroke simultaneously; a \emph{slot} $s$ is one stop, indexed in beam order.
 	
-	\subsection{Setting and notation}
+	\subsubsection{Setting and notation}
 	
 	\begin{table}[H]
 		\centering
 		\small
-		\renewcommand{\arraystretch}{1.2}
+		\renewcommand{\arraystretch}{1.15}
 		\begin{tabularx}{\columnwidth}{@{}lX@{}}
 			\toprule
-			\textbf{Set} & \textbf{Description} \\
+			\textbf{Set / parameter} & \textbf{Description} \\
 			\midrule
 			$\mathcal{H}$ & Holes of the beam, $\{1,\dots,N\}$ \\
 			$\mathcal{I}$ & Presses, $\{1,\dots,P\}$ \\
@@ -255,21 +230,7 @@ maxnames=3
 			$\mathcal{E}$ & Compatible triples $e = (h_e, i_e, p_e)$: punch $p_e$ of press $i_e$ can punch hole $h_e$ \\
 			$\mathcal{E}_h$ & Triples that can punch hole $h$, $\{e \in \mathcal{E} : h_e = h\}$ \\
 			$\mathcal{S}$ & Slots (stops) in beam order, $\{0,1,\dots,S-1\}$ \\
-			\bottomrule
-		\end{tabularx}
-		\caption{Sets used in the MILP model}
-		\label{tab:sets}
-	\end{table}
-	
-	\begin{table}[H]
-		\centering
-		\small
-		\renewcommand{\arraystretch}{1.2}
-		\begin{tabularx}{\columnwidth}{@{}lX@{}}
-			\toprule
-			\textbf{Parameter} & \textbf{Description} \\
-			\midrule
-			$\tau$ & Duration of one stroke (punchTime) \\
+			$\tau$ & Duration of one stroke (\texttt{punchTime}) \\
 			$v_f,\ v_d$ & Feed pace, holder pace (time per unit distance) \\
 			$\mathrm{base}_i$ & Machine $x$ of press $i$'s left edge, $i \cdot L$ ($L$ = inter-press distance) \\
 			$\Delta x_i,\ \Delta y_i$ & Holder travel range of press $i$ (holder moves $\pm\tfrac{\Delta x_i}{2},\ \pm\tfrac{\Delta y_i}{2}$) \\
@@ -277,8 +238,8 @@ maxnames=3
 			$f_e$ & Force needed to punch hole $h_e$ (diameter $\times$ thickness) \\
 			\bottomrule
 		\end{tabularx}
-		\caption{Parameters used in the MILP model}
-		\label{tab:parameters}
+		\caption{Sets and parameters used in the MILP model}
+		\label{tab:sets}
 	\end{table}
 	
 	For each compatible triple $e$, with punch position $(p^x_e, p^y_e)$ and hole position $(h^x_e, h^y_e)$, we precompute the rigid holder shift and the beam window in which the punch can reach the hole:
@@ -287,39 +248,13 @@ maxnames=3
 		\ell_e &= \max\!\big(0,\ \mathrm{base}_{i_e} - s^x_e - \tfrac{\Delta x_{i_e}}{2}\big), & \\
 		u_e &= \mathrm{base}_{i_e} - s^x_e + \tfrac{\Delta x_{i_e}}{2} &
 	\end{align*}
-	and we set $Q_{\max} = \max_{e \in \mathcal{E}} u_e$, the largest beam position that can ever be needed.
+	and we set $Q_{\max} = \max_{e \in \mathcal{E}} u_e$, the largest beam position that can ever be needed. A triple is kept if the diameters match, $2\,\lvert s^y_e\rvert \le \Delta y_i$ and $\ell_e \le u_e$; if some hole has no triple left, no stroke can ever punch it and the beam is reported unreachable without invoking the solver.
 	
-	\subsection{Preprocessing}
-	
-	Before building the model we reduce its size and seed it with a good solution.
-	
-	\subsubsection{Compatible-pair generation}
-	For every hole $h$, press $i$ and punch $p$, the triple is kept if
-	\begin{enumerate}
-		\item the diameters match: $d_p = d_h$;
-		\item the holder can reach in $y$: $2\,|s^y_e| \le \Delta y_i$;
-		\item the beam window is non-empty: $\ell_e \le u_e$.
-	\end{enumerate}
-	The shift $(s^x_e, s^y_e)$ and window $[\ell_e, u_e]$ are stored with the pair and reused by the geometry and timing constraints.
-	
-	\subsubsection{Unreachable holes}
-	If some hole $h$ has $\mathcal{E}_h = \emptyset$, no stroke can ever punch it: the model is infeasible for this layout and the beam is reported unreachable without invoking the solver.
-	
-	\subsubsection{Slot-count reduction}\label{sec:slot-reduction}
-	Worst case we need one stop per hole, so $S = N$. If a feasible heuristic schedule already exists (the greedy scheduler produced one), its number of stops $\lvert \mathcal{S}^{\text{warm}} \rvert$ is an upper bound, so we can tighten
-	\[
-	S = \min\big(N,\ \lvert \mathcal{S}^{\text{warm}} \rvert + S^{\text{extra}}\big)
-	\]
-	with $S^{\text{extra}} = 1$ in the final phase. Fewer slots means far fewer binary variables.
-	
-	\subsubsection{Warm start}
-	The heuristic schedule is passed to Gurobi as a MIP start: $x_{e,s}$ is fixed to its value in the heuristic (the beam positions $q_s$ are seeded too). This gives the solver a feasible incumbent immediately and speeds up the search.
-	
-	\subsection{Decision variables}
+	\subsubsection{Decision variables}
 	\begin{table}[H]
 		\centering
 		\small
-		\renewcommand{\arraystretch}{1.2}
+		\renewcommand{\arraystretch}{1.15}
 		\begin{tabularx}{\columnwidth}{@{}lX@{}}
 			\toprule
 			\textbf{Variable} & \textbf{Description} \\
@@ -328,8 +263,7 @@ maxnames=3
 			$z_s \in \{0,1\}$ & Slot $s$ is active (contains at least one stroke) \\
 			$w_{i,s} \in \{0,1\}$ & Press $i$ strokes in slot $s$ \\
 			$q_s \in [0, Q_{\max}]$ & Beam position in slot $s$ \\
-			$o^x_{i,s} \in [-\tfrac{\Delta x_i}{2}, \tfrac{\Delta x_i}{2}]$ & Holder offsets of press $i$ in slot $s$ \\
-			$o^y_{i,s} \in [-\tfrac{\Delta y_i}{2}, \tfrac{\Delta y_i}{2}]$ & \\
+			$o^x_{i,s}, o^y_{i,s} \in [\pm\tfrac{\Delta x_i}{2}], [\pm\tfrac{\Delta y_i}{2}]$ & Holder offsets of press $i$ in slot $s$ \\
 			$T_s \ge 0$ & Start time of slot $s$ ($T_0 = 0$) \\
 			$C$ & Makespan (cycle time), the objective \\
 			\bottomrule
@@ -338,151 +272,122 @@ maxnames=3
 		\label{tab:vars}
 	\end{table}
 	
-	\subsection{Objective}
+	\subsubsection{Objective and constraints}
+	We minimise the makespan
 	\[
-	\min \; C
-	\]
-	The makespan dominates every stroke's completion time (see below), so minimising $C$ minimises the time at which the last stroke of this beam ends.
-	
-	\subsection{Constraints}
-	
-	\subsubsection{Coverage}
-	Each hole is punched exactly once:
-	\[
-	\sum_{e \in \mathcal{E}_h} \sum_{s \in \mathcal{S}} x_{e,s} = 1
-	\qquad \forall h \in \mathcal{H}.
-	\]
-	
-	\subsubsection{Punch usage}
-	A punch can be in at most one hit per slot (it is a rigid tool): for each press $i$, punch $p \in \mathcal{P}_i$ and slot $s$,
-	\[
-	\sum_{e \in \mathcal{E}:\ i_e = i,\ p_e = p} x_{e,s} \le 1 .
-	\]
-	
-	\subsubsection{Force}
-	The total force of one stroke must not exceed the press's limit:
-	\[
-	\sum_{e:\ i_e = i} f_e \, x_{e,s} \;\le\; F^{\max}_i
-	\qquad \forall i \in \mathcal{I},\ s \in \mathcal{S}.
-	\]
-	
-	\subsubsection{Activity linking}
-	A press is active in a slot if it has a hit there; a slot is active if any press is active; and once the beam stops it stays stopped (the $z$ flags are non-increasing so the model does not place ``empty'' stops in the middle):
-	\begin{align*}
-		x_{e,s} &\le w_{i_e,s} &\qquad& \forall e \in \mathcal{E},\ s \in \mathcal{S} \\
-		w_{i,s} &\le z_s &\qquad& \forall i \in \mathcal{I},\ s \in \mathcal{S} \\
-		z_{s+1} &\le z_s &\qquad& \forall s = 0,\dots,S-2 .
-	\end{align*}
-	
-	\subsubsection{Geometry (big-M)}
-	When $x_{e,s}=1$, the holder of press $i_e$ must be shifted so that punch $p_e$ lands exactly on hole $h_e$. In slot $s$ the punch is at
-	$p^x_e + o^x_{i_e,s}$ and the hole is at $h^x_e - q_s$ (beam advanced by
-	$q_s$), so the hit equations read
-	\[
-	h^x_e - q_s = \mathrm{base}_{i_e} + o^x_{i_e,s} + p^x_e ,
+	\min \; C ,
 	\qquad
-	h^y_e = o^y_{i_e,s} + p^y_e ,
+	C \;\ge\; T_s + \tau z_s \quad \forall s \in \mathcal{S} ,
 	\]
-	which, using $s^x_e, s^y_e$, are equivalent to
-	\[
-	q_s - o^x_{i_e,s} = \mathrm{base}_{i_e} - s^x_e =: k_e ,
-	\qquad
-	o^y_{i_e,s} = s^y_e .
-	\]
-	These are imposed with a big-M so they are active only when $x_{e,s}=1$:
-	\begin{align*}
-		o^y_{i_e,s} - s^y_e &\le M^y_e\,(1 - x_{e,s}) \\
-		o^y_{i_e,s} - s^y_e &\ge -M^y_e\,(1 - x_{e,s}) \\
-		q_s - o^x_{i_e,s} - k_e &\le M^x_e\,(1 - x_{e,s}) \\
-		q_s - o^x_{i_e,s} - k_e &\ge -M^x_e\,(1 - x_{e,s})
-	\end{align*}
-	for all $e \in \mathcal{E},\ s \in \mathcal{S}$, with
-	\[
-	M^y_e = \Delta y_{i_e} + 1,
-	\qquad
-	M^x_e = Q_{\max} + \tfrac{\Delta x_{i_e}}{2} + \lvert k_e \rvert + 1 .
-	\]
+	the time at which the last stroke of the beam ends. The constraints are:
+	\begin{itemize}[leftmargin=1.1em,itemsep=0.5pt,topsep=2pt]
+		\item \emph{Coverage:} each hole is punched exactly once,
+		$\sum_{e \in \mathcal{E}_h} \sum_{s} x_{e,s} = 1$ for all $h$.
+		\item \emph{Punch usage:} a rigid punch hits at most once per slot,
+		$\sum_{e:\, i_e = i,\, p_e = p} x_{e,s} \le 1$.
+		\item \emph{Force:} $\sum_{e:\, i_e = i} f_e\, x_{e,s} \le F^{\max}_i$ per press and slot.
+		\item \emph{Activity:} $x_{e,s} \le w_{i_e,s}$, $w_{i,s} \le z_s$, and the $z$ flags are non-increasing ($z_{s+1} \le z_s$), so no ``empty'' stops occur in the middle.
+		\item \emph{Geometry (big-$M$):} when $x_{e,s} = 1$ the punch must land exactly on the hole. With $k_e = \mathrm{base}_{i_e} - s^x_e$ this means $q_s - o^x_{i_e,s} = k_e$ and $o^y_{i_e,s} = s^y_e$, imposed linearly (active only when $x_{e,s} = 1$) as
+		\begin{align*}
+			\lvert q_s - o^x_{i_e,s} - k_e \rvert &\le M^x_e\,(1 - x_{e,s}) \\
+			\lvert o^y_{i_e,s} - s^y_e \rvert &\le M^y_e\,(1 - x_{e,s})
+		\end{align*}
+		with $M^y_e = \Delta y_{i_e} + 1$ and $M^x_e = Q_{\max} + \tfrac{\Delta x_{i_e}}{2} + \lvert k_e \rvert + 1$.
+		\item \emph{Beam monotonicity:} the beam only moves forward, $q_{s+1} \ge q_s$.
+		\item \emph{Timing:} slot $s+1$ starts late enough for the beam to feed and every holder to travel (an idle holder has free offsets, so it may move ``in advance'' over several slots):
+		\begin{align*}
+			T_{s+1} &\ge T_s + \tau z_s + v_f\,(q_{s+1} - q_s) \\
+			T_{s+1} &\ge T_s + \tau w_{i,s} + v_d\,\big\lvert o_{i,s+1} - o_{i,s}\big\rvert
+		\end{align*}
+		for all $i$, $s = 0,\dots,S-2$; the absolute value is linearised as two inequalities per axis (the holder must travel both axes, the binding one is the larger).
+	\end{itemize}
 	
-	\subsubsection{Beam monotonicity}
-	The beam only moves forward, so positions are non-decreasing:
-	\[
-	q_{s+1} \ge q_s \qquad \forall s = 0,\dots,S-2 .
-	\]
-	
-	\subsubsection{Timing}
-	The start time of slot $s+1$ must be late enough for the beam to feed to its new position \emph{and} for every holder to travel to its new offset. An idle holder has free offsets, so it may move ``in advance'' over several slots.
-	\begin{align*}
-		T_{s+1} &\;\ge\; T_s + \tau z_s + v_f\,(q_{s+1} - q_s) \\
-		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^x_{i,s+1} - o^x_{i,s}) \\
-		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^x_{i,s} - o^x_{i,s+1}) \\
-		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^y_{i,s+1} - o^y_{i,s}) \\
-		T_{s+1} &\;\ge\; T_s + \tau w_{i,s} + v_d\,(o^y_{i,s} - o^y_{i,s+1})
-	\end{align*}
-	for all $i \in \mathcal{I}$ and $s = 0,\dots,S-2$. The two inequalities per axis are the linear form of the absolute value $\lvert \Delta o \rvert$ of the holder travel.
-	
-	\subsubsection{Makespan}
-	\[
-	C \;\ge\; T_s + \tau z_s \qquad \forall s \in \mathcal{S}.
-	\]
+	\subsubsection{Preprocessing}
+	Worst case we need one stop per hole, so $S = N$. If a feasible greedy schedule already exists, its number of stops $\lvert \mathcal{S}^{\text{warm}} \rvert$ is an upper bound and we tighten $S = \min(N,\ \lvert \mathcal{S}^{\text{warm}} \rvert + 1)$, which means far fewer binary variables. The greedy schedule is also passed to Gurobi as a MIP start ($x_{e,s}$ fixed to its value there, beam positions $q_s$ seeded), giving the solver a feasible incumbent immediately. Building the model is not bounded by Gurobi's time limit, so its cost is estimated from the model size ($\text{pairs} \times \text{slots}$) and subtracted from the task's time limit; if that leaves no time to solve, the heuristic schedule is kept.
 	
 	\section{Analysis}
-	\todo{Analysis of the experiments you have done using the available input files.}
-	
-	All results were measured in a point-in-time fashion on \texttt{instance 1} and seed \texttt{123}.
+	Unless stated otherwise, all runs use seed $123$ and reserve a fraction $p = 0.6$ of the budget for the MILP phase; every produced solution was verified with the provided validator. MILP-enabled runs use two threads (two restarts, at most two concurrent Gurobi models); more concurrent models exceed the laptop's memory. All measurements ran on the machine in \autoref{tab:hardware}.
 	
 	\begin{figure}[!htbp]
 		\centering
 		\begin{tikzpicture}
 			\begin{axis}[
-				width=\columnwidth, height=0.75\columnwidth,
+				width=\columnwidth, height=0.50\columnwidth,
+				xmode=log,
 				xlabel={Compute time (seconds)},
-				ylabel={Evaluation},
+				ylabel={Best total time ($\times 10^6$)},
 				grid=major,
 				grid style={dashed, gray!30},
 				tick label style={font=\footnotesize},
 				label style={font=\small},
-				legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=3,
-					/tikz/every even column/.append style={column sep=0.3cm}},
+				xmin=1, xmax=650,
+				ymin=7.9, ymax=12.3,
+				xtick={1,10,60,600},
+				log ticks with fixed point,
+				legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=2,
+					/tikz/every even column/.append style={column sep=0.25cm}},
 				legend cell align=left,
-				every axis plot/.append style={thick, mark=*, mark size=1.2pt},
+				every axis plot/.append style={thick, mark=*, mark size=0.8pt},
 				]
 				
-				% Program A (baseline)
-				\addplot[black, dashed, mark=square*] table[x=time, y=value, col sep=comma] {data/i4-no-ip-10min.csv};
-				\addlegendentry{A}
-				\addlegendentry{Heuristic}
+				\addplot[black, dashed, mark=square*] table[x=time_seconds, y expr=\thisrow{value}/1e6, col sep=comma] {data/conv-noip.csv};
+				\addlegendentry{No IP}
 				
-				% Program B, p = 0.5
-				\addplot[blue!30!white, mark options={fill=blue!30!white}] coordinates {
-					(1, 100) (10, 88) (60, 80) (600, 75)
-				};
-				\addlegendentry{IP, $frac{=}0.5$}
+				\addplot[blue!40!white] table[x=time_seconds, y expr=\thisrow{value}/1e6, col sep=comma] {data/conv-ip03.csv};
+				\addlegendentry{IP, $p{=}0.3$}
 				
-				% Program B, p = 0.6
-				\addplot[blue!50!white, mark options={fill=blue!50!white}] coordinates {
-					(1, 100) (10, 87) (60, 79) (600, 74)
-				};
-				\addlegendentry{IP, $frac{=}0.6$}
+				\addplot[blue!60!black] table[x=time_seconds, y expr=\thisrow{value}/1e6, col sep=comma] {data/conv-ip05.csv};
+				\addlegendentry{IP, $p{=}0.5$}
 				
-				% Program B, p = 0.7
-				\addplot[blue!75!black!80, mark options={fill=blue!75!black!80}] coordinates {
-					(1, 100) (10, 86) (60, 78) (600, 73)
-				};
-				\addlegendentry{IP, $frac{=}0.7$}
+				\addplot[blue!85!black, mark options={fill=blue!85!black}] table[x=time_seconds, y expr=\thisrow{value}/1e6, col sep=comma] {data/conv-ip08.csv};
+				\addlegendentry{IP, $p{=}0.8$}
 				
-				% Program B, p = 0.8
-				\addplot[blue!50!black, mark options={fill=blue!50!black}] coordinates {
-					(1, 100) (10, 85) (60, 77) (600, 72)
-				};
-				\addlegendentry{IP, $frac{=}0.8$}
+				% --- Phase annotations (timings from the No-IP run log; placed for log-x) ---
+				\node[anchor=west, font=\scriptsize, black!70] at (30.7, 11.8) {placement done};
+				\draw[dash dot, thick, black!50] (4, 11.9) -- (30, 11.9);
+				
+				\node[anchor=west, font=\scriptsize, black!70] at (40, 11.2) {anneal \& polish done};
+				\draw[->, thick, black!50] (98, 11.0) -- (57.5, 8.52);
+				
+				\node[anchor=west, font=\scriptsize, black!70] at (85, 10.40) {MILP window};
+				\draw[->, thick, black!50] (120, 10.0) -- (90, 8.52);
+				
+				\node[anchor=west, font=\scriptsize, black!70] at (130, 9.60) {extra anneal};
+				\draw[->, thick, black!50] (260, 9.2) -- (258, 8.42);
 				
 			\end{axis}
 		\end{tikzpicture}
-		\caption{Evaluation as a function of compute time for scheduling heuristic and IP enabled with different reserved fractions $p$ for reserved time for the IP.}
+		\caption{Best total time over the 10-minute budget on \texttt{instance 1}: pure heuristic versus MILP runs with different reserved fractions $p$.}
 		\label{fig:time-vs-eval}
 	\end{figure}
 	
-	All measurements were tested on the hardware in \autoref{tab:hardware}.
+	\autoref{fig:time-vs-eval} shows how the best total time evolves over the wall-clock budget on \texttt{instance 1}. All curves share the same fast descent: \emph{Anneal \& Polish} reaches about $8.43 \times 10^6$ within the first minute, and every further gain comes from the \emph{extra search} that fills whatever budget remains. The MILP never improved a single beam: with the greedy schedule as MIP start, Gurobi could not beat it within its per-beam limit ($45$--$120$\,s for $p = 0.3$--$0.8$), so the reserved window is a pure plateau. The final value is therefore set by how much extra-search time survives the MILP window: without a reservation the run reaches $8\,293\,113$ at $\approx 521$\,s; $p = 0.3$ reaches the same value about a minute later; $p = 0.5$ and $p = 0.8$ run out of budget at $8\,304\,500$. On \texttt{instance 1} the MILP phase is pure overhead.
+	
+	\begin{table}[!htbp]
+		\centering
+		\small
+		\renewcommand{\arraystretch}{1.1}
+		\begin{tabularx}{\columnwidth}{@{}lrrrr@{}}
+			\toprule
+			Instance & Beams & Holes & No IP & IP ($p{=}0.6$) \\
+			\midrule
+			0 & 4 & 1\,592 & 4\,125\,583 & 4\,203\,464 \\
+			1 & 8 & 3\,720 & 8\,304\,500 & 8\,304\,500 \\
+			2 & 16 & 8\,221 & 21\,236\,501 & 20\,824\,668 \\
+			3 & 32 & 17\,620 & 43\,426\,630 & 43\,177\,725 \\
+			4 & 64 & 36\,032 & 97\,603\,704 & 91\,283\,669 \\
+			\bottomrule
+		\end{tabularx}
+		\caption{Best total time per instance with a 5-minute budget, with and without the MILP phase.}
+		\label{tab:instances}
+	\end{table}
+	
+	\autoref{tab:instances} compares the five provided instances at a fixed 5-minute budget. The two settings differ in two ways: with $p = 0.6$ the layout search only gets $40\%$ of the evaluation budget (the MILP gets $60\%$ of the wall clock). On \texttt{instance 0} the MILP actually runs ($90$\,s per beam) but improves nothing, and its $200$\,s window leaves the extra search only $90$\,s — the pure heuristic, whose extra search gets $287$\,s, ends $1.9\%$ better. On \texttt{instances 2--4} every model is rejected as too large for its per-beam budget ($\approx 7\,000$ pairs $\times 140$ slots), so the reserved time is effectively returned to the heuristic: the shorter layout phase leaves more wall time for the extra search, which ends $1.9\%$, $0.6\%$ and $6.5\%$ better. The extreme case is \texttt{instance 4}: the no-IP layout search alone consumed $392$\,s of the $300$\,s budget — the extra search never ran — while the IP-configured run finished its layout in $225$\,s and improved for the remaining $75$\,s. In short, the MILP never contributed an improvement on any instance; its only measurable effect is to reallocate budget, for better or worse.
+	
+	\subsection{Ablation study}
+	The fraction sweep in \autoref{fig:time-vs-eval} is our main ablation: the pure heuristic versus three ways of splitting the budget. Since the MILP never improved a beam on \texttt{instance 1}, the sweep shows that any reserved fraction only delays the extra search: $p = 0.3$ recovers the heuristic's value, $p \ge 0.5$ does not. The plateau-then-jump shape one might expect from an exact phase never appears — the warm-started solver could not beat the greedy schedule. We also ablated the number of threads (which doubles as the number of restarts) on the heuristic-only build: on \texttt{instance 1} with a 5-minute budget, one restart ends at $9\,162\,592$, two and four tie at $8\,304\,500$, and eight reach $7\,914\,936$ — more restarts help, but in lumps, since the anneal is deterministic per start and only the best of the restarts counts. Notably, our submitted \texttt{instance 1} solution was produced with four restarts; simply running eight would have found the $4.7\%$ better value. The toy instances are solved exactly by the greedy scheduler alone (\texttt{toy1}: $19\,800$, \texttt{toy2}: $59\,690$) and serve as sanity checks for the validator.
+	
+	All timings were measured on a laptop (\autoref{tab:hardware}), so absolute values are machine-specific; we did not have access to a workstation. The relative comparisons (same machine, same seed, same budget) remain valid. One practical finding: the MILP phase builds its models concurrently, and on \texttt{instance 1} with $p = 0.8$ and four threads the process exceeded the laptop's memory and was killed by the OS after $7.7$\,GB — hence all IP runs here use two threads. A memory guard on the model size (skip a beam if the estimated model would not fit) would be a worthwhile addition.
 	
 	\begin{table}[!htbp]
 		\centering
@@ -498,37 +403,31 @@ maxnames=3
 			GPU & Intel Iris Xe Graphics \\
 			Operating System & Fedora Linux 45 \\
 			Kernel & Linux 7.3.6 \\
+			Solver & Gurobi 14.0 \\
 			\bottomrule
 		\end{tabularx}
 	\end{table}
 	
-	\todo{Ablation study}
-	
-	\todo{Draw convergence plots}
-	
 	\section{Alternative Considerations}
-	\todo{Alternatives that you have considered during the semester.}
+	We considered several alternatives during the semester.
 	
-	In hindsight we should have probably skipped the idea of an IP model and focused on a better heuristic.
+	\emph{Skipping the IP.} In hindsight we should probably have skipped the idea of an IP model and focused on a better heuristic: in all our experiments the MILP never improved a single beam — its only measurable effect was to reallocate the budget, sometimes for the worse (\autoref{tab:instances}). A stronger anneal with a more informative evaluation would likely have recovered more everywhere, without the large implementation effort.
 	
-	It might have been beneficial to use a grid-like system for our holders.
+	\emph{Grid-based holders.} It might have been beneficial to use a grid-like system for our holders: restricting punches to a regular grid would have simplified placement, made the local search moves cleaner (no clearance checks) and shrunk the MILP geometry, at the price of some flexibility in the layout.
 	
-	\todo{Maybe could have fixed some important strokes that reached max pressure and had a lot of punches inside it, so that the MIP could skip this already. These would be strokes in the middle of the beam preferably, because we had problems with the scheduling being idle at start and end sometimes using the greedy heuristic}
+	\emph{Fixing strokes.} Another idea was to fix some important strokes — those that reach the maximum force and contain many punches — so that the MIP could skip them. Preferably strokes in the middle of the beam, since our greedy scheduler tends to idle at the beam's start and end, which the MIP then has to repair. Fixing the busy middle strokes would have concentrated the MIP's effort where the heuristic is weak.
+	
+	We also briefly considered \emph{graph colouring} (modelling compatible punches as a graph and colouring it to pack holders) and \emph{recursive pattern generation}, but the extract/merge pipeline already captured the reuse structure well enough, so these were abandoned early.
+	
+	\emph{Reflection.} The strongest part of our work is the pattern pipeline: extraction, deduplication, merging and placement are cheap, deterministic and transfer the structure of the beams directly into the holders. The weakest parts are the greedy scheduler — its myopic score ($\text{newHoles}/\Delta\text{finish}$) ignores future deadlines, which is exactly the weakness the MILP was supposed to repair but never did within its time limits — and the slot bound of the MILP, which still explodes for large beams. Concrete improvements: tighten the slot bound (e.g.\ from a lower bound on the number of strokes), replace the greedy score by one that looks ahead, give the annealer more aggressive cross-press moves, add a memory guard so the MILP can use more threads, and only run the MILP on instances where the per-beam budget allows building the model.
 	
 	\section{Use of AI}
-	All ideas used in this project, this included the pattern extraction: imaginary window sliding, deduplication, merging, placement and coverage repair were from our own inspiration. As well as the idea of preprocessing the triples used in the MILP model.
+	All ideas used in this project, this included the pattern extraction: imaginary window sliding, deduplication, merging, placement and coverage repair were from our own inspiration. As well as the idea of preprocessing the triples used in the MILP model. The ideas of \emph{graph colouring} and \emph{recursive pattern generation} were also our own, and came from looking for patterns we had seen during the lessons.
 	
 	Most of our code was generated so we could focus on improving our ideas and testing.
 	
 	The idea of simulated annealing and polish was not ours neither was the greedy constructive heuristic.
 	
-	Although parts were generated, all code was read and understood by us, before the presentation so that we could provide truthful information about our implementation.
-
-	\printbibliography
+	Although parts were generated, all code was read and understood by us before the presentation, so we could truthfully present our implementation.
 	
 \end{document}
-
-
-
-
-

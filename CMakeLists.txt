@@ -21,10 +21,15 @@ include_directories(
         code/src
 )
 
-# Find custom Gurobi module
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
+# The Gurobi MILP phase is optional: with it disabled the solver spends its
+# whole budget on the heuristic layout search (used for ablation experiments).
+option(HPP_USE_GUROBI "Build the Gurobi MILP scheduling phase" ON)
 
-find_package(GUROBI REQUIRED)
+if(HPP_USE_GUROBI)
+    # Find custom Gurobi module
+    list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
+    find_package(GUROBI REQUIRED)
+endif()
 
 # JSON dependency
 include(FetchContent)
@@ -52,15 +57,20 @@ add_executable(Soenen_Hole_Punching_Problem
         code/src/schedule/ip_schedule.cpp
 )
 
-target_compile_definitions(Soenen_Hole_Punching_Problem PRIVATE USE_GUROBI)
+if(HPP_USE_GUROBI)
+    target_compile_definitions(Soenen_Hole_Punching_Problem PRIVATE USE_GUROBI)
 
-# Link dependencies
+    # Link dependencies
+    target_link_libraries(Soenen_Hole_Punching_Problem PRIVATE
+            ${GUROBI_CXX_LIBRARY}
+            ${GUROBI_LIBRARY}
+    )
+
+    target_include_directories(Soenen_Hole_Punching_Problem PRIVATE
+            ${GUROBI_INCLUDE_DIRS}
+    )
+endif()
+
 target_link_libraries(Soenen_Hole_Punching_Problem PRIVATE
         nlohmann_json::nlohmann_json
-        ${GUROBI_CXX_LIBRARY}
-        ${GUROBI_LIBRARY}
-)
-
-target_include_directories(Soenen_Hole_Punching_Problem PRIVATE
-        ${GUROBI_INCLUDE_DIRS}
 )

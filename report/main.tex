@@ -2,12 +2,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[english]{babel}
-\usepackage[
-top=2.4cm,
-bottom=2.4cm,
-left=1.5cm,
-right=1.5cm
-]{geometry}
+\usepackage[top=2cm,bottom=2cm,left=1.5cm,right=1.5cm]{geometry}
 \usepackage[expansion=false]{microtype}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
@@ -32,16 +27,6 @@ right=1.5cm
 \setlength{\parskip}{2pt}
 \setlength{\parindent}{10pt}
 
-% --- Centered headings ---
-\titleformat{\section}
-{\normalfont\Large\bfseries\filcenter}{\thesection}{1em}{}
-\titleformat{\subsection}
-{\normalfont\large\bfseries\filcenter}{\thesubsection}{1em}{}
-
-\titlespacing*{\section}{0pt}{3.0ex}{0.5ex}
-\titlespacing*{\subsection}{0pt}{1.5ex}{0.5ex}
-\titlespacing*{\subsubsection}{0pt}{1.0ex}{0.5ex}
-
 % --- Page style ---
 \pagestyle{fancy}
 \fancyhf{}
@@ -50,6 +35,10 @@ right=1.5cm
 \fancyfoot[C]{Anthony Tacquet, Milo Regnard}
 \fancyfoot[R]{\thepage}
 \setlength{\headheight}{15pt}
+
+\title{Soenen Hole Punching Problem}
+\author{Anthony Tacquet, Milo Regnard}
+\date{December 2026}
 
 % --- Compact academic-style title block ---
 \makeatletter
@@ -67,9 +56,49 @@ right=1.5cm
 }
 \makeatother
 
-\title{Soenen Hole Punching Problem}
-\author{Anthony Tacquet, Milo Regnard}
-\date{December 2026}
+% Columns and paragraphs
+\setlength{\columnsep}{20pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}      % fewer lines sticking out
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+% Headings: left-aligned with clear hierarchy
+\titleformat{\section}
+{\normalfont\large\bfseries}{\thesection}{0.8em}{}
+[\vspace{2pt}\titlerule]
+\titleformat{\subsection}
+{\normalfont\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+{\normalfont\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.5ex plus .5ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{2ex plus .5ex}{0.8ex}
+\titlespacing*{\subsubsection}{0pt}{1.5ex plus .3ex}{0.5ex}
+
+% Lists, tables and floats
+\setlist{leftmargin=1.5em,topsep=4pt,itemsep=2pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+
+% Links and page rules
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,
+	citecolor=blue!50!black,urlcolor=blue!50!black}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\parskip}{1pt plus 1pt}
+\titlespacing*{\section}{0pt}{1.8ex plus .5ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.4ex plus .5ex}{0.5ex}
+\titlespacing*{\subsubsection}{0pt}{1ex plus .3ex}{0.3ex}
+\setlist{leftmargin=1.5em,topsep=2pt,itemsep=0pt}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 
 \begin{document}
 	\twocolumn[
@@ -77,7 +106,6 @@ right=1.5cm
 		\maketitle
 	\end{@twocolumnfalse}
 	]
-	
 	\section{General Working}
 	
 	Our algorithm has two cooperating parts: a \emph{press-layout search} that decides which punches sit where on the two holders, and a \emph{scheduler} that, given a layout, sequences the strokes of the presses for every beam. The greedy scheduler also serves as a cheap evaluator, giving every candidate layout a score that drives the layout search.
